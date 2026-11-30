@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Recombination maps &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Calculations" href="../method/index.html" />
+    <link rel="prev" title="Validation and confidence labels" href="checking.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How it works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="problem.html">Biological basis and data requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="meiosis.html">Sampling meiotic crossovers in pollen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reading-ancestry.html">Inferring haplotype ancestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="other-explanations.html">Sources of false crossover evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="weighing.html">Probabilistic inference of crossovers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="checking.html">Validation and confidence labels</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Recombination maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="recombination-maps">
+<h1>Recombination maps<a class="headerlink" href="#recombination-maps" title="Link to this heading">¶</a></h1>
+<section id="expected-crossover-counts">
+<h2>Expected crossover counts<a class="headerlink" href="#expected-crossover-counts" title="Link to this heading">¶</a></h2>
+<p>Counting only the reads above a probability threshold would treat a read with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.51 like one with 0.99 and would ignore all the others. A map instead adds probabilities. Four reads with probabilities of 0.95, 0.80, 0.50 and 0.15 contribute 2.40 expected crossovers, and the example read adds 0.84 to the window that contains its most probable breakpoint. Every read whose label is not withheld contributes, whatever its probability. A read scored 0.05 therefore counts, while a read scored 0.97 whose label is withheld does not.</p>
+</section>
+<section id="marker-spanned-exposure">
+<h2>Marker-spanned exposure<a class="headerlink" href="#marker-spanned-exposure" title="Link to this heading">¶</a></h2>
+<p>The number of crossovers found in a region depends both on its recombination rate and on how much DNA from it was examined. A region sequenced ten times as deeply yields about ten times as many crossovers at the same rate. The program measures the DNA examined as <strong>exposure</strong>. Each read contributes the intervals between its markers in which a crossover could be placed, and these lengths are summed over reads, with sampled reads weighted by the number of reads they represent. Sequence before a read’s first marker or after its last contributes nothing, so a region with very sparse markers can have little exposure despite deep sequencing.</p>
+<p>Some crossovers within exposed sequence are still missed, because their reads carry too little evidence or their labels are withheld. Across the whole plant, the fitted rates predict an expected number of crossover-spanning reads. The program compares this expectation with the sum of probabilities for reads whose labels are not withheld. Their ratio is the plant-wide <strong>recovery factor</strong>. Multiplying each window’s exposure by that factor gives its <strong>effective exposure</strong>. The same factor applies everywhere, so it cannot correct differences in recovery between regions.</p>
+</section>
+<section id="recombination-rates">
+<h2>Recombination rates<a class="headerlink" href="#recombination-rates" title="Link to this heading">¶</a></h2>
+<p>The rate in a window is its summed probability divided by its effective exposure, expressed in <strong>centimorgans per megabase</strong> (cM/Mb). One centimorgan corresponds to an expected 0.01 changes of ancestry between two points on a chromosome passed to a gamete, and a megabase is one million bases. The <a class="reference internal" href="../method/rates-and-maps.html#conversion-to-cm-mb"><span class="std std-ref">conversion to cM/Mb</span></a> follows from these definitions.</p>
+</section>
+<section id="interpreting-a-map">
+<h2>Interpreting a map<a class="headerlink" href="#interpreting-a-map" title="Link to this heading">¶</a></h2>
+<p><img alt="A one-ruler map of one plant with sixteen chromosomes, rate strips below each and ticks marking labelled crossovers." src="../_images/example-map.png" /></p>
+<p><em>A map of one plant from a real analysis, drawn with the program’s plotting code. Ticks mark reads labelled high or moderate, and each strip shows the rate in 5-Mb bins, left blank where effective exposure is too low. This result predates the saved leaf marker assessment and has no marker track.</em></p>
+<p>On Chr5, ticks cluster between about 30 and 39 Mb, where the rate strip is bright, whereas the stretch from about 15 to 30 Mb is dark and has no ticks. The first stretch therefore holds much more crossover probability per unit of effective exposure than the second. This contrast does not by itself establish that recombination is suppressed in the dark stretch. Low exposure, poor recovery in that kind of sequence, withheld labels and sparse markers can each produce the same appearance, and <a class="reference internal" href="../method/rates-and-maps.html#interpreting-maps"><span class="std std-ref">distinguishing them</span></a> requires the quantities in the program’s tables. The blank bins on Chr8 and Chr12 had too little effective exposure to show a rate.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="checking.html"><span>Previous</span>Validation and confidence labels</a>
+      <a class="next" href="../method/index.html"><span>Next</span>Calculations</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Recombination maps</a><ul>
+<li><a class="reference internal" href="#expected-crossover-counts">Expected crossover counts</a></li>
+<li><a class="reference internal" href="#marker-spanned-exposure">Marker-spanned exposure</a></li>
+<li><a class="reference internal" href="#recombination-rates">Recombination rates</a></li>
+<li><a class="reference internal" href="#interpreting-a-map">Interpreting a map</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

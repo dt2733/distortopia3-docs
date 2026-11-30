@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Leaf evidence for diagnostic markers &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reading a stage timing table" href="run-costs.html" />
+    <link rel="prev" title="Interpreting a pollen crossover analysis" href="methods.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="output-fields.html">Output fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-costs.html">Reading a stage timing table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="earlier-versions.html">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="leaf-evidence-for-diagnostic-markers">
+<h1>Leaf evidence for diagnostic markers<a class="headerlink" href="#leaf-evidence-for-diagnostic-markers" title="Link to this heading">¶</a></h1>
+<p>A leaf read normally comes from one haplotype, so its reliable ancestry markers should mostly agree. A marker k-mer that repeatedly disagrees with the other markers on its reads may be unreliable. A marker that is rarely observed may remain unmasked simply because there were too few observations to test it.</p>
+<p>The assessment uses whole leaf molecules assigned to its calibration half, excluding reserved chromosomes. A molecule qualifies if it has at least 20 diagnostic hits and no more than 10% minority-ancestry hits. Each marker occurrence is compared with the molecule’s majority ancestry. A marker is observed after one qualifying occurrence and assessable after three. It is masked when at least three occurrences disagree and those disagreements are at least 10% of its occurrences.</p>
+<p>All pollen libraries sharing the donor’s marker dictionary use the same leaf assessment. Assessability records an opportunity to detect discordance; crossover probabilities, confidence labels and placement rules use separate evidence.</p>
+<section id="reading-the-measurements">
+<h2>Reading the measurements<a class="headerlink" href="#reading-the-measurements" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Record</p></th>
+<th class="head"><p>Population and coordinates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome</span></code></p></td>
+<td><p>All marker k-mers in the catalogue grouped by haplotype and <strong>assignment</strong> chromosome, including markers whose own contig lacks a chromosome-ruler placement. The assignment chromosome for a B contig may come from its A partner.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">window</span></code></p></td>
+<td><p>Marker k-mers whose centres lie in a single registered primary block on their own haplotype’s chromosome ruler. Each centre contributes to one 1-Mb, zero-based, half-open window. The last window ends at the registered chromosome length. Reverse-strand blocks use the reverse target direction.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unplaced</span></code></p></td>
+<td><p>Marker k-mers on a contig with a missing ruler or block, in a gap between its primary blocks, or in overlapping blocks. The reason and contig identify which detail is unavailable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">excluded</span></code></p></td>
+<td><p>An assembly contig outside the diagnostic marker dictionary. The row gives its length. Its marker counters have no denominator.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each counted row reports <code class="docutils literal notranslate"><span class="pre">catalogued</span></code>, <code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">at_least_three</span></code>, <code class="docutils literal notranslate"><span class="pre">masked</span></code>, <code class="docutils literal notranslate"><span class="pre">concordant_hits</span></code> and <code class="docutils literal notranslate"><span class="pre">discordant_hits</span></code>. The first four count distinct marker k-mers. The last two count occurrences. The assessable fraction is <code class="docutils literal notranslate"><span class="pre">at_least_three</span> <span class="pre">/</span> <span class="pre">catalogued</span></code>. A window with ten marker k-mers and no qualifying occurrences has fraction zero. A window with no placed marker k-mers has an undefined fraction. Window and unplaced counts together reconstruct the chromosome census when added across each haplotype. Assembly-excluded bases remain a separate quantity.</p>
+</section>
+<section id="retrieving-evidence">
+<h2>Retrieving evidence<a class="headerlink" href="#retrieving-evidence" title="Link to this heading">¶</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>diagnostics<span class="w"> </span>config.toml<span class="w"> </span>--donor<span class="w"> </span>plant
+distortopia3<span class="w"> </span>region<span class="w"> </span>config.toml<span class="w"> </span>chr1<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1000000</span><span class="w"> </span>--axis<span class="w"> </span>reference
+distortopia3<span class="w"> </span>region<span class="w"> </span>config.toml<span class="w"> </span>partner1<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1000000</span><span class="w"> </span>--axis<span class="w"> </span>partner-reference
+distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>config.toml<span class="w"> </span>run-id/read-id
+distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>marker-visibility<span class="w"> </span>-o<span class="w"> </span>marker-visibility.tsv
+</pre></div>
+</div>
+<p>A region query returns the whole overlapping windows. The accompanying donor totals identify how many unplaced marker k-mers belong to each ruler and how many assembly bases were excluded. Their locations within a requested window are unknown.</p>
+<p>A read with a scored MAP breakpoint reports the nearest retained marker k-mer on each side, in forward molecule orientation. An alignment-only observation can flank the model interval, so the nearest retained marker k-mer may lie farther out. Each side gives its marker ID, read centre, original contig interval, haplotype, observed concordant and discordant hits, assessability and mask flag. A missing side or an unavailable MAP interval has its own status.</p>
+<p>The one-ruler map displays the A-axis assessment. The paired map displays the A track and the B track on each represented partner’s own ruler, including reversed partners. The colour scale runs from pale to dark orange for 0–100% assessable marker k-mers. Grey indicates a window with no placed marker k-mers. The TSV provides the exact denominator behind each plotted window. This measurement describes leaf assessment of the marker dictionary. Callable pollen exposure and rates use separate denominators.</p>
+<p>Completed evidence can support the diagnostic even when a later scientific prerequisite fails. A portable donor bundle carries the window measurements and its catalogue traces. A saved-table import may supply a matching <code class="docutils literal notranslate"><span class="pre">marker_visibility</span></code> JSON artifact in <code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code>. For archived catalogues that lack the matched counts, the reader, region query and figure identify the assessment as unavailable.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="methods.html"><span>Previous</span>Interpreting a pollen crossover analysis</a>
+      <a class="next" href="run-costs.html"><span>Next</span>Reading a stage timing table</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Leaf evidence for diagnostic markers</a><ul>
+<li><a class="reference internal" href="#reading-the-measurements">Reading the measurements</a></li>
+<li><a class="reference internal" href="#retrieving-evidence">Retrieving evidence</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

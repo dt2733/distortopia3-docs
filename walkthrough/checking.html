@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Validation and confidence labels &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Recombination maps" href="maps.html" />
+    <link rel="prev" title="Probabilistic inference of crossovers" href="weighing.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How it works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="problem.html">Biological basis and data requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="meiosis.html">Sampling meiotic crossovers in pollen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reading-ancestry.html">Inferring haplotype ancestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="other-explanations.html">Sources of false crossover evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="weighing.html">Probabilistic inference of crossovers</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maps.html">Recombination maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="validation-and-confidence-labels">
+<h1>Validation and confidence labels<a class="headerlink" href="#validation-and-confidence-labels" title="Link to this heading">¶</a></h1>
+<p>The example read’s probability of 0.84 holds only if the model is correct, and the true history of a pollen read is unknown. The program therefore tests the model on <strong>control reads</strong> built from the plant’s own reads. Their construction gives the test known properties to compare with the model’s scores: a synthetic join is recorded, and a leaf piece has not passed through the sampled meiosis. Synthetic source reads can nevertheless contain ancestry changes of their own.</p>
+<section id="control-reads">
+<h2>Control reads<a class="headerlink" href="#control-reads" title="Link to this heading">¶</a></h2>
+<p>Three kinds of control read are built. A <strong>synthetic recombinant</strong> joins pollen reads from the two haplotypes at corresponding positions, giving a crossover-like breakpoint at a known position. A <strong>synthetic chimera</strong> joins reads from unrelated positions; that join is not a meiotic crossover. A <strong>leaf negative control</strong> is a leaf read cut to the length of a pollen read, which cannot carry a crossover from the sampled meiosis.</p>
+<p>For synthetic recombinants and chimeras, the program compares the far-side placement with the position predicted from the near side. The frequencies of the resulting placement classes help determine how likely a pollen read’s placement is under each explanation. These measurements are part of <strong>calibration</strong>. Controls also help estimate how often an evidence channel fails to provide reliable ancestry information along a whole read, and how often a chimera lands on another chromosome.</p>
+<p>After fitting, <strong>validation</strong> scores further controls to test false calls and recovery. Constructed controls are assigned to two halves using the name of their first source read. Preliminary validation uses half 0; final validation uses newly built half-1 controls. This <a class="reference internal" href="../method/control-reads.html#separation-of-calibration-and-validation-data"><span class="std std-ref">separation is incomplete</span></a>: some calibration estimates also use half-1 controls from a calibration-only set, and controls in different halves can share original source reads.</p>
+<p><img alt="Construction of synthetic recombinants, synthetic chimeras and leaf negative controls, and their division into two halves." src="../_images/control-reads.png" /></p>
+<p><em>The three kinds of control read and their division into halves.</em></p>
+</section>
+<section id="validation-tests">
+<h2>Validation tests<a class="headerlink" href="#validation-tests" title="Link to this heading">¶</a></h2>
+<p>Validation asks three questions.</p>
+<ol class="arabic simple">
+<li><p>Do leaf negative controls receive more crossover calls than their probabilities allow for?</p></li>
+<li><p>Do synthetic chimeras receive more crossover calls than their probabilities allow for?</p></li>
+<li><p>Compared with a simpler model that uses only marker k-mers, does the model recover at least nearly as many synthetic recombinants?</p></li>
+</ol>
+<p>If the model’s probabilities are calibrated, about one in ten reads scored 0.9 should lack a crossover. The first two tests each compare the observed number of negative controls with the number their scores predict. A set containing only negatives cannot supply that comparison: every leaf control, and every introduced chimera join, is negative regardless of its score. Each test therefore combines its negatives with synthetic recombinants, weighting the recombinants to represent the expected number of crossover reads alongside those negatives. It adds the predicted negative probability, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">−</span> <span class="pre">p_co</span></code>, across the mixture and compares the sum with the number of controls known to be negative. The <a class="reference internal" href="../method/validation-and-labels.html#false-calls-on-negative-controls"><span class="std std-ref">validation calculations</span></a> work through the count.</p>
+<p>A <strong>preliminary validation</strong> must pass before the analysis continues. A <strong>final validation</strong> on further control reads then determines which pollen reads can be labelled.</p>
+<p>Passing means that these control reads revealed no problem. It does not show that every probability is accurate, or that artefacts unlike the controls would be rejected. The third test compares two models, so it can pass even when both miss many crossovers, and the program therefore also reports what fraction of synthetic recombinants it recovered.</p>
+</section>
+<section id="confidence-labels">
+<h2>Confidence labels<a class="headerlink" href="#confidence-labels" title="Link to this heading">¶</a></h2>
+<p>A read with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of at least 0.9 is a candidate for the label <strong>high</strong>, one from 0.5 to below 0.9 for <strong>moderate</strong>, and one below 0.5 for <strong>low</strong>. The label is given only if the final validation supports it and the read satisfies the <strong>placement rule</strong>, which concerns where the far side aligns. A read can therefore have a high posterior probability and no label. The probability is the model’s estimate for the read, whereas the label also states that the model has been validated for reads of that kind. The example read, with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.84, would be labelled moderate if validation passed and its placement satisfied the rule. The <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">validation calculations</span></a> set out the criteria.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="weighing.html"><span>Previous</span>Probabilistic inference of crossovers</a>
+      <a class="next" href="maps.html"><span>Next</span>Recombination maps</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Validation and confidence labels</a><ul>
+<li><a class="reference internal" href="#control-reads">Control reads</a></li>
+<li><a class="reference internal" href="#validation-tests">Validation tests</a></li>
+<li><a class="reference internal" href="#confidence-labels">Confidence labels</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

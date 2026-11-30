@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Reading a stage timing table &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Earlier versions" href="earlier-versions.html" />
+    <link rel="prev" title="Leaf evidence for diagnostic markers" href="marker-coverage.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="output-fields.html">Output fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker-coverage.html">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Reading a stage timing table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="earlier-versions.html">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="reading-a-stage-timing-table">
+<h1>Reading a stage timing table<a class="headerlink" href="#reading-a-stage-timing-table" title="Link to this heading">¶</a></h1>
+<p>Each invocation keeps its own report, including staged runs and restarts. Use <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">status</span> <span class="pre">config.toml</span></code> during the run and <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">summary</span> <span class="pre">config.toml</span></code> afterwards. To write the latest table for one donor, use <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">export</span> <span class="pre">config.toml</span> <span class="pre">--table</span> <span class="pre">run-costs</span> <span class="pre">--output</span> <span class="pre">run-costs.tsv</span></code>. The run response also gives the path to its own TSV.</p>
+<p>A stage’s wall time is the elapsed time from its start to its finish. CPU time adds the time its processes spent using processors. Dividing CPU seconds by wall seconds gives the average number of busy CPU cores. For example, 1,800 CPU seconds over 600 elapsed seconds gives an average of three cores. These numbers are illustrative.</p>
+<p>Wall and CPU seconds cover this invocation. A reused row measures the time spent finding and verifying the result. Its retained size describes the existing files. Version 3 measures CPU time for the Linux coordinator and its live and completed workers. A value near one can come from one busy worker or several workers active for part of the stage.</p>
+<p>Memory is the sampled proportional set size of the stage and its workers, so pages that forked workers share count once. Peak disk is the larger of the staging folder measured when the stage ends and the drop in the volume’s free space during the stage. Another program writing to the same volume can raise the second figure.</p>
+<p>Earlier versions summed resident memory over workers, which counted shared pages repeatedly, and reported a sampled thread count that did not measure CPU use. Input bytes count the unique declared files and upstream result payloads. An unresolved identifier accompanies a partial count.</p>
+<p>On Linux, <code class="docutils literal notranslate"><span class="pre">storage_read_bytes</span></code> and <code class="docutils literal notranslate"><span class="pre">storage_write_bytes</span></code> give the storage traffic charged by the kernel when process I/O counters are available. Reads served from memory can produce zero storage reads. Missing counters, including on some WSL kernels, leave the fields empty.</p>
+<p>A low CPU average alone cannot establish a disk bottleneck. Compare elapsed time and CPU time for the same workload on the same storage with different worker allowances.</p>
+<section id="parts-that-run-at-the-same-time">
+<h2>Parts that run at the same time<a class="headerlink" href="#parts-that-run-at-the-same-time" title="Link to this heading">¶</a></h2>
+<p>On Linux, <a class="reference internal" href="../guide/running.html#parts-that-run-at-the-same-time"><span class="std std-ref">independent parts of an analysis</span></a> run in their own processes. Each part keeps its own rows, which join the run’s table when the part ends. The main process also records a row when it reaches a stage that a part computed. That row is marked as computed in this run, although the main process only checks the saved result, so the stage appears twice. A row measures its process and every process that one started, so a stage of the main process includes the memory, CPU seconds and storage traffic of the parts running beside it. Rows that ran together overlap in time. Their wall times, CPU seconds, memory peaks and storage traffic should not be added.</p>
+</section>
+<section id="grouping-an-existing-alignment">
+<h2>Grouping an existing alignment<a class="headerlink" href="#grouping-an-existing-alignment" title="Link to this heading">¶</a></h2>
+<p>Fresh mapping already emits records in read order. Registered coordinate-sorted BAMs are checked as they are decoded. The grouping step reads the molecule register once and streams the alignments through samtools sort, keeping all original tags and the input order of alignments within each molecule. Its temporary sort uses the configured work volume. The input check and plan give a per-library estimate of additional disk. The estimate allows three times the compressed input size plus 16 MiB. Actual peaks depend on compression and are recorded during the run. SAM imports on a base Python installation without BAM support use a disk-backed SQLite ordering to preserve the original text. <a class="reference external" href="https://www.htslib.org/doc/samtools-sort.html">Samtools sort manual</a></p>
+<p>The grouping stage has a new implementation identity. A matching grouped-file SHA-256 establishes identical input for consumers keyed by that file. A consumer keyed by a parent stage result also checks that parent identity. The receipt describes the grouping method and is separate from the alignment bytes.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="marker-coverage.html"><span>Previous</span>Leaf evidence for diagnostic markers</a>
+      <a class="next" href="earlier-versions.html"><span>Next</span>Earlier versions</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Reading a stage timing table</a><ul>
+<li><a class="reference internal" href="#parts-that-run-at-the-same-time">Parts that run at the same time</a></li>
+<li><a class="reference internal" href="#grouping-an-existing-alignment">Grouping an existing alignment</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

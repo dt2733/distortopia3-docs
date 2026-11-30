@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Control reads &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The model and its fitting" href="model-and-fitting.html" />
+    <link rel="prev" title="Markers and read evidence" href="markers-and-read-evidence.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Control reads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="control-reads">
+<h1>Control reads<a class="headerlink" href="#control-reads" title="Link to this heading">¶</a></h1>
+<p>Calibration needs the evidence that genuine crossovers and artefacts produce, and validation needs reads on which the fitted model’s calls can be checked. Neither is available from pollen reads, whose true origin is unknown. <strong>Control reads</strong>, molecules with a known construction history, serve both purposes. They are built for each plant from its own reads during <code class="docutils literal notranslate"><span class="pre">run</span></code>, because the evidence a read presents depends on that plant’s haplotypes, markers, read lengths and libraries.</p>
+<section id="construction-of-control-reads">
+<h2>Construction of control reads<a class="headerlink" href="#construction-of-control-reads" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Control read</p></th>
+<th class="head"><p>Construction</p></th>
+<th class="head"><p>Known property</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Synthetic recombinant</p></td>
+<td><p>Two pollen reads from one library, one on haplotype A and one on B at corresponding positions, cut and joined</p></td>
+<td><p>A crossover-like breakpoint at a known position</p></td>
+</tr>
+<tr class="row-odd"><td><p>Synthetic chimera</p></td>
+<td><p>A read from A and a read from B at unrelated positions, joined at random cuts or within a short shared sequence</p></td>
+<td><p>A constructed ancestry change that is not a meiotic crossover</p></td>
+</tr>
+<tr class="row-even"><td><p>Leaf negative control</p></td>
+<td><p>Leaf reads cut end to end into pieces with lengths drawn from the pollen read lengths</p></td>
+<td><p>No crossover from the sampled meiosis</p></td>
+</tr>
+</tbody>
+</table>
+<p>Leaf reads are cut because a longer read carries more markers and more opportunities for a spurious change, so false calls can be compared fairly only at similar lengths. Some reports call synthetic recombinants planted crossovers and synthetic chimeras artificial joins.</p>
+</section>
+<section id="representativeness-of-synthetic-controls">
+<h2>Representativeness of synthetic controls<a class="headerlink" href="#representativeness-of-synthetic-controls" title="Link to this heading">¶</a></h2>
+<p>Controls built from real reads retain most real sequence, error and length characteristics, but they are not equivalent to real events.</p>
+<ul class="simple">
+<li><p>Synthetic recombinants are placed according to chosen designs, and their source reads are not screened for changes of their own. Only calibration places them uniformly. Validation recombinants are placed near existing calls, in particular kinds of sequence, or with a short extra patch beside the breakpoint, which matters when interpreting recovery.</p></li>
+<li><p>Synthetic chimeras are built from reads that match one haplotype without a split alignment, with each part at least 2 kb long, so chimeras with short fragments are not represented.</p></li>
+<li><p>Synthetic chimeras are <strong>never</strong> built from positions within 1 Mb of each other’s corresponding site. A chimera joining nearly corresponding positions would resemble a crossover, and the controls contain no such molecules.</p></li>
+<li><p>Leaf negative controls are given a constant base quality.</p></li>
+</ul>
+<p>Rejection of the synthetic chimeras therefore does not show that every kind of chimera would be rejected.</p>
+</section>
+<section id="separation-of-calibration-and-validation-data">
+<h2>Separation of calibration and validation data<a class="headerlink" href="#separation-of-calibration-and-validation-data" title="Link to this heading">¶</a></h2>
+<p>A model evaluated on data that influenced its fitting can appear better than it would on new data, a problem known as <strong>data leakage</strong>. The program constructs controls separately for calibration and validation and assigns each finished control to <strong>half 0</strong> or <strong>half 1</strong> according to the name of its first source read.</p>
+<p>Most calibration uses half 0. Preliminary validation, also called the practice test or rehearsal, uses separately constructed half-0 controls as well as the leaf negative controls used in calibration; it does not adjust the model. If it passes, final validation uses newly constructed half-1 controls. Calibration also uses a set of synthetic recombinants built only for calibration, and some placement estimates use both halves of that set. The leaf negative controls cut for validation are built only for it.</p>
+<p>These assignments do not fully separate the original source molecules. A synthetic recombinant or chimera has a second source read, which can appear in controls assigned to either half. Calibration and final-validation controls can therefore share sequence and sequencing errors even though they are constructed separately.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Set</p></th>
+<th class="head"><p>Purpose</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Calibration</p></td>
+<td><p>Estimating the evidence expected under each explanation</p></td>
+<td><p>Synthetic recombinants (a calibration-only set and, for most estimates, half 0), synthetic chimeras and half-0 leaf negative controls</p></td>
+</tr>
+<tr class="row-odd"><td><p>Preliminary validation</p></td>
+<td><p>Pass or fail before the final reads are measured</p></td>
+<td><p>Half-0 controls, and the leaf negative controls used in calibration</p></td>
+</tr>
+<tr class="row-even"><td><p>Final validation</p></td>
+<td><p>The recorded result that determines confidence labels</p></td>
+<td><p>Half-1 controls</p></td>
+</tr>
+</tbody>
+</table>
+<p>Three limits matter when interpreting a passed validation.</p>
+<ul class="simple">
+<li><p>Source molecules are not set aside in advance, and pollen reads used to build controls are not removed from the fit.</p></li>
+<li><p>No chromosome, library or plant is held out from the fit, so validation does not directly measure how well the method generalises to unseen ones. Each plant is fitted and validated on its own data.</p></li>
+<li><p>The final reads are measured after the same model has passed preliminary validation. Nothing prevents a changed model from being tested again on the same final reads.</p></li>
+</ul>
+</section>
+<section id="chromosome-roles">
+<h2>Chromosome roles<a class="headerlink" href="#chromosome-roles" title="Link to this heading">¶</a></h2>
+<p>A leaf read normally comes from one haplotype, so reliable ancestry markers should usually agree with the other markers on that read. Leaf reads also provide negative controls for switches that appear without the meiosis that produced the pollen. The roles table lists every placed haplotype-A chromosome. Its role determines whether leaf reads from that chromosome are used to filter markers and which enter the <strong>check</strong> and <strong>evaluation</strong> sets used for leaf checks and calibration.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Role</p></th>
+<th class="head"><p>Marker filtering with leaf</p></th>
+<th class="head"><p>Leaf check set</p></th>
+<th class="head"><p>Leaf evaluation set</p></th>
+<th class="head"><p>Calibration</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ordinary</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>half of the reads, chosen by a hash of the read name</p></td>
+<td><p>the other half</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">holdout</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>all reads</p></td>
+<td><p>none</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tuning</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>none</p></td>
+<td><p>half of the reads</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reserved</span></code></p></td>
+<td><p>no</p></td>
+<td><p>none</p></td>
+<td><p>none</p></td>
+<td><p>no leaf controls</p></td>
+</tr>
+</tbody>
+</table>
+<p>Despite its name, a <code class="docutils literal notranslate"><span class="pre">holdout</span></code> chromosome is not kept out of fitting. Its leaf reads all enter the check set, which calibration uses. Reserved chromosomes are also excluded from the counts of errors per marker k-mer and from the leaf decoys, but they still contribute to the comparison model that uses only marker k-mers.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="markers-and-read-evidence.html"><span>Previous</span>Markers and read evidence</a>
+      <a class="next" href="model-and-fitting.html"><span>Next</span>The model and its fitting</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Control reads</a><ul>
+<li><a class="reference internal" href="#construction-of-control-reads">Construction of control reads</a></li>
+<li><a class="reference internal" href="#representativeness-of-synthetic-controls">Representativeness of synthetic controls</a></li>
+<li><a class="reference internal" href="#separation-of-calibration-and-validation-data">Separation of calibration and validation data</a></li>
+<li><a class="reference internal" href="#chromosome-roles">Chromosome roles</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

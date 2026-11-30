@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Package organization &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Python interface" href="python-api.html" />
+    <link rel="prev" title="Development" href="index.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Package organization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-api.html">Python interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contributing.html">Contributing to Distortopia3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Comparing a candidate caller with a frozen baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark-challenges.html">Score a blinded challenge acquisition with a saved model fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="split-diagnostics.html">Split alignments by preparation and read length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uncertainty.html">Benchmarking uncertainty on independent pollen molecules</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="package-organization">
+<h1>Package organization<a class="headerlink" href="#package-organization" title="Link to this heading">¶</a></h1>
+<p>A researcher describes a pollen donor, assemblies and sequencing libraries in an analysis configuration. The <code class="docutils literal notranslate"><span class="pre">distortopia3</span></code> command checks those inputs, previews stages, runs the analysis and inspects its results. An individual module belongs with the component that owns its calculation or file format.</p>
+<section id="dependency-order">
+<h2>Dependency order<a class="headerlink" href="#dependency-order" title="Link to this heading">¶</a></h2>
+<p>Modules may import their peers and lower layers. This also applies to imports inside functions. The package tests check the complete source tree. The <a class="reference internal" href="python-api.html"><span class="std std-doc">Python interface</span></a> lists the public entry points.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Layer, from low to high</p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">common</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code></p></td>
+<td><p>Common file formats, hashing, locks, resource diagnostics and tool selection. Numerical code defines shared fit parameters, work partitioning and the frozen likelihood engine.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">coordinates</span></code></p></td>
+<td><p>Parse the analysis description and its library relationships. Coordinate utilities pair the haplotype chromosome axes and transform observations between assemblies.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reads</span></code></p></td>
+<td><p>Register sequence files, identify their molecules and sequencing runs, and provide indexed or streaming access to reads.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">assembly</span></code>, <code class="docutils literal notranslate"><span class="pre">evidence</span></code></p></td>
+<td><p>Prepare the reference and examine possible misjoins. Alignment code measures SNP evidence, marker k-mer code scans individual reads and measures marker reliability on matched leaf reads, and the combined evidence code assembles both observations for each molecule.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">calibration</span></code></p></td>
+<td><p>Estimate the alignment and marker-channel properties from matched reads, generate control reads in <code class="docutils literal notranslate"><span class="pre">calibration.control_reads</span></code> and measure their evidence, and estimate the library-specific nuisance rates. The chimera estimator lives in <code class="docutils literal notranslate"><span class="pre">calibration.joint.chimera_rate</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inference</span></code></p></td>
+<td><p>Fit the pollen model in <code class="docutils literal notranslate"><span class="pre">inference.fitting</span></code>, compute per-read probabilities and quantify their uncertainty by refitting resampled inputs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">donor_validation</span></code></p></td>
+<td><p>Measure false calls and recovery on the donor’s own controls, check the placement evidence on each read, and record the conditions for assigning a confidence label.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results</span></code></p></td>
+<td><p>Publish the crossover catalogue and chromosome maps. Report marker coverage, account for input molecules and look up individual reads.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">diagnostics</span></code></p></td>
+<td><p>Measure split-alignment patterns for a sequencing library and report them with the available reference information.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">benchmarks</span></code></p></td>
+<td><p>Compare methods against registered independent challenge data, inspect assembly junctions and summarize execution costs. Prediction adapters are in <code class="docutils literal notranslate"><span class="pre">benchmarks.challenges.prediction_export</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">workflow</span></code></p></td>
+<td><p>Schedule donor stages in <code class="docutils literal notranslate"><span class="pre">analysis</span></code>, supervise stage processes in <code class="docutils literal notranslate"><span class="pre">execution</span></code>, locate saved results in <code class="docutils literal notranslate"><span class="pre">storage</span></code>, and identify the producers of scientific outputs in <code class="docutils literal notranslate"><span class="pre">stage_identity</span></code>. <code class="docutils literal notranslate"><span class="pre">run_plan</span></code> previews reuse.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cli</span></code></p></td>
+<td><p>Parse and dispatch pollen and benchmark commands, report the installed version and provide the example configurations.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For example, the marker-k-mer scanner measures evidence on each read in <code class="docutils literal notranslate"><span class="pre">evidence/marker_kmers/</span></code>. Code in <code class="docutils literal notranslate"><span class="pre">evidence/combined/</span></code> joins that evidence with alignment observations for the same molecule. The workflow schedules those calculations and saves their results; it does not define the scientific measurements.</p>
+<p>The joint likelihood and its numerical support live in <code class="docutils literal notranslate"><span class="pre">model/</span></code>. Fitting and resampling have separate homes in <code class="docutils literal notranslate"><span class="pre">inference/fitting/</span></code> and <code class="docutils literal notranslate"><span class="pre">inference/uncertainty/</span></code>. Within <code class="docutils literal notranslate"><span class="pre">calibration/</span></code>, the <code class="docutils literal notranslate"><span class="pre">alignment/</span></code> and <code class="docutils literal notranslate"><span class="pre">marker_kmers/</span></code> folders estimate channel-specific rates, <code class="docutils literal notranslate"><span class="pre">joint/</span></code> holds shared quantities, and <code class="docutils literal notranslate"><span class="pre">control_reads/</span></code> constructs control molecules. Both channels use the source-read partitions in <code class="docutils literal notranslate"><span class="pre">calibration/read_partitions.py</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">donor_validation/</span></code> package applies the donor’s control tests. The <code class="docutils literal notranslate"><span class="pre">results/</span></code> subpackages publish the <code class="docutils literal notranslate"><span class="pre">catalogue/</span></code> and <code class="docutils literal notranslate"><span class="pre">maps/</span></code>, count molecules in <code class="docutils literal notranslate"><span class="pre">read_accounting/</span></code>, and retrieve individual records in <code class="docutils literal notranslate"><span class="pre">inspection/</span></code>. External challenges use <code class="docutils literal notranslate"><span class="pre">benchmarks/challenges/</span></code>; paired crossover recovery before and after assembly repair is measured in <code class="docutils literal notranslate"><span class="pre">benchmarks/crossover_recovery_after_repair.py</span></code>.</p>
+</section>
+<section id="adding-a-calculation">
+<h2>Adding a calculation<a class="headerlink" href="#adding-a-calculation" title="Link to this heading">¶</a></h2>
+<p>Put a scientific function beside the measurements it consumes or produces. Pass a verified input path into that function when a workflow stage selects it. Keep scheduling, retry handling and progress reporting in the workflow package. Tests mirror these responsibilities, with tests of installation, package structure and complete tutorial runs under <code class="docutils literal notranslate"><span class="pre">tests/package/</span></code>. Each package initializer lists its immediate modules.</p>
+</section>
+<section id="restarting-a-run">
+<h2>Restarting a run<a class="headerlink" href="#restarting-a-run" title="Link to this heading">¶</a></h2>
+<p>A saved stage record identifies its inputs, settings and producers. The planner verifies the record and its output files before reuse. A scientific change can invalidate the stage and work that consumes its changed output. Independently registered input alignments also carry checks on the reference, read membership and mapper settings.</p>
+<p>The runner takes a snapshot of the installed Python source at startup. Each stage gets its own fingerprint from that snapshot. New manifests also carry the checksum of the complete source snapshot for provenance. A supervised worker checks that it loaded the same code as its coordinator. If the source tree changes during a run, restart the command so it can load the new installation and check the saved stages.</p>
+<p>The fingerprint tracer follows imported functions, constructors, properties and methods on the classes used by a stage. For an untyped receiver it conservatively considers matching members of the concrete classes reached by that calculation. The stage’s dispatch list identifies worker entry points and objects supplied at runtime. When adding a new callback or injected object, include a test that changes one of its calculations and checks the consuming stage’s fingerprint.</p>
+<p>Keep the numerical engine byte-identical to its frozen specification when changing package structure. The original signed judgements and challenge locks refer to the producing build. See the <a class="reference internal" href="contributing.html"><span class="std std-doc">contributor guide</span></a> for local and continuous checks.</p>
+</section>
+<section id="researcher-commands-and-checks">
+<h2>Researcher commands and checks<a class="headerlink" href="#researcher-commands-and-checks" title="Link to this heading">¶</a></h2>
+<p>The top-level commands follow the analysis from assembly through leaf assessment, pollen inference and mapping. The workflow coordinator uses the same stage implementations for an early stopping point and a full run. Partial runs save check records independently of the published donor catalogue. Each published result refers to the exact checks that accompanied it.</p>
+<p>Assembly junction assessment lives in <code class="docutils literal notranslate"><span class="pre">assembly/junction_report.py</span></code>. The diagnostic modules compare donors and describe sequencing-library chimeras. Calibration retains the full artificial-join funnel. Donor validation evaluates its effect on the final calls and describes held-out probability reliability. The benchmark imports the same reliability calculation. The modules in <code class="docutils literal notranslate"><span class="pre">workflow/checks/</span></code> bind those measurements to input and result records. The <code class="docutils literal notranslate"><span class="pre">results/exchange/</span></code> package translates public coordinate headers, and the map modules attach detection rates to figures and exported tables.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="index.html"><span>Previous</span>Development</a>
+      <a class="next" href="python-api.html"><span>Next</span>Python interface</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Package organization</a><ul>
+<li><a class="reference internal" href="#dependency-order">Dependency order</a></li>
+<li><a class="reference internal" href="#adding-a-calculation">Adding a calculation</a></li>
+<li><a class="reference internal" href="#restarting-a-run">Restarting a run</a></li>
+<li><a class="reference internal" href="#researcher-commands-and-checks">Researcher commands and checks</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

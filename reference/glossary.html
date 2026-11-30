@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Pooled pollen crossover terminology &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Interpreting a pollen crossover analysis" href="methods.html" />
+    <link rel="prev" title="Output fields" href="output-fields.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="output-fields.html">Output fields</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker-coverage.html">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-costs.html">Reading a stage timing table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="earlier-versions.html">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="pooled-pollen-crossover-terminology">
+<h1>Pooled pollen crossover terminology<a class="headerlink" href="#pooled-pollen-crossover-terminology" title="Link to this heading">¶</a></h1>
+<section id="biological-and-statistical-terms">
+<h2>Biological and statistical terms<a class="headerlink" href="#biological-and-statistical-terms" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Meiosis</p></td>
+<td><p>Two cell divisions that produce haploid spores; homologous chromosomes can exchange segments. In flowering plants, male spores develop into pollen and a female spore contributes to the female gametophyte within an ovule.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Chromatid</p></td>
+<td><p>One of the two identical copies of a chromosome made before meiosis.</p></td>
+</tr>
+<tr class="row-even"><td><p>Crossover</p></td>
+<td><p>An exchange of corresponding segments between two chromatids that are not copies of each other.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Haplotype</p></td>
+<td><p>The sequence of one of the two copies of the chromosomes, here called A and B.</p></td>
+</tr>
+<tr class="row-even"><td><p>Haplotype ancestry</p></td>
+<td><p>Which haplotype a stretch of DNA matches. A crossover changes it partway along a chromosome.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Recombinant molecule</p></td>
+<td><p>A DNA molecule that follows one haplotype and then the other because of a meiotic crossover.</p></td>
+</tr>
+<tr class="row-even"><td><p>Chimera</p></td>
+<td><p>A molecule joined from pieces that were not contiguous, for instance during library preparation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Contig</p></td>
+<td><p>A continuous piece of reconstructed genome sequence.</p></td>
+</tr>
+<tr class="row-even"><td><p>Misjoin</p></td>
+<td><p>A wrong connection between two stretches within a contig.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Alignment</p></td>
+<td><p>Lining sequence up against another sequence to find where it matches.</p></td>
+</tr>
+<tr class="row-even"><td><p>Competitive alignment</p></td>
+<td><p>Aligning reads to all sequences at once, so each goes where it fits best.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mapping quality</p></td>
+<td><p>The aligner’s confidence that a read has been placed correctly.</p></td>
+</tr>
+<tr class="row-even"><td><p>Clipped alignment</p></td>
+<td><p>An alignment that places only part of a read and cuts off the rest.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Collinear chain</p></td>
+<td><p>Matching stretches that follow one another in the same order and direction on two sequences.</p></td>
+</tr>
+<tr class="row-even"><td><p>K-mer</p></td>
+<td><p>A word of <span class="math notranslate nohighlight">\(k\)</span> consecutive bases.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Marker</p></td>
+<td><p>A sequence difference between the haplotypes used to identify ancestry.</p></td>
+</tr>
+<tr class="row-even"><td><p>Shared anchor</p></td>
+<td><p>A filtered word found exactly once in each haplotype, used to check far-side marker words one by one.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Breakpoint interval</p></td>
+<td><p>An interval between neighbouring markers in which a possible crossover breakpoint can lie. The model assigns probabilities to intervals conditional on a crossover.</p></td>
+</tr>
+<tr class="row-even"><td><p>Near side, far side</p></td>
+<td><p>The longest run of markers from the haplotype most of the read’s markers match, and the longest run from the other.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Positional correspondence</p></td>
+<td><p>Whether the far side lies where a crossover would put it.</p></td>
+</tr>
+<tr class="row-even"><td><p>Marker error probability</p></td>
+<td><p>The chance that a marker reads as the other haplotype’s version.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Conditional independence</p></td>
+<td><p>Given what happened to a read, one marker’s error says nothing about another’s.</p></td>
+</tr>
+<tr class="row-even"><td><p>Negative control</p></td>
+<td><p>Molecules in which the event of interest cannot be present, here a new meiotic crossover.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Synthetic recombinant, synthetic chimera</p></td>
+<td><p>Control reads made by joining pieces of real reads, as a crossover would or at unrelated places.</p></td>
+</tr>
+<tr class="row-even"><td><p>Prior probability</p></td>
+<td><p>The probability or relative weight assigned to an explanation before ancestry patterns and placement evidence are weighed, given the relevant read and sequence context.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Likelihood</p></td>
+<td><p>How probable the observed evidence would be if an explanation were true.</p></td>
+</tr>
+<tr class="row-even"><td><p>Posterior probability</p></td>
+<td><p>How probable an explanation is after combining prior and likelihood. <code class="docutils literal notranslate"><span class="pre">p_co</span></code> is the posterior of a crossover.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mixture model</p></td>
+<td><p>A model of data drawn from several kinds of source in unknown proportions.</p></td>
+</tr>
+<tr class="row-even"><td><p>Maximum likelihood</p></td>
+<td><p>Choosing the parameter values under which the observed data are most probable.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Convergence</p></td>
+<td><p>The optimiser reaching a point where it can no longer improve the fit.</p></td>
+</tr>
+<tr class="row-even"><td><p>Calibration</p></td>
+<td><p>Estimating quantities used by the model, such as placement frequencies on constructed controls. Separately, probabilities are <em>calibrated</em> when, of reads given probability near <span class="math notranslate nohighlight">\(q\)</span>, a share near <span class="math notranslate nohighlight">\(q\)</span> really are of that kind.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Held-out data</p></td>
+<td><p>Data kept apart from fitting and used only to evaluate.</p></td>
+</tr>
+<tr class="row-even"><td><p>Sensitivity</p></td>
+<td><p>The share of real events that are detected.</p></td>
+</tr>
+<tr class="row-odd"><td><p>False-positive rate</p></td>
+<td><p>The share of non-events that are called events.</p></td>
+</tr>
+<tr class="row-even"><td><p>Precision</p></td>
+<td><p>The share of calls that are real.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Poisson upper tail</p></td>
+<td><p>The probability of seeing at least a given count when a given number is expected.</p></td>
+</tr>
+<tr class="row-even"><td><p>In scope</p></td>
+<td><p>A read that nothing withholds a label from, so it counts toward rates.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Exposure</p></td>
+<td><p>Sequence, summed over molecules, in which a change of ancestry could have been placed.</p></td>
+</tr>
+<tr class="row-even"><td><p>Effective exposure</p></td>
+<td><p>Marker-spanned exposure multiplied by a plant-wide recovery factor estimated from the summed in-scope probabilities and fitted expected crossovers.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Gamete</p></td>
+<td><p>A reproductive cell, here from a pollen grain or ovule.</p></td>
+</tr>
+<tr class="row-even"><td><p>Centimorgan</p></td>
+<td><p>A unit of map length. One Morgan is one expected change of ancestry per chromosome passed to a gamete.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="terms-used-by-the-software">
+<h2>Terms used by the software<a class="headerlink" href="#terms-used-by-the-software" title="Link to this heading">¶</a></h2>
+<p>Some reports use other names for parts of validation. Synthetic recombinants can appear as planted crossovers, synthetic chimeras as artificial joins, and preliminary validation as the practice test or rehearsal.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term in the software</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Earlier records</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pollen donor</p></td>
+<td><p>Plant supplying pollen and matched leaf tissue.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">donor</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Pollen collection</p></td>
+<td><p>Pollen gathered together before library preparation. Several sequencing libraries can come from one collection.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pool</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Sequencing library</p></td>
+<td><p>One DNA preparation for sequencing. Library protocol describes that preparation. Read type describes the sequencing data.</p></td>
+<td><p>physical library</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sequencing run</p></td>
+<td><p>Instrument run identified by a platform unit or original PacBio run/ZMW read name. A source group may instead identify a read group or a file.</p></td>
+<td><p>movie</p></td>
+</tr>
+<tr class="row-even"><td><p>Calibration group</p></td>
+<td><p>Declared subset of one library processed together for calibration.</p></td>
+<td><p>technical profile</p></td>
+</tr>
+<tr class="row-odd"><td><p>Marker k-mer</p></td>
+<td><p>A sequence of k bases selected to distinguish the haplotypes. A marker hit is an occurrence in a read. A shared anchor k-mer provides a coordinate link between assemblies.</p></td>
+<td><p>word, shared word</p></td>
+</tr>
+<tr class="row-even"><td><p>Strict alignment switch</p></td>
+<td><p>An ancestry switch supported by the ordered SNP observations in a read alignment.</p></td>
+<td><p>D19</p></td>
+</tr>
+<tr class="row-odd"><td><p>Strict marker k-mer switch</p></td>
+<td><p>An ancestry switch supported by the ordered haplotype marker hits in a read.</p></td>
+<td><p>K19</p></td>
+</tr>
+<tr class="row-even"><td><p>Call eligibility</p></td>
+<td><p>The read-level placement and control rules for assigning a confidence label. S22 uses the presence and class of the placement observations. O0 means no k-mer placement observation.</p></td>
+<td><p>S22 (v2.2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Leaf false-call test</p></td>
+<td><p>Tests crossover-like calls on leaf negative controls. Preliminary and final control sets differ in how their source reads are separated.</p></td>
+<td><p>G1</p></td>
+</tr>
+<tr class="row-even"><td><p>Artificial-join test</p></td>
+<td><p>Measures apparent crossover calls in intentionally joined reads.</p></td>
+<td><p>G2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Planted crossover recovery test</p></td>
+<td><p>Measures recovery at known synthetic crossover positions.</p></td>
+<td><p>G3</p></td>
+</tr>
+<tr class="row-even"><td><p>Library chimera rate</p></td>
+<td><p>Estimated occurrence of fused molecules in a sequencing library. P36 assessed whether changing the calibration would materially affect the existing maps.</p></td>
+<td><p>P36</p></td>
+</tr>
+<tr class="row-odd"><td><p>Assembly junction</p></td>
+<td><p>A connection between assembly segments. A candidate misjoin needs supporting evidence before the connection is called erroneous.</p></td>
+<td><p>assembly join</p></td>
+</tr>
+<tr class="row-even"><td><p>Suspected chimeric read</p></td>
+<td><p>Sequenced molecule with evidence of an artificial fusion. An artificially joined control read has a known constructed join.</p></td>
+<td><p>join</p></td>
+</tr>
+<tr class="row-odd"><td><p>Saved stage result</p></td>
+<td><p>Verified files from applying a workflow stage to specified inputs and settings. Each execution attempt has its own record.</p></td>
+<td><p>generation</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="storage-terms">
+<h2>Storage terms<a class="headerlink" href="#storage-terms" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../guide/storage.html"><span class="std std-doc">Saved results and disk space</span></a> explains how they are used.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Published result</p></td>
+<td><p>A result that is part of a plant’s current results.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Superseded (replaced) result</p></td>
+<td><p>A result for which a newer one exists for the same plant, stage and label.</p></td>
+</tr>
+<tr class="row-even"><td><p>Archived result</p></td>
+<td><p>A result whose large files are compressed. A stage that needs them restores them.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Removed result</p></td>
+<td><p>A result that storage deleted. A stage that computes and needs it computes it again.</p></td>
+</tr>
+<tr class="row-even"><td><p>Replica</p></td>
+<td><p>A copy of a result that you make and register in the configuration. Storage never changes it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Restore</p></td>
+<td><p>Rebuilding archived files and checking them against the result’s record before deleting the archive.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="marker-tiers">
+<h2>Marker tiers<a class="headerlink" href="#marker-tiers" title="Link to this heading">¶</a></h2>
+<p>The historical graded marker tiers G2 and G3 in the catalogue refer to marker call sets. The donor control tests happen separately. A read can retain its model probability when the donor controls or the read’s placement prevent a tested confidence label. Read inspection gives the recorded reason.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="output-fields.html"><span>Previous</span>Output fields</a>
+      <a class="next" href="methods.html"><span>Next</span>Interpreting a pollen crossover analysis</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Pooled pollen crossover terminology</a><ul>
+<li><a class="reference internal" href="#biological-and-statistical-terms">Biological and statistical terms</a></li>
+<li><a class="reference internal" href="#terms-used-by-the-software">Terms used by the software</a></li>
+<li><a class="reference internal" href="#storage-terms">Storage terms</a></li>
+<li><a class="reference internal" href="#marker-tiers">Marker tiers</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

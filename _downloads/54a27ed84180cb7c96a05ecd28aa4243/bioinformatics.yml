@@ -1,0 +1,13 @@
+name: distortopia3-tools
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pip
+  - minimap2=2.30
+  - hifiasm=0.25.0
+  - seqkit=2.14.0
+  - kmc=3.2.4=h6dccd9a_2
+  - samtools=1.25
+  - zstd=1.5.7

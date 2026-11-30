@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Running the two synthetic examples &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Running an analysis" href="running.html" />
+    <link rel="prev" title="The pipeline" href="stages.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Run an analysis</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="stages.html">The pipeline</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Try the examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="running.html">Run your own plant</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Saved results and disk space</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="running-the-two-synthetic-examples">
+<h1>Running the two synthetic examples<a class="headerlink" href="#running-the-two-synthetic-examples" title="Link to this heading">¶</a></h1>
+<p>Two small invented data sets show what an analysis produces. One starts from <strong>saved results</strong>, three made-up reads of which two have scores, and shows how to read the outputs. The other starts from <strong>reads</strong>, runs the real steps on a tiny synthetic genome and stops at a check that this much data cannot pass.</p>
+<section id="setting-up">
+<h2>Setting up<a class="headerlink" href="#setting-up" title="Link to this heading">¶</a></h2>
+<p>Use a Linux shell, or a Linux distribution under WSL2. From a checkout, install the software with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'.[bam,fast]'</span></code>. The examples also run without the extras, but a full analysis from reads needs <code class="docutils literal notranslate"><span class="pre">bam</span></code> (pysam). Then copy the examples into a new folder.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>example<span class="w"> </span>tutorial
+</pre></div>
+</div>
+<p>The saved-results example needs only the Python package. The from-reads example also needs minimap2 and SeqKit, and was exercised with minimap2 2.30-r1287 and SeqKit 2.14.0.</p>
+</section>
+<section id="reading-results-from-the-saved-results-example">
+<h2>Reading results from the saved-results example<a class="headerlink" href="#reading-results-from-the-saved-results-example" title="Link to this heading">¶</a></h2>
+<p>The saved-results example contains three invented catalogue entries. Their scores and labels were supplied with the example; they were not estimated from sequencing reads. Check the files, inspect the planned stages and import the saved results:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_saved_results/config.toml
+distortopia3<span class="w"> </span>plan<span class="w"> </span>tutorial/from_saved_results/config.toml
+distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_saved_results/config.toml
+</pre></div>
+</div>
+<p>Inspect the three entries:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>movieX/17
+distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>movieX/28
+distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>movieX/44
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">movieX/17</span></code> has a stored <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.96 and a <strong>high</strong> label. <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code> also has a score above the 0.9 threshold, at 0.92, but its label is withheld. In an analysis from reads, a high score is required for a high label, but the read must also satisfy the placement rule and the relevant control tests must support the label.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code>, look under <code class="docutils literal notranslate"><span class="pre">confidence_label.reasons</span></code>. The supplied catalogue records “unverified placement stratum.” This is a reason included in the invented example; it does not identify a particular placement check that was run and failed. In results produced from reads, the reasons can name a failed control, and a saved placement trace can identify a failed placement check.</p>
+<p><code class="docutils literal notranslate"><span class="pre">movieX/44</span></code> has no <code class="docutils literal notranslate"><span class="pre">p_co</span></code> and is reported as unscored. It therefore differs from a low-scoring read, which has a probability below 0.5.</p>
+<p>Query the second 1-Mb window of chromosome <code class="docutils literal notranslate"><span class="pre">alpha</span></code>:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>region<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>alpha<span class="w"> </span><span class="m">1000000</span><span class="w"> </span><span class="m">2000000</span>
+</pre></div>
+</div>
+<p>This window has no callable exposure in the example, so a recombination rate cannot be estimated for it.</p>
+<p>The following commands draw the two map views and export the window data:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>paired<span class="w"> </span>--output<span class="w"> </span>paired.png
+distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
+distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--table<span class="w"> </span>rates<span class="w"> </span>--output<span class="w"> </span>rates.tsv
+</pre></div>
+</div>
+<p>The exported <code class="docutils literal notranslate"><span class="pre">rates</span></code> table contains the probability sums and exposure needed to calculate rates; it does not contain a rate column.</p>
+</section>
+<section id="running-the-example-from-reads">
+<h2>Running the example from reads<a class="headerlink" href="#running-the-example-from-reads" title="Link to this heading">¶</a></h2>
+<p>This example <strong>stops before making calls</strong>, at the check of false crossovers in leaf reads. Even with no false crossover at all, that check needs enough eligible sequence to bring the one-sided 95% upper limit down to 0.5 cM/Mb (<a class="reference internal" href="../method/validation-and-labels.html#leaf-checks"><span class="std std-ref">why</span></a>), and this small data set has far less. The stop is expected. The saved evidence still supports looking at individual reads.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_reads/config.toml
+distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
+distortopia3<span class="w"> </span>summary<span class="w"> </span>tutorial/from_reads/config.toml
+distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>pollenMovie/switch-1
+distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
+distortopia3<span class="w"> </span>storage<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--show-reclaimable
+distortopia3<span class="w"> </span>clean<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--preview
+</pre></div>
+</div>
+<p>The data are two 46-kb synthetic haplotypes and 421 pollen molecules. The first pollen read changes haplotype 2,900 bases from its start, and a truth file records that position before the analysis. Two independent sets of leaf pieces supply the false-call checks.</p>
+<p>The second <code class="docutils literal notranslate"><span class="pre">run</span></code> verifies each saved stage result before reusing it. Paths in a configuration are relative to its TOML file. In schema 3, the saved identifier of a stage result is called <code class="docutils literal notranslate"><span class="pre">result</span></code>, and earlier configurations display <code class="docutils literal notranslate"><span class="pre">generation</span></code>. An <strong>execution attempt</strong> is one try at producing a result, and <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">status</span></code> shows attempts and their outcomes. A completed statistical failure exits successfully, with the decision recorded in the JSON output, while a technical error exits with a nonzero code.</p>
+</section>
+<section id="running-your-own-analysis-in-stages">
+<h2>Running your own analysis in stages<a class="headerlink" href="#running-your-own-analysis-in-stages" title="Link to this heading">¶</a></h2>
+<p>Start with the leaf data and assemblies if they arrive first. <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> save the same results that a full run uses. <code class="docutils literal notranslate"><span class="pre">check</span></code> verifies files and tools, and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> analyses the leaf reads.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>assemble<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>check-leaf<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>check<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>plan<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>run<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>summary<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>plot<span class="w"> </span>config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
+distortopia3<span class="w"> </span>plot<span class="w"> </span>config.toml<span class="w"> </span>--view<span class="w"> </span>paired<span class="w"> </span>--output<span class="w"> </span>paired.png
+distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>calls<span class="w"> </span>--output<span class="w"> </span>calls.tsv
+distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>reliability<span class="w"> </span>--output<span class="w"> </span>reliability.tsv
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">assembly</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">leaf</span></code> stop at the same points. To examine the evidence behind a warning, use <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code>. Declare the matching leaf and pollen libraries for each plant, and each plant runs independently. The developer benchmark group and the historical prefixed command forms remain available.</p>
+</section>
+<section id="external-tools">
+<h2>External tools<a class="headerlink" href="#external-tools" title="Link to this heading">¶</a></h2>
+<p>The external tool environment also installs hifiasm for assembling leaf reads and KMC 3.2.4 for counting 21-mers in large genomes. The small tutorial normally counts k-mers with NumPy. Set <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_WORD_COUNTER=kmc</span></code> before running the from-reads analysis to compare KMC’s counts and marker placements with the NumPy run. Different mapper builds can be chosen for sorting contigs, aligning haplotypes and aligning reads. <a class="reference download internal" download="" href="../_downloads/54a27ed84180cb7c96a05ecd28aa4243/bioinformatics.yml"><code class="xref download docutils literal notranslate"><span class="pre">Single-prefix</span> <span class="pre">environment</span></code></a> · <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">Stage-specific</span> <span class="pre">tool</span> <span class="pre">selection</span> <span class="pre">and</span> <span class="pre">historical</span> <span class="pre">locks</span></code></a></p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="stages.html"><span>Previous</span>The pipeline</a>
+      <a class="next" href="running.html"><span>Next</span>Running an analysis</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Running the two synthetic examples</a><ul>
+<li><a class="reference internal" href="#setting-up">Setting up</a></li>
+<li><a class="reference internal" href="#reading-results-from-the-saved-results-example">Reading results from the saved-results example</a></li>
+<li><a class="reference internal" href="#running-the-example-from-reads">Running the example from reads</a></li>
+<li><a class="reference internal" href="#running-your-own-analysis-in-stages">Running your own analysis in stages</a></li>
+<li><a class="reference internal" href="#external-tools">External tools</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Output fields &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Pooled pollen crossover terminology" href="glossary.html" />
+    <link rel="prev" title="Storage settings and commands" href="storage.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Output fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker-coverage.html">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-costs.html">Reading a stage timing table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="earlier-versions.html">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="output-fields">
+<h1>Output fields<a class="headerlink" href="#output-fields" title="Link to this heading">¶</a></h1>
+<p>Schema-3 configurations export calls using format v6. Formats v4 and v5 remain readable and exportable with <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">export</span> <span class="pre">CONFIG</span> <span class="pre">--table</span> <span class="pre">calls</span> <span class="pre">--catalogue-version</span> <span class="pre">4</span></code> or <code class="docutils literal notranslate"><span class="pre">--catalogue-version</span> <span class="pre">5</span></code>. Version 5 introduced the eleven header changes below. Version 6 also names the reference contig coordinates for haplotype A. The output values retain their original precision and column order.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>v4</p></th>
+<th class="head"><p>v5</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">processing_group</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">library</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">library_slot</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_processing_group</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_strict_k19</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_strict_marker_switch</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_d19_call</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_strict_alignment_switch</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_d19_class</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_alignment_switch_class</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_g2_tier</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_marker_tier_rule_2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_g3_tier</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_marker_tier_rule_3</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p4_doubtful</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">split_audit_doubtful</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p4_split_noncorresponding</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">split_audit_noncorresponding</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p4_split_fail</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">split_audit_failed</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Each tab-separated table belongs to one pollen donor and one saved result, identified by <code class="docutils literal notranslate"><span class="pre">generation</span></code>. The SQLite snapshot preserves original text tokens. JSON queries present unavailable numeric values as null. A zero count or exposure can be measured. Fields such as <code class="docutils literal notranslate"><span class="pre">dup_checked</span></code> indicate whether the corresponding assay was performed.</p>
+<p>Region queries take zero-based coordinates with a half-open end. Bounds on a crossover identify the two measured markers on the read. The legacy column names containing <code class="docutils literal notranslate"><span class="pre">tub</span></code> or <code class="docutils literal notranslate"><span class="pre">palmeri</span></code> refer to the A or B coordinate ruler, respectively.</p>
+<section id="haplotype-coordinates-and-planted-control-recovery">
+<h2>Haplotype coordinates and planted-control recovery<a class="headerlink" href="#haplotype-coordinates-and-planted-control-recovery" title="Link to this heading">¶</a></h2>
+<p>Haplotype A is the assembly supplied as <code class="docutils literal notranslate"><span class="pre">haplotype_a</span></code>. The partner is <code class="docutils literal notranslate"><span class="pre">haplotype_b</span></code>. The chromosome names come from the registered chromosome map or reference-label table. The same terminology applies to the paired export regardless of species.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Archived header</p></th>
+<th class="head"><p>Current paired header</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tub_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">tub_position</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">haplotype_a_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">haplotype_a_position</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t_contig</span></code>, <code class="docutils literal notranslate"><span class="pre">t_position</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">haplotype_a_contig</span></code>, <code class="docutils literal notranslate"><span class="pre">haplotype_a_contig_position</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_source</span></code>, <code class="docutils literal notranslate"><span class="pre">palmeri_contig</span></code>, <code class="docutils literal notranslate"><span class="pre">palmeri_contig_position</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partner_position_source</span></code>, <code class="docutils literal notranslate"><span class="pre">partner_contig</span></code>, <code class="docutils literal notranslate"><span class="pre">partner_contig_position</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">palmeri_position</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partner_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">partner_position</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">expected_palmeri_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_palmeri_position</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_palmeri_contig</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">expected_partner_chromosome</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_partner_position</span></code>, <code class="docutils literal notranslate"><span class="pre">expected_partner_contig</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>In the v6 call table, <code class="docutils literal notranslate"><span class="pre">t_contig</span></code> and <code class="docutils literal notranslate"><span class="pre">t_position</span></code> likewise become <code class="docutils literal notranslate"><span class="pre">haplotype_a_contig</span></code> and <code class="docutils literal notranslate"><span class="pre">haplotype_a_contig_position</span></code>, including after prefixes in historical comparison fields. The rates and paired exports have a <code class="docutils literal notranslate"><span class="pre">recovery_scope</span></code> column and three columns per territory, suffixed <code class="docutils literal notranslate"><span class="pre">_planted</span></code>, <code class="docutils literal notranslate"><span class="pre">_recovery_05</span></code> and <code class="docutils literal notranslate"><span class="pre">_recovery_09</span></code>. The count is the planted denominator and each fraction lies between zero and one. Each row carries all three territories because windows can mix sequence types. An unknown fraction is written as <code class="docutils literal notranslate"><span class="pre">unavailable</span></code>.</p>
+<p>The reliability export reports the score-bin limits, observation counts, denominators, within-class fraction or reweighted true fraction, pointwise 95% bounds, mean prediction and Brier components. Its phase and stratum identify the control panel. The target prevalence is this donor’s fitted crossover fraction among scored candidates.</p>
+</section>
+<section id="catalogue">
+<h2>Catalogue<a class="headerlink" href="#catalogue" title="Link to this heading">¶</a></h2>
+<p>The table uses current export names. Where a name changed, its archived catalogue name appears beside it. A missing value is distinct from a measured zero.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Unit or type</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read_id</span></code></p></td>
+<td><p>native molecule ID</p></td>
+<td><p>Native read name used to join the donor’s evidence, events, bands and legacy catalogue.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">processing_group</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">run</span></code>)</p></td>
+<td><p>label</p></td>
+<td><p>Processing group or sequencing library name from the pollen dataset, falling back to the v3 row. Check the source molecule record for the sequencing run or read group.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">library_slot</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">library</span></code>)</p></td>
+<td><p>slot index</p></td>
+<td><p>One pollen DNA preparation for sequencing in this donor fit. Several processing groups can share this slot.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">in_v3</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Native read belongs to the legacy v3 catalogue.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">in_universe</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Membership in the scored joint candidate population.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">in_table</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Native read is present in the full packed pollen input table, which also contains background.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">level</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Confidence label under the donor judgement and placement scope.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">level_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Reporting profile and reason for assigning or withholding confidence.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">level_v21</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Confidence tier recorded by the catalogue writer for its reporting profile. A failed scope can leave this field empty.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Recorded reasons for withholding a confidence label, joined with ‘+’. G1 identifies the leaf false-call test, G2 the artificial-join test, G3 planted crossover recovery, and S22 the v2.2 read-placement check. <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">inspect-read</span></code> explains each in <code class="docutils literal notranslate"><span class="pre">confidence_label.reasons</span></code>. The measured probability stays in <code class="docutils literal notranslate"><span class="pre">p_co</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_set_tier_reference</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical set tier selected from strict K19, graded G2 and graded G3 memberships.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">level_change</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical v3 tier followed by ‘-&gt;’ and the final v4 level.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Point posterior that the pollen molecule has a crossover in the adopted joint fit.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q05</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>5th percentile of per-read P(CO) under the band method identified by band_source.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q50</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>50th percentile of per-read P(CO) under the band method identified by band_source.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q95</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>95th percentile of per-read P(CO) under the band method identified by band_source.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">band_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Estimator supplying the per-read quantiles: <code class="docutils literal notranslate"><span class="pre">parametric</span> <span class="pre">bands</span></code>, from draws of the fitted parameters.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">level_q05</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Tier obtained from the finite lower probability quantile inside validated scope.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">replicates</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Number of bootstrap refits recorded in the joint event table.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_st</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass for a molecule formed by joining unrelated fragments.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">competitor</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Highest-posterior individual non-crossover configuration, including a leaf-like phantom when strongest.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_competitor</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of the alternative named by competitor.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_art_K</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Total mass for a k-mer-channel artifact stretch: p_end_K + p_int_K.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_art_A</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Total mass for an alignment-channel artifact stretch: p_end_A + p_int_A.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_end_K</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of a k-mer-channel end artifact stretch.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_int_K</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of a k-mer-channel internal artifact stretch.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_end_A</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of an alignment-channel end artifact stretch.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_int_A</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of an alignment-channel internal artifact stretch.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_tract</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of a tract returning to the original ancestry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_unresolved</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of the model’s unresolved-sequence configuration.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_none</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior mass of uninterrupted ancestry (no modeled switch).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_fail_A</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Marginal posterior that the alignment evidence channel malfunctions on this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_fail_K</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Marginal posterior that the k-mer evidence channel malfunctions on this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cK_O</span></code></p></td>
+<td><p>native O class</p></td>
+<td><p>Correspondence class of the k-mer switch: O0 has no placement observation; O1 is on the predicted contig within 500 bp; O2 is on that contig beyond 500 bp and within 20 kb; O3 is elsewhere on the same chromosome; O4 is on another chromosome; O5 has no usable prediction or is on an unplaced contig.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cK_s</span></code></p></td>
+<td><p>bin code</p></td>
+<td><p>Bin for support from shared anchors near the switch: 0 = zero, 1 = 1–9, 2 = at least 10.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cK_g</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Flag that all assessed far-side k-mer hits agree with the fitted placement line.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cA_O</span></code></p></td>
+<td><p>native O class</p></td>
+<td><p>Correspondence class from aligned SNP evidence: O0 has no placement observation. O1 is on the predicted contig within 500 bp; O2 is on that contig beyond 500 bp and within 20 kb; O3 is elsewhere on the same chromosome; O4 is on another chromosome; O5 has no usable prediction or an unplaced far side. SNPs in the same alignment block receive O1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trig_A</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Frozen alignment quality-trigger class used to select the channel malfunction calibration.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trig_K</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Frozen k-mer quality-trigger class used to select the channel malfunction calibration.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">map_interval</span></code></p></td>
+<td><p>1-based interval index</p></td>
+<td><p>Maximum-posterior crossover interval index between ordered markers j−1 and j (zero-based local marker offsets).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">switch_read_lo</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>Left bounding marker coordinate of the selected MAP interval on the oriented read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">switch_read_hi</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>Right bounding marker coordinate of the selected MAP interval on the oriented read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map_post</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Posterior of the selected interval conditional on crossover.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cred_mass</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Achieved total conditional probability in the model’s 90% credible set of crossover intervals.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_markers</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Packed joint marker records for the scored read; centrally overlapping SNP/word evidence uses the packed joint representation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">markers_left</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Labelled joint markers on the left of the selected MAP boundary.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">markers_right</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Labelled joint markers on the right of the selected MAP boundary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kmer_short_side</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Smaller of labelled k-mer marker counts on the two sides (types K and M).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">aln_short_side</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Smaller of labelled alignment marker counts on the two sides (types A and M).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">systems</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Channels with at least two labelled markers on each flank: both, kmer, alignment or neither.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">switch_end_distance_kb</span></code></p></td>
+<td><p>kb</p></td>
+<td><p>Distance from the switch bracket to its nearer read end: min(lo, read length − hi)/1000.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">haplotype_a_contig</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">t_contig</span></code>)</p></td>
+<td><p>contig ID</p></td>
+<td><p>Donor haplotype-A contig carrying the selected switch position.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">haplotype_a_contig_position</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">t_position</span></code>)</p></td>
+<td><p>bp</p></td>
+<td><p>Position on t_contig from the v2.1 MAP interval, rounded to integer bp, or the retained v3 call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">position_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Source of A-side placement: v2.1_map or v3:<source>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome</span></code></p></td>
+<td><p>chromosome ID</p></td>
+<td><p>Display/reference chromosome obtained by projecting the chosen A-contig position.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ref_position</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>Display coordinate on chromosome after applying 07d projection to donor A-contig position.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distal</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Whether the reference position is strictly within the outer 10% at either chromosome end.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rate_class</span></code></p></td>
+<td><p>integer 0–5</p></td>
+<td><p>Rate-class code of the joint MAP interval: 2 × territory index + region index.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">territory</span></code></p></td>
+<td><p>label</p></td>
+<td><p>MAP interval territory (one_to_one, lined_up, poorly_matching), with possible legacy v3 territory fallback.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">region</span></code></p></td>
+<td><p>label</p></td>
+<td><p>MAP rate class’s interior or distal region.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">territory_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Origin of reported territory: v2.1_rate_class or v3.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">territory_at_position</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Independent v3-style geometric classification of the plotted A-side position from one-to-one and lined-up spans.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">edge_dist_t_kb</span></code></p></td>
+<td><p>kb</p></td>
+<td><p>Distance from the reported position to the nearer end of its haplotype-A contig.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">position_vs_v3</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Agreement with an available strict K19/D19 v3 position: different contig or &gt;20 kb away gives mismatch.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cluster_id</span></code></p></td>
+<td><p>site ID</p></td>
+<td><p>Single-linkage cluster ID for at least two validated high/moderate A-side calls with successive positions within 1 kb.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cluster_size</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Number of high/moderate calls in the recurrence cluster.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cluster_runs</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Sorted unique native run labels in the cluster joined by ‘+’.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">site_leaf_tested</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Spanning leaf reads/pieces tested at a legacy leaf site within 1 kb of this cluster’s mean.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">site_leaf_switches</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Leaf observations classified as ancestry switches in that matched local test.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">site_verdict</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Judgement at that tested local leaf site joined onto the cluster.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">duplicate_of</span></code></p></td>
+<td><p>read ID</p></td>
+<td><p>Partner native read ID in the v3 duplicate check (primary alignment endpoints within 2 bp).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dup_checked</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Read is in the primary alignment lookup used by the historical duplicate test.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qa_verdict</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Assessment of the B placement against local haplotype correspondence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qa_method</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical calling method associated with that QA finding.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">split_audit_doubtful</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">p4_doubtful</span></code>)</p></td>
+<td><p>0/1</p></td>
+<td><p>Historical P4 flag for an assessed QA verdict other than ‘on band’.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">split_audit_noncorresponding</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">p4_split_noncorresponding</span></code>)</p></td>
+<td><p>0/1</p></td>
+<td><p>v3 D19 split is classified split_noncorresponding.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">split_audit_failed</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">p4_split_fail</span></code>)</p></td>
+<td><p>0/1</p></td>
+<td><p>P4 addendum: v3 strict K19, high level and D19 split_noncorresponding.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_processing_group</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_run</span></code>)</p></td>
+<td><p>label</p></td>
+<td><p>Native run/profile label assigned by the v3 writer from the movie name.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_level</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical v3 tier from the point probability in v3_p_primary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_p_primary</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Primary v3 P(CO), from the k-mer v1.2 model if available or the alignment v1.2 model otherwise.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_p_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Model selected for the primary probability, usually kmodel_v12 or v12.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_chromosome</span></code></p></td>
+<td><p>chromosome ID</p></td>
+<td><p>Reference chromosome assigned to the earlier haplotype-A contig position.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_ref_position</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>v3 position projected through the historical chromosome placement function.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_distal</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>v3 plotted position lies strictly within the outer 10% at either reference-chromosome end.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_haplotype_a_contig</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_t_contig</span></code>)</p></td>
+<td><p>contig ID</p></td>
+<td><p>Haplotype-A assembly contig selected by the v3 method-priority rule.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_haplotype_a_contig_position</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_t_position</span></code>)</p></td>
+<td><p>bp</p></td>
+<td><p>Native haplotype-A coordinate chosen by v3 position-source priority.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_position_source</span></code></p></td>
+<td><p>label</p></td>
+<td><p>First eligible source for the v3 A-side position, prioritizing strict K19, D19, then v1.2 model and other fallbacks.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_territory</span></code></p></td>
+<td><p>label</p></td>
+<td><p>v3 geometric class at selected A-position: one_to_one, lined_up or poorly_matching.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_direction</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Ancestry change along the read reported by native historical evidence, e.g. T&gt;P or P&gt;T.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_read_length</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>Length of the native read where the previous caller carried it into v3.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_called_by</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Semicolon-delimited collection of native strict, graded or individual model calls admitting the read to v3.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_strict_marker_switch</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_strict_k19</span></code>)</p></td>
+<td><p>0/1</p></td>
+<td><p>Member of the strict K19 haplotype-specific word switch call set.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_marker_tier_rule_3</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_graded_g3_tier</span></code>)</p></td>
+<td><p>set FDR target</p></td>
+<td><p>Historical graded K19 G3 set’s assigned FDR tier (0.01, 0.05, 0.1 or 0.2).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_graded_marker_tier_rule_2</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_graded_g2_tier</span></code>)</p></td>
+<td><p>set FDR target</p></td>
+<td><p>Historical graded K19 G2 set’s assigned FDR tier (0.01, 0.05, 0.1 or 0.2).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_strict_alignment_switch</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_d19_call</span></code>)</p></td>
+<td><p>0/1</p></td>
+<td><p>Member of the legacy strict D19 alignment call set.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_alignment_switch_class</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_d19_class</span></code>)</p></td>
+<td><p>label</p></td>
+<td><p>Legacy D19 alignment classification, sourced from the direct call or available older comparator/annotation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_v12_p</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Historical alignment-marker v1.2 point P(CO) for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_v12_p_q05</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>5th percentile of the historical alignment-marker v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_v12_p_q50</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>50th percentile of the historical alignment-marker v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_v12_p_q95</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>95th percentile of the historical alignment-marker v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_v12_competitor</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Strongest competing explanation reported by the historical alignment-marker v1.2 model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_p</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Historical k-mer v1.2 point P(CO) for this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_p_q05</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>5th percentile of the historical k-mer v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_p_q50</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>50th percentile of the historical k-mer v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_p_q95</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>95th percentile of the historical k-mer v1.2 bootstrap P(CO) for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_p_do05</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>k-mer v1.2 sensitivity-run P(CO) with nonhomologous flip parameter delta_o = 0.05 instead of 0.01.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_competitor</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Strongest competing explanation reported by the historical k-mer v1.2 model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_map_post</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Historical k-mer v1.2 MAP-interval posterior for localization.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_n_units</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Number of k-mer evidence units reported by the v1.2 model for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_haplotype_a_contig</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_k12_t_contig</span></code>)</p></td>
+<td><p>contig ID</p></td>
+<td><p>Haplotype-A contig of the k-mer v1.2 model MAP placement.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_haplotype_a_contig_position</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_k12_t_position</span></code>)</p></td>
+<td><p>bp</p></td>
+<td><p>Native A-contig coordinate of the k-mer v1.2 model MAP placement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_territory</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical geometric sequence territory at the v1.2 k-mer MAP position.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k12_projection_mismatch</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Different A-contig or &gt;20 kb from the directly supported strict K19/D19 position in v3 for the v1.2 model placement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k11_p</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Historical k-mer v1.1 point P(CO) for this read.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k1_p</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>Historical k-mer v1 point P(CO) for this read.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k11_haplotype_a_contig</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_k11_t_contig</span></code>)</p></td>
+<td><p>contig ID</p></td>
+<td><p>Haplotype-A contig of the k-mer v1.1 model MAP placement.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k11_haplotype_a_contig_position</span></code> (archived: <code class="docutils literal notranslate"><span class="pre">v3_k11_t_position</span></code>)</p></td>
+<td><p>bp</p></td>
+<td><p>Native A-contig coordinate of the k-mer v1.1 model MAP placement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_k11_projection_mismatch</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Different A-contig or &gt;20 kb from the directly supported strict K19/D19 position in v3 for the v1.1 model placement.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_p_primary_q05</span></code></p></td>
+<td><p>probability [0,1]</p></td>
+<td><p>v3 primary lower uncertainty value, normally 5th percentile of chosen legacy model bootstrap.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_level_at_q05</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Historical tier based on v3_p_primary_q05, including its low-P k-mer fallback.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_kmer_evidence</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Historical support flag: a strict K19 call or v1.2 k-mer P(CO) ≥0.9.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_alignment_evidence</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Historical support flag: D19 call or v1.2 alignment P(CO) ≥0.9.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_both_systems</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>Both v3_kmer_evidence and v3_alignment_evidence criteria were satisfied.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_edge_dist_kb</span></code></p></td>
+<td><p>kb</p></td>
+<td><p>Distance to nearest contig end among haplotypes assessed by the legacy edge check.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_edge_dist_t_kb</span></code></p></td>
+<td><p>kb</p></td>
+<td><p>Distance to nearest end of the haplotype-A contig at the v3 switch coordinate.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_edge_artifact</span></code></p></td>
+<td><p>0/1</p></td>
+<td><p>v1 k-mer P(CO) ≥0.5, edge distance ≤5 kb, and v1.2 k-mer P(CO) absent or &lt;0.5.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_cluster_id</span></code></p></td>
+<td><p>site ID</p></td>
+<td><p>ID of an original single-linkage group of ≥2 high/moderate v3 calls on the same A-contig with consecutive gaps ≤1 kb.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_cluster_size</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Number of reads in the recurrent v3 cluster.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_cluster_runs</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Unique native run labels represented in the v3 cluster, joined with ‘+’.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_site_leaf_tested</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Leaf reads/pieces tested at the matched legacy site near the v3 cluster.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_site_leaf_switches</span></code></p></td>
+<td><p>count</p></td>
+<td><p>Number of evaluated leaf reads/pieces with an ancestry switch at that v3 site.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_site_verdict</span></code></p></td>
+<td><p>label</p></td>
+<td><p>Native matched leaf site’s verdict, including no_assembly_signature or untestable.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_duplicate_of</span></code></p></td>
+<td><p>read ID</p></td>
+<td><p>Partner molecule identified by the v3 primary-alignment endpoint duplicate check.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_aln_contig</span></code></p></td>
+<td><p>contig ID</p></td>
+<td><p>Primary alignment reference contig used for the previous duplicate comparison.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_aln_start</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>Start of the primary alignment used in the v3 duplicate check, copied from its alignments lookup table.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_aln_end</span></code></p></td>
+<td><p>bp</p></td>
+<td><p>End of the primary alignment used in the v3 duplicate check, copied from its alignments lookup table.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reference-windows">
+<h2>Reference windows<a class="headerlink" href="#reference-windows" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Unit or type</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome</span></code></p></td>
+<td><p>reference chromosome ID</p></td>
+<td><p>Placed reference chromosome used as the rate-bin group key.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">start</span></code></p></td>
+<td><p>bp (0-based)</p></td>
+<td><p>Inclusive start of the native reference window, bin index × 1,000,000.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">end</span></code></p></td>
+<td><p>bp (half-open end)</p></td>
+<td><p>Exclusive end of the native reference window, clipped to reference chromosome length where available.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Total stratum-weighted eligible interval length on pollen molecules, accumulated over all six rate classes. Genomic 100-kb A-side windows are placed by midpoint in reference bins.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_oor_interior</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the one-to-one territory and interior rate class in this physical window.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_oor_distal</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the one-to-one territory and distal rate class in this physical window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_lined_interior</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the other lined-up territory and interior rate class in this physical window.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_lined_distal</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the other lined-up territory and distal rate class in this physical window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_poor_interior</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the poorly matching territory and interior rate class in this physical window.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp_poor_distal</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Stratum-weighted eligible molecule length assigned the poorly matching territory and distal rate class in this physical window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_universe_bp</span></code></p></td>
+<td><p>weighted molecule-bp</p></td>
+<td><p>Unscaled weighted eligible interval sum restricted to molecules in the v2.1 candidate universe.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">effective_exposure_bp</span></code></p></td>
+<td><p>effective molecule-bp</p></td>
+<td><p>Total weighted eligible exposure in this bin multiplied by the donor-wide detection share: summed universe P(CO) divided by expected crossovers across all pollen rows under the six fitted rates.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sum_p_co</span></code></p></td>
+<td><p>expected crossover molecules</p></td>
+<td><p>Sum of point P(CO) across placed universe reads whose MAP A-interval projects into this reference bin.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">effective_exposure_in_scope_bp</span></code></p></td>
+<td><p>effective molecule-bp</p></td>
+<td><p>Total weighted interval exposure multiplied by the donor-wide scoped detection share: in-scope universe P(CO) divided by fitted expected crossovers across all pollen rows.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sum_p_co_in_scope</span></code></p></td>
+<td><p>expected crossover molecules</p></td>
+<td><p>Summed point P(CO) of placed universe reads inside the tested reporting scope whose MAP interval projects here.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">high</span></code></p></td>
+<td><p>molecules (integer)</p></td>
+<td><p>Number of final catalogue rows with validated high level and plotted reference position in the bin.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">moderate</span></code></p></td>
+<td><p>molecules (integer)</p></td>
+<td><p>Number of final catalogue rows with validated moderate level and plotted reference position in the bin.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="paired-positions">
+<h2>Paired positions<a class="headerlink" href="#paired-positions" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plant</span></code></p></td>
+<td><p>Donor ID.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">catalogue</span></code></p></td>
+<td><p>Source catalogue label.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read_id</span></code></p></td>
+<td><p>Native molecule identifier.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code></p></td>
+<td><p>Registered processing label.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">level</span></code></p></td>
+<td><p>Donor-validated confidence tier.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></td>
+<td><p>Joint crossover probability.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">systems</span></code></p></td>
+<td><p>Evidence channels represented at the switch.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cK_O</span></code></p></td>
+<td><p>Word-channel correspondence class.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tub_chromosome</span></code></p></td>
+<td><p>Reference chromosome on the A ruler.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tub_position</span></code></p></td>
+<td><p>Position on the A ruler in bp.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t_contig</span></code></p></td>
+<td><p>Native A contig.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t_position</span></code></p></td>
+<td><p>Position on the A contig in bp.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">k19_class</span></code></p></td>
+<td><p>Classification from the strict word caller.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kmer_status</span></code></p></td>
+<td><p>Whether the independently measured word switch matched the joint switch interval.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_source</span></code></p></td>
+<td><p>Origin of the B endpoint, measured with words or projected through one-to-one sites.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_contig</span></code></p></td>
+<td><p>Native B contig.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_contig_position</span></code></p></td>
+<td><p>Position on the B contig in bp.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lift_nearest_site_bp</span></code></p></td>
+<td><p>Distance to the nearest one-to-one site used for projection, when available.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_chromosome</span></code></p></td>
+<td><p>Reference chromosome on the B ruler.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">palmeri_position</span></code></p></td>
+<td><p>Position on the B ruler in bp.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unplaced_reason</span></code></p></td>
+<td><p>Reason for a missing partner placement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">in_figure</span></code></p></td>
+<td><p>Display disposition on the paired map.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_sites_100kb</span></code></p></td>
+<td><p>Number of one-to-one sites within 100 kb on either side of the A position.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nearest_site_bp</span></code></p></td>
+<td><p>Distance in bp from the A position to the nearest one-to-one site.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">expected_palmeri_chromosome</span></code></p></td>
+<td><p>Most frequent placed B chromosome among local sites.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">expected_palmeri_position</span></code></p></td>
+<td><p>Median B position in bp among local sites on the expected chromosome.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">expected_palmeri_contig</span></code></p></td>
+<td><p>Most frequent B contig among local sites.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verdict</span></code></p></td>
+<td><p>Comparison of the measured or projected partner placement with local correspondence.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distance_mb</span></code></p></td>
+<td><p>Absolute observed-to-expected distance in Mb on the same B chromosome.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">in_v3</span></code></p></td>
+<td><p>Membership in the earlier catalogue.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">v3_level</span></code></p></td>
+<td><p>Earlier confidence label.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v3_qa_verdict</span></code></p></td>
+<td><p>Placement assessment available to the paired writer.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">position_vs_v3</span></code></p></td>
+<td><p>Agreement with the earlier A placement where both are available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="molecule-flow">
+<h2>Molecule flow<a class="headerlink" href="#molecule-flow" title="Link to this heading">¶</a></h2>
+<p>The published flow report, shown by <code class="docutils literal notranslate"><span class="pre">flow</span></code> and exported as the <code class="docutils literal notranslate"><span class="pre">molecule-flow</span></code> table, follows the original pollen population and the separately assayed controls through the caller.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">distortopia3 flow config.toml --donor plant</span>
+<span class="go">distortopia3 flow config.toml --library pollen-lib1 --by territory length_band_bp markers_per_kb</span>
+<span class="go">distortopia3 flow config.toml --donor plant --by truth_territory truth_a_placement truth_b_placement</span>
+<span class="go">distortopia3 export config.toml --donor plant --table molecule-flow -o molecule-flow.tsv</span>
+</pre></div>
+</div>
+<p>The query always retains physical library and partition. The default also retains dataset, including technical profile and control family. A molecule contributes once to each stage where its outcome is shown. Sum outcome counts within one stage and one population to recover its denominator. Keep whole leaf molecules, cut pieces and manufactured controls separate. A control set used both for calibration (<code class="docutils literal notranslate"><span class="pre">training</span></code>) and for the preliminary validation (<code class="docutils literal notranslate"><span class="pre">rehearsal</span></code>) is one cohort that records both uses. Completed check cohorts with zero molecules are listed in the report metadata.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Counted population</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Received and processed</p></td>
+<td><p>Unique molecules registered for the sample or completed control set, and molecules with a completed competitive mapping record. The cohort metadata gives both unique molecules and enrolled source records including identical aliases. Records outside the declared sequencing groups precede enrollment and their number is unavailable from the intake index. Whole-leaf counts use the intake and split-diagnostic records.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Aligned and usable alignment</p></td>
+<td><p>A mapped primary can still fail the alignment-evidence admission rule. The second count indicates an admitted alignment cache with retained observations. Its exclusion reason records unmapped or unassigned primaries, restrictions on chromosomes, or a lack of qualifying sites.</p></td>
+</tr>
+<tr class="row-even"><td><p>Informative</p></td>
+<td><p>The individual alignment and word branches count retained parental SNP observations and retained parental word hits, respectively. The joined count requires at least one parental label after merging. Separate rows retain word-only molecules, molecules with no usable alignment and molecules with both channels.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Candidate and scorable</p></td>
+<td><p>The original pre-merge U stratum requires at least two parental observations on each side. The scorable universe requires two merged labels of each parent. Background retention is recorded separately using the original sampling tag.</p></td>
+</tr>
+<tr class="row-even"><td><p>Scored, placement predicate and in scope</p></td>
+<td><p>A score is an observed fitted probability. The placement predicate is the reciprocal S22 decision. The final in-scope count also applies the donor judgement and any failed territory. Both decisions cover scored molecules below catalogue inclusion.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Catalogued and reported</p></td>
+<td><p>The catalogue includes retained earlier records and current rows admitted by the publication rule. Reported counts require an assigned high, moderate or low confidence level. The separate moderate-or-high count further restricts that set. A withheld confidence label and an unscored historical record remain visible as exclusions.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Read lengths are in bases. Marker density uses merged parental labels per kilobase of sequenced molecule or cut piece. The density bands distinguish zero markers from an unavailable measurement. Observed territory comes from eligible marker intervals on the read, with separate groups for mixed territory, an unclassifiable retained stream, and a missing stream. For already measured planted positives and artificial joins, the truth territory uses the generator’s A-side source coordinate against the registered one-to-one and lined-up intervals. Both parental source coordinates are checked independently for unique primary ruler coverage. An absent location, gap or overlapping ruler blocks retains its own status. These control coordinates and the caller share a reference resource.</p>
+<p>Each stage gives the molecule count, sequenced bases and strict D19 eligible bases with their measured molecule count. Weighted joint exposure sums eligible adjacent marker spacings multiplied by the retained stratum’s original total-to-retained sampling weight. Its measured count identifies how many molecules supplied those intervals. This quantity includes contributed intervals without a chromosome placement. A blank exposure means that no molecule in that row supplied the measurement. All exposure quantities repeat across overlapping stages, so sum within the selected stage. These fields describe opportunities examined by the assay. Estimating recombination rates or independent planted recovery requires their respective analyses.</p>
+<p>Read counts refer to the exact publication and its registration, measurement and fit results. Scientific prerequisite failures retain the observed upstream counts and identify withheld outcomes. Before publication, the query gives input and execution status. External catalogue-only imports can count published rows and assigned confidence levels, while upstream population sizes and exposures stay unavailable. A portable donor bundle exported from an analysis of reads carries its flow report and file digests.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="storage.html"><span>Previous</span>Storage settings and commands</a>
+      <a class="next" href="glossary.html"><span>Next</span>Pooled pollen crossover terminology</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Output fields</a><ul>
+<li><a class="reference internal" href="#haplotype-coordinates-and-planted-control-recovery">Haplotype coordinates and planted-control recovery</a></li>
+<li><a class="reference internal" href="#catalogue">Catalogue</a></li>
+<li><a class="reference internal" href="#reference-windows">Reference windows</a></li>
+<li><a class="reference internal" href="#paired-positions">Paired positions</a></li>
+<li><a class="reference internal" href="#molecule-flow">Molecule flow</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

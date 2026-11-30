@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Analysis configuration &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Storage settings and commands" href="storage.html" />
+    <link rel="prev" title="Reference" href="index.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="output-fields.html">Output fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker-coverage.html">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-costs.html">Reading a stage timing table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="earlier-versions.html">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="analysis-configuration">
+<h1>Analysis configuration<a class="headerlink" href="#analysis-configuration" title="Link to this heading">¶</a></h1>
+<p>An analysis is described by one TOML file. This page lists its settings. <a class="reference internal" href="../guide/running.html#writing-the-configuration-file"><span class="std std-ref">Running an analysis</span></a> shows a complete example, storage settings are on the <a class="reference internal" href="storage.html"><span class="std std-doc">storage reference</span></a>, and formats and settings kept for earlier versions are on <a class="reference internal" href="earlier-versions.html"><span class="std std-doc">their own page</span></a>. Paths in the file are relative to the file, and <code class="docutils literal notranslate"><span class="pre">~</span></code> means your home folder. A key that the program does not know is refused.</p>
+<section id="what-the-identifiers-mean">
+<h2>What the identifiers mean<a class="headerlink" href="#what-the-identifiers-mean" title="Link to this heading">¶</a></h2>
+<p>Each pollen donor is one plant that supplied pollen and matched leaf tissue.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Experimental unit</p></th>
+<th class="head"><p>What to enter</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pollen donor</p></td>
+<td><p>Give the plant an <code class="docutils literal notranslate"><span class="pre">id</span></code> in <code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code> and use it for its pollen and leaf libraries</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pollen collection</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">pollen_collection</span></code> for one sampling occasion or a deliberately pooled collection. Two DNA preparations from the same collected pollen share it</p></td>
+</tr>
+<tr class="row-even"><td><p>Sequencing library</p></td>
+<td><p>Give each DNA preparation its own <code class="docutils literal notranslate"><span class="pre">id</span></code>. Two preparations from one collection are two <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code> tables, each with its own estimate of accidental joins. The leaf preparation has its own <code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code> table</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sequencing run</p></td>
+<td><p>If one preparation was sequenced several times, keep one library and list the run names under <code class="docutils literal notranslate"><span class="pre">sequencing_runs</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Calibration group</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">calibration_groups</span></code> only to reproduce a subdivision of one library</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="top-level">
+<h2>Top level<a class="headerlink" href="#top-level" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">schema_version</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>The format of the file. Set <code class="docutils literal notranslate"><span class="pre">3</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">analysis_id</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Name of the analysis, used for its folders. It must be usable as a folder name on Windows and Linux</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">method</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;pooled-pollen-crossovers&quot;</span></code></p></td>
+<td><p>The only method</p></td>
+</tr>
+</tbody>
+</table>
+<p>The other top-level tables are <code class="docutils literal notranslate"><span class="pre">[resources]</span></code>, <code class="docutils literal notranslate"><span class="pre">[storage]</span></code>, <code class="docutils literal notranslate"><span class="pre">[[storage_overrides]]</span></code>, <code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code>, <code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code>, <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code>, the <a class="reference internal" href="#imported-alignments-models-and-results">imports</a> and <code class="docutils literal notranslate"><span class="pre">[control_receipts]</span></code>.</p>
+</section>
+<section id="resources">
+<h2><code class="docutils literal notranslate"><span class="pre">[resources]</span></code><a class="headerlink" href="#resources" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">threads</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code></p></td>
+<td><p>CPUs for one analysis, a positive number or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> for every CPU the job may use. A number above what the job may use is lowered to it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory_gib</span></code></p></td>
+<td><p>not set</p></td>
+<td><p>Memory limit in GiB, enforced by a monitor that stops the run when it is exceeded, and used to size caches and sort buffers. A run with it set is refused outside Linux and WSL2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maths_threads</span></code></p></td>
+<td><p>not set</p></td>
+<td><p>Numerical-library threads, on Linux, for stages that run as one process. By default every process uses one, so results do not depend on the CPU allowance. Fits, scoring and bands always use one</p></td>
+</tr>
+</tbody>
+</table>
+<p><a class="reference internal" href="../guide/running.html#cpus-and-memory"><span class="std std-ref">CPUs and memory</span></a> describes how an analysis uses them.</p>
+</section>
+<section id="pollen-donors">
+<span id="pollen_donors"></span><h2><code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code><a class="headerlink" href="#pollen-donors" title="Link to this heading">¶</a></h2>
+<p>Each table is one plant.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p>required</p></td>
+<td><p>The plant’s identifier, used for its folders</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">display_name</span></code></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p>Has no effect, because the plant is named by its <code class="docutils literal notranslate"><span class="pre">id</span></code> everywhere. It is accepted so that configurations that give it still load, and <code class="docutils literal notranslate"><span class="pre">check</span></code> warns when it differs from the <code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">entry</span></code></p></td>
+<td><p>from the imports</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;reads&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;model&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;results&quot;</span></code>. It follows from the imports given for the plant, and a different value is refused</p></td>
+</tr>
+</tbody>
+</table>
+<section id="haplotypes-and-references">
+<h3>Haplotypes and references<a class="headerlink" href="#haplotypes-and-references" title="Link to this heading">¶</a></h3>
+<p>For an analysis from reads, give either both haplotypes or two parental references, and always the chromosome roles.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">haplotype_a</span></code>, <code class="docutils literal notranslate"><span class="pre">haplotype_b</span></code></p></td>
+<td><p>The plant’s two haplotype assemblies, supplied together</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome_map</span></code></p></td>
+<td><p>Tab-separated table with <code class="docutils literal notranslate"><span class="pre">contig</span></code>, <code class="docutils literal notranslate"><span class="pre">haplotype</span></code> (<code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code> or <code class="docutils literal notranslate"><span class="pre">excluded</span></code>), <code class="docutils literal notranslate"><span class="pre">chromosome</span></code> and <code class="docutils literal notranslate"><span class="pre">length</span></code> for every primary contig. Required with supplied haplotypes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome_roles</span></code></p></td>
+<td><p>Tab-separated table with <code class="docutils literal notranslate"><span class="pre">chromosome</span></code> and <code class="docutils literal notranslate"><span class="pre">role</span></code> on the A-side chromosome names. Roles are <code class="docutils literal notranslate"><span class="pre">ordinary</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved</span></code>, <code class="docutils literal notranslate"><span class="pre">holdout</span></code> and <code class="docutils literal notranslate"><span class="pre">tuning</span></code> (<a class="reference internal" href="../method/control-reads.html#chromosome-roles"><span class="std std-ref">what they do</span></a>). Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chromosome_lengths</span></code></p></td>
+<td><p>Table of chromosome lengths for maps and rates. With supplied haplotypes, a full run needs it and <code class="docutils literal notranslate"><span class="pre">primary_blocks</span></code>, and otherwise stops after measuring the reads</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parental_references</span></code></p></td>
+<td><p>Exactly two reference genomes of the parental species, used to sort contigs. Required without supplied haplotypes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">primary_assembly</span></code></p></td>
+<td><p>Primary contigs you already have. Without it and without haplotypes, hifiasm assembles the leaf reads. With supplied haplotypes it restores the coordinates that the <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html#detecting-potential-assembly-misjoins"><span class="std std-ref">join check</span></a> needs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reference_labels</span></code></p></td>
+<td><p>Table with <code class="docutils literal notranslate"><span class="pre">haplotype</span></code>, <code class="docutils literal notranslate"><span class="pre">contig</span></code> and <code class="docutils literal notranslate"><span class="pre">chromosome</span></code> naming the chromosomes of the parental references</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">primary_blocks</span></code></p></td>
+<td><p>Parental alignment blocks of the contigs, used to place calls. With supplied haplotypes, a full run needs them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contig_calls</span></code></p></td>
+<td><p>Contig assignments from an earlier sorting. With <code class="docutils literal notranslate"><span class="pre">species_runs.tsv</span></code> and the blocks beside it, the join check can use it instead of <code class="docutils literal notranslate"><span class="pre">parental_references</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">competitive_fasta</span></code></p></td>
+<td><p>The full reference FASTA that existing alignments were made against, when its contig order differs. Its sequences are checked against the haplotypes and other contigs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">other_primary_fastas</span></code></p></td>
+<td><p>Further contigs of the plant, such as excluded ones, that reads are also aligned to</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exclusion_fastas</span></code></p></td>
+<td><p>Sequences whose k-mers cannot be markers. Listing a sequence here does not add it to the alignment reference; use <code class="docutils literal notranslate"><span class="pre">other_primary_fastas</span></code> for additional alignment targets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">repair_joins</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> by default. With <code class="docutils literal notranslate"><span class="pre">true</span></code>, a confirmed misjoin is cut, after a test on control positions. With supplied haplotypes, cutting also needs both parental references</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="method-settings">
+<h3>Method settings<a class="headerlink" href="#method-settings" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">marker_selection</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;historical-v2.2&quot;</span></code></p></td>
+<td><p>Which marker k-mers and shared anchors are used. <code class="docutils literal notranslate"><span class="pre">&quot;depth-relative-1&quot;</span></code> <a class="reference internal" href="../method/markers-and-read-evidence.html#depth-relative-marker-selection"><span class="std std-ref">measures a window for each haplotype</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;historical-v2.2&quot;</span></code></p></td>
+<td><p>How each library’s rate of accidental joins is estimated. <code class="docutils literal notranslate"><span class="pre">&quot;join-survival-1&quot;</span></code> <a class="reference internal" href="../method/model-and-fitting.html#library-chimera-rates"><span class="std std-ref">measures how many artificial joins survive every filter</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment_model</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;self-consistent-1&quot;</span></code></p></td>
+<td><p>How the <a class="reference internal" href="../method/model-and-fitting.html#pollen-reads-that-set-the-snp-error-rates"><span class="std std-ref">pollen reads that set the SNP error rates</span></a> are chosen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20000</span></code></p></td>
+<td><p>About how many leaf molecules the joint fit’s <a class="reference internal" href="../method/model-and-fitting.html#leaf-reads-in-the-joint-fit"><span class="std std-ref">first leaf fit</span></a> starts from</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.01</span></code></p></td>
+<td><p>The largest share of the called reads that may move more than 0.01 outside the larger fit’s 5th to 95th percentile parameter bands when the leaf sample grows, for the larger sample to be accepted; at least one read may always move. Strictly between 0 and 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code></p></td>
+<td><p>not set</p></td>
+<td><p>Fixes the leaf sample at one molecule in this many instead of letting the joint fit choose it. The fit then estimates how many called reads every leaf molecule would move, and the run’s summary warns when more than <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> of them would</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">marker_selection</span></code>, <code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span></code> and <code class="docutils literal notranslate"><span class="pre">alignment_model</span></code> apply to analyses from reads and are refused for imported models and results, which carry their own calibration. Settings that reproduce earlier analyses are on the <a class="reference internal" href="earlier-versions.html#settings-for-reproducing-earlier-analyses"><span class="std std-ref">earlier versions page</span></a>. <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code> cannot be combined with <code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code>.</p>
+<p>By default the joint fit chooses its leaf sample by comparing fits: it fits the starting sample and one twice as large, and accepts the larger when at most <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> of the called reads move more than 0.01 outside the larger fit’s 5th to 95th percentile parameter bands (<a class="reference internal" href="../method/model-and-fitting.html#leaf-reads-in-the-joint-fit"><span class="std std-ref">how</span></a>). The defaults suit analyses with ample, accurate leaf reads. Change them when:</p>
+<ul class="simple">
+<li><p>the leaf reads come from several libraries or runs, or are unusually short or error-prone, in which case raising <code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code>, for example to 40,000, lets the first fit see enough molecules of each kind;</p></li>
+<li><p>a quick exploratory analysis matters more than precision, in which case <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> can be raised, for example to 0.03, or the sample fixed with <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code>, whose estimate and warning still report what a larger sample would change;</p></li>
+<li><p>calls will be compared closely between plants or published, in which case <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> can be lowered, for example to 0.005, at the cost of more fits.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">leaf-sample.json</span></code> in the joint fit’s result records every fit, each comparison, the number of reads that moved, up to the 20 furthest outside the band, and the chosen sample. When it shows the sample growing more than once, the leaf parameters of that plant are poorly determined, and its leaf quality report deserves a look before its calls are trusted. A run that stopped during the joint fit reuses, when it runs again, every fit an earlier attempt finished with the same calibration and fitting code.</p>
+</section>
+</section>
+<section id="leaf-libraries-and-pollen-libraries">
+<span id="leaf_libraries-and-pollen_libraries"></span><h2><code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code> and <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code><a class="headerlink" href="#leaf-libraries-and-pollen-libraries" title="Link to this heading">¶</a></h2>
+<p>Each table is one DNA preparation. All pollen libraries of one plant must name the same matched leaf library, and all libraries of one plant must have the same read type.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Unique among libraries of its kind</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_donor</span></code></p></td>
+<td><p>required</p></td>
+<td><p>The plant</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reads</span></code></p></td>
+<td><p>required</p></td>
+<td><p>List of FASTA, FASTQ or BAM files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">read_type</span></code></p></td>
+<td><p>required for reads</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;pacbio-hifi&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">protocol</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Your name for how the DNA was prepared. A difference between leaf and pollen protocols is reported</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sequencing_runs</span></code></p></td>
+<td><p>none</p></td>
+<td><p>PacBio movie names of the preparation. When given, reads from other runs are left out</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">source_groups</span></code></p></td>
+<td><p>none</p></td>
+<td><p>One sequencing group per file in <code class="docutils literal notranslate"><span class="pre">reads</span></code>, for files whose records name none</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_collection</span></code></p></td>
+<td><p>required, pollen only</p></td>
+<td><p>The pollen collection</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">matched_leaf_library</span></code></p></td>
+<td><p>required, pollen only</p></td>
+<td><p>The leaf library of the same plant</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">length_profile</span></code></p></td>
+<td><p>not set, pollen only</p></td>
+<td><p>A table of read lengths (<code class="docutils literal notranslate"><span class="pre">movie</span></code>, <code class="docutils literal notranslate"><span class="pre">length</span></code>, optionally <code class="docutils literal notranslate"><span class="pre">read_id</span></code>) to cut leaf controls to. Without it, a seeded 1% sample of the library’s own reads is used</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">calibration_groups</span></code></p></td>
+<td><p>none, pollen only</p></td>
+<td><p>Tables with <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">sequencing_runs</span></code> and optionally <code class="docutils literal notranslate"><span class="pre">length_profile</span></code>. Group names differ from library names, and each declared run is in exactly one group</p></td>
+</tr>
+</tbody>
+</table>
+<p>The read type sets everything that depends on the sequencing technology, including the minimap2 preset, the assembler’s options, the adapter motifs searched, the identity expected of an accurate read and the read names that carry a run. PacBio HiFi is the one type supported. For BAM input the program checks each read group’s platform and read type for an explicit conflict, which blocks an analysis, while files without that information rely on the declaration.</p>
+<p><strong>Read names and sequencing groups.</strong> PacBio names keep the molecule name through mapping. For BAM reads with unprefixed names the program uses the <code class="docutils literal notranslate"><span class="pre">PU</span></code> of their read group, or the read group itself, and FASTA and FASTQ records can carry <code class="docutils literal notranslate"><span class="pre">PU:Z:</span></code> or <code class="docutils literal notranslate"><span class="pre">RG:Z:</span></code> fields. Without either, <code class="docutils literal notranslate"><span class="pre">source_groups</span></code> assigns one group per file, a library with one declared run uses it, and otherwise the file’s checksum supplies a stable group. The read list keeps each read’s original name, source file and position, so <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> accepts either name, with <code class="docutils literal notranslate"><span class="pre">--sequencing-group</span></code> or <code class="docutils literal notranslate"><span class="pre">--sequencing-run</span></code> where names repeat.</p>
+</section>
+<section id="imported-alignments-models-and-results">
+<h2>Imported alignments, models and results<a class="headerlink" href="#imported-alignments-models-and-results" title="Link to this heading">¶</a></h2>
+<section id="alignment-imports">
+<span id="alignment_imports"></span><h3><code class="docutils literal notranslate"><span class="pre">[[alignment_imports]]</span></code><a class="headerlink" href="#alignment-imports" title="Link to this heading">¶</a></h3>
+<p>Existing alignments can replace mapping. Each table describes one file, and a dataset can be split over several tables that together hold every registered molecule.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_donor</span></code>, <code class="docutils literal notranslate"><span class="pre">dataset</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code></p></td>
+<td><p>Required. <code class="docutils literal notranslate"><span class="pre">dataset</span></code> is <code class="docutils literal notranslate"><span class="pre">donor_leaf</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_evaluation</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_check</span></code> or <code class="docutils literal notranslate"><span class="pre">pollen/&lt;library&gt;</span></code>, naming the calibration group instead for a library that has groups</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reference_sha256</span></code></p></td>
+<td><p>Required. SHA-256 of the complete competitive FASTA the reads were aligned to</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reads_sha256</span></code> or <code class="docutils literal notranslate"><span class="pre">verify_reads</span></code></p></td>
+<td><p>Exactly one. The mapper input’s SHA-256, or <code class="docutils literal notranslate"><span class="pre">&quot;all_molecules&quot;</span></code> to check every read against the registered reads</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">index_sha256</span></code></p></td>
+<td><p>BAI or CSI index, required for a BAM, and its checksum</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mapped_fasta</span></code></p></td>
+<td><p>The original FASTA the file was aligned to, in its contig order, whose SHA-256 is <code class="docutils literal notranslate"><span class="pre">reference_sha256</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">other_sequencing_runs</span></code></p></td>
+<td><p>Runs of other preparations in a pooled pollen file, which are left out</p></td>
+</tr>
+</tbody>
+</table>
+<p>The importer checks the reads, forward sequences, CIGARs, mapping settings, sequence dictionary and index, and for a coordinate-sorted file restores molecule order with a bounded sort on disk, keeping secondary, supplementary and unmapped records. A compact FASTA can supply the registered reads, and the importer compares it with the BAM.</p>
+</section>
+<section id="model-imports">
+<span id="model_imports"></span><h3><code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code><a class="headerlink" href="#model-imports" title="Link to this heading">¶</a></h3>
+<p>Starts from calibrated evidence instead of reads.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_donor</span></code>, <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">pollen_table</span></code></p></td>
+<td><p>Required. The calibration JSON and the prefix of the packed pollen table</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">point_fit</span></code></p></td>
+<td><p>Score with a saved fit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_table</span></code></p></td>
+<td><p>Or fit a new model from the packed leaf table. Exactly one of <code class="docutils literal notranslate"><span class="pre">point_fit</span></code> and <code class="docutils literal notranslate"><span class="pre">leaf_table</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code></p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">leaf_table</span></code>. One leaf molecule in this many</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment_modulus</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">leaf_table</span></code>, a separate, smaller modulus for leaf reads with alignment observations. Default <code class="docutils literal notranslate"><span class="pre">0</span></code>, not used</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rho_exposure</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">leaf_table</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;universe&quot;</span></code>, the reads whose exposure sets the chimera rate</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_hessian</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">point_fit</span></code>, adds parameter bands for reads with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of at least 0.05. A new fit computes its own</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_hessian</span></code></p></td>
+<td><p>A saved precision of the pollen parameters, for a point fit that has none</p></td>
+</tr>
+</tbody>
+</table>
+<p>Read inspection reports scores, the leading alternative and the position distribution. A confidence level also needs the plant’s judgement.</p>
+</section>
+<section id="result-imports">
+<span id="result_imports"></span><h3><code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code><a class="headerlink" href="#result-imports" title="Link to this heading">¶</a></h3>
+<p>Opens a saved result for queries, tables and plots.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_donor</span></code></p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bundle</span></code></p></td>
+<td><p>The manifest of a portable bundle, which is then the whole import</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">catalogue</span></code></p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">bundle</span></code>. A calls table in format v4, v5 or v6</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rates</span></code>, <code class="docutils literal notranslate"><span class="pre">paired</span></code>, <code class="docutils literal notranslate"><span class="pre">judgement</span></code>, <code class="docutils literal notranslate"><span class="pre">chromosome_lengths</span></code>, <code class="docutils literal notranslate"><span class="pre">partner_lengths</span></code></p></td>
+<td><p>Tables and records for plots and queries</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grouped_rates</span></code>, <code class="docutils literal notranslate"><span class="pre">report_metadata</span></code>, <code class="docutils literal notranslate"><span class="pre">traces</span></code>, <code class="docutils literal notranslate"><span class="pre">marker_visibility</span></code></p></td>
+<td><p>Rates by library or collection, their group registry, placement traces and marker coverage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">method</span></code></p></td>
+<td><p>Label of the method that made the catalogue. The default, <code class="docutils literal notranslate"><span class="pre">&quot;v2.2&quot;</span></code>, also applies that method’s placement rule</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">library_aliases</span></code></p></td>
+<td><p>Maps library names to the slots stored in the catalogue</p></td>
+</tr>
+</tbody>
+</table>
+<p>The catalogue keeps all its fields and the rate table all its columns, with missing values and number formats as recorded.</p>
+</section>
+<section id="control-receipts">
+<span id="control_receipts"></span><h3><code class="docutils literal notranslate"><span class="pre">[control_receipts]</span></code><a class="headerlink" href="#control-receipts" title="Link to this heading">¶</a></h3>
+<p>One entry per plant with an imported catalogue, <code class="docutils literal notranslate"><span class="pre">&lt;plant&gt;</span> <span class="pre">=</span> <span class="pre">&quot;file.json&quot;</span></code>, giving the practice and final control observations behind its judgement. The file must name the plant and the judgement’s SHA-256. Analyses from reads produce this evidence themselves.</p>
+</section>
+</section>
+<section id="external-programs">
+<h2>External programs<a class="headerlink" href="#external-programs" title="Link to this heading">¶</a></h2>
+<p>A program other than the one on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> can be selected by setting <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_</span></code> and its name in capitals, such as <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_MINIMAP2</span></code>, <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_MINIMAP2_SORT</span></code>, <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_MINIMAP2_REFERENCE</span></code>, <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_HIFIASM</span></code>, <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_SEQKIT</span></code>, <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_KMC</span></code> and <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_KMC_TOOLS</span></code>. <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_WORD_COUNTER</span></code> chooses <code class="docutils literal notranslate"><span class="pre">kmc</span></code> or <code class="docutils literal notranslate"><span class="pre">numpy</span></code> for counting k-mers. The automatic choice uses KMC for haplotype assemblies of 10 million bp or more when it is installed. <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_PIGZ</span></code> and <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_RAPIDGZIP</span></code> select the gzip readers, and an empty value turns one off. <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_ZSTD</span></code> and <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_SAMTOOLS</span></code> select the compression programs. The <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">tool</span> <span class="pre">guide</span></code></a> gives versions and the stages that use each program.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="index.html"><span>Previous</span>Reference</a>
+      <a class="next" href="storage.html"><span>Next</span>Storage settings and commands</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Analysis configuration</a><ul>
+<li><a class="reference internal" href="#what-the-identifiers-mean">What the identifiers mean</a></li>
+<li><a class="reference internal" href="#top-level">Top level</a></li>
+<li><a class="reference internal" href="#resources"><code class="docutils literal notranslate"><span class="pre">[resources]</span></code></a></li>
+<li><a class="reference internal" href="#pollen-donors"><code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code></a><ul>
+<li><a class="reference internal" href="#haplotypes-and-references">Haplotypes and references</a></li>
+<li><a class="reference internal" href="#method-settings">Method settings</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leaf-libraries-and-pollen-libraries"><code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code> and <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code></a></li>
+<li><a class="reference internal" href="#imported-alignments-models-and-results">Imported alignments, models and results</a><ul>
+<li><a class="reference internal" href="#alignment-imports"><code class="docutils literal notranslate"><span class="pre">[[alignment_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#model-imports"><code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#result-imports"><code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#control-receipts"><code class="docutils literal notranslate"><span class="pre">[control_receipts]</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#external-programs">External programs</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

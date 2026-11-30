@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Earlier versions &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Development" href="../developer/index.html" />
+    <link rel="prev" title="Reading a stage timing table" href="run-costs.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Analysis configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Storage settings and commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="output-fields.html">Output fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Pooled pollen crossover terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods.html">Interpreting a pollen crossover analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker-coverage.html">Leaf evidence for diagnostic markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="run-costs.html">Reading a stage timing table</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Earlier versions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="earlier-versions">
+<h1>Earlier versions<a class="headerlink" href="#earlier-versions" title="Link to this heading">¶</a></h1>
+<p>This page collects what a configuration, a saved result or a script written for an earlier version of Distortopia3 needs to know. A new analysis uses the <a class="reference internal" href="configuration.html"><span class="std std-doc">current settings</span></a> and needs nothing here.</p>
+<section id="configuration-formats">
+<h2>Configuration formats<a class="headerlink" href="#configuration-formats" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">schema_version</span> <span class="pre">=</span> <span class="pre">3</span></code> is the current format. A file without <code class="docutils literal notranslate"><span class="pre">schema_version</span></code> is read as schema 1. Schemas 1 and 2 remain readable and keep their declared sequencing method and protocol in provenance. Schema 1 resolves the read type to PacBio HiFi from its <code class="docutils literal notranslate"><span class="pre">pollen-hifi</span></code> method, and schema 2 and later take it from each library’s <code class="docutils literal notranslate"><span class="pre">read_type</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Schema 3</p></th>
+<th class="head"><p>Schemas 1 and 2</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">analysis_id</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">study_id</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;pooled-pollen-crossovers&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;pollen-hifi&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[[donors]]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[[leaf_controls]]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_donor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">donor</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_collection</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pool</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">matched_leaf_library</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">leaf_control</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sequencing_runs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">movies</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">calibration_groups</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">technical_profiles</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">strict_leaf_profile_sequencing_runs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">strict_leaf_profile_movies</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">other_sequencing_runs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">other_movies</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result</span></code> in <code class="docutils literal notranslate"><span class="pre">[[storage_overrides]]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generation</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">entry</span> <span class="pre">=</span> <span class="pre">&quot;reads&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">entry</span> <span class="pre">=</span> <span class="pre">&quot;native&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Schema 3 also accepts the earlier spellings, but refuses a table that gives both names for the same value. An error about an unknown key names the earlier spellings. A schema-3 command response calls a saved result’s identifier <code class="docutils literal notranslate"><span class="pre">result</span></code>, and earlier formats call it <code class="docutils literal notranslate"><span class="pre">generation</span></code>. The old command prefix <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">pollen</span> <span class="pre">…</span></code> still works and prints the current form, and the <code class="docutils literal notranslate"><span class="pre">--movie</span></code> option of <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> is the same as <code class="docutils literal notranslate"><span class="pre">--sequencing-group</span></code>.</p>
+</section>
+<section id="removed-settings">
+<h2>Removed settings<a class="headerlink" href="#removed-settings" title="Link to this heading">¶</a></h2>
+<p>These settings are refused with a message asking for their removal.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">validation_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">word_history</span></code>, <code class="docutils literal notranslate"><span class="pre">marker_history</span></code>, <code class="docutils literal notranslate"><span class="pre">pollen_fit_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">word_calibration_profile</span></code> and <code class="docutils literal notranslate"><span class="pre">marker_calibration_profile</span></code> in a donor entry</p></td>
+<td><p>The program carries one validation rule and one model</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reproduction_of</span></code></p></td>
+<td><p>Compare with an earlier analysis outside the program</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resources.scratch_gib</span></code></p></td>
+<td><p>Disk use is not limited</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resources.run_cost_reference</span></code></p></td>
+<td><p>Removed</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">storage.lifecycle.when</span> <span class="pre">=</span> <span class="pre">&quot;when-unused&quot;</span></code> is refused as not yet available. A configuration with an <code class="docutils literal notranslate"><span class="pre">other_donor_assemblies</span></code> table remains readable. Its entries are checked and then ignored. The environment variable <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_TOOL_PROFILE</span></code> is no longer read.</p>
+</section>
+<section id="settings-for-reproducing-earlier-analyses">
+<h2>Settings for reproducing earlier analyses<a class="headerlink" href="#settings-for-reproducing-earlier-analyses" title="Link to this heading">¶</a></h2>
+<p>Most settings below reproduce choices made by earlier analyses. New analyses normally use the current defaults. <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code> can also be set in a new analysis when a fixed leaf sample is wanted; the configuration page describes the resulting estimate and warning.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment_model</span> <span class="pre">=</span> <span class="pre">&quot;historical-v1.2&quot;</span></code></p></td>
+<td><p>Chooses the pollen reads for SNP error rates as before 28 November 2026, from the scores of an earlier model fitted first. The current rule is <a class="reference internal" href="../method/model-and-fitting.html#pollen-reads-that-set-the-snp-error-rates"><span class="std std-ref">described with the model</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code></p></td>
+<td><p>Fixes the joint fit’s <a class="reference internal" href="../method/model-and-fitting.html#leaf-reads-in-the-joint-fit"><span class="std std-ref">leaf sample</span></a>, one molecule in this many, as earlier analyses did. New analyses may fix it too; the <a class="reference internal" href="configuration.html"><span class="std std-doc">configuration page</span></a> says what the fit then reports</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">calibration_groups</span></code> with <code class="docutils literal notranslate"><span class="pre">length_profile</span></code></p></td>
+<td><p>Reproduces a subdivision of one library into separately calibrated groups. Each sequencing run belongs to exactly one group</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">strict_leaf_profile_library</span></code>, <code class="docutils literal notranslate"><span class="pre">strict_leaf_profile_sequencing_runs</span></code></p></td>
+<td><p>Cuts the leaf controls to the length sample of a particular library or run, as a registered cutting did. Name the calibration group for a library that has groups</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pollen_subsample_hash</span> <span class="pre">=</span> <span class="pre">&quot;md5-le32&quot;</span></code></p></td>
+<td><p>Draws the 1% sample of pollen reads used in alignment calibration as an earlier analysis did. The default is <code class="docutils literal notranslate"><span class="pre">&quot;crc32&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Omit settings that apply to analyses from reads, such as <code class="docutils literal notranslate"><span class="pre">alignment_model</span></code> and <code class="docutils literal notranslate"><span class="pre">marker_selection</span></code>, when opening a saved model or catalogue, which already carries its calibration.</p>
+</section>
+<section id="saved-results-and-fits">
+<h2>Saved results and fits<a class="headerlink" href="#saved-results-and-fits" title="Link to this heading">¶</a></h2>
+<p>Results that earlier versions saved in <code class="docutils literal notranslate"><span class="pre">results/&lt;stage&gt;/&lt;identity&gt;/</span></code> or <code class="docutils literal notranslate"><span class="pre">generations/&lt;stage&gt;/&lt;identity&gt;/</span></code> folders are still found and reused. A store that was previously created under a hashed folder name is found in the configured locations and resumed there. A conflict with an unrelated folder, or both layouts at once, requires a storage choice before anything is written.</p>
+<p>A point fit saved before the model’s parts were renamed is refused with <code class="docutils literal notranslate"><span class="pre">Point</span> <span class="pre">fit</span> <span class="pre">lacks</span> <span class="pre">the</span> <span class="pre">phantom</span> <span class="pre">crossover</span> <span class="pre">model</span></code>. Fit it again from its evidence. Older results without block indexes are read by <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> with a slower sequential scan.</p>
+<p>Python producer fingerprints use the line endings that Python itself reads, so the same package gives the same keys on a Windows checkout and on Linux. An analysis made by an older development version can keep a result keyed to Windows checkout bytes. Its record, provenance and selected result remain inspectable, and a new run asks for the current key. <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">plan</span> <span class="pre">CONFIG</span> <span class="pre">--verify</span></code> shows which results will be reused and which computed again.</p>
+<p>When a newer version computes a stage differently, running a finished analysis again computes it and the stages after it, and the replaced results are then deleted by default. To keep them, see <a class="reference internal" href="../guide/storage.html#running-an-analysis-again"><span class="std std-ref">running an analysis again</span></a>.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="run-costs.html"><span>Previous</span>Reading a stage timing table</a>
+      <a class="next" href="../developer/index.html"><span>Next</span>Development</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Earlier versions</a><ul>
+<li><a class="reference internal" href="#configuration-formats">Configuration formats</a></li>
+<li><a class="reference internal" href="#removed-settings">Removed settings</a></li>
+<li><a class="reference internal" href="#settings-for-reproducing-earlier-analyses">Settings for reproducing earlier analyses</a></li>
+<li><a class="reference internal" href="#saved-results-and-fits">Saved results and fits</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

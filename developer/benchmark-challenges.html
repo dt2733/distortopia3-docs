@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Score a blinded challenge acquisition with a saved model fit &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Split alignments by preparation and read length" href="split-diagnostics.html" />
+    <link rel="prev" title="Comparing a candidate caller with a frozen baseline" href="benchmark.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="architecture.html">Package organization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-api.html">Python interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contributing.html">Contributing to Distortopia3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Comparing a candidate caller with a frozen baseline</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Score a blinded challenge acquisition with a saved model fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="split-diagnostics.html">Split alignments by preparation and read length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uncertainty.html">Benchmarking uncertainty on independent pollen molecules</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="score-a-blinded-challenge-acquisition-with-a-saved-model-fit">
+<h1>Score a blinded challenge acquisition with a saved model fit<a class="headerlink" href="#score-a-blinded-challenge-acquisition-with-a-saved-model-fit" title="Link to this heading">¶</a></h1>
+<p>To measure recovery and false calls, a challenge panel supplies molecules whose status is determined independently of the caller. The panel can include synthetic reads with planted crossover-like joins and negative controls. In a blinded challenge, the caller scores the registered molecules without seeing their truth labels. The exporter applies the donor’s saved fit to their measured evidence using their original donor and library slots.</p>
+<p>For every scored molecule it records the unrounded crossover probability and a prospective event. Where available, the event includes the midpoint of the most probable breakpoint interval on the forward read, the intervals holding 90% of the breakpoint probability conditional on a crossover, and the probability of A-left ancestry conditional on a crossover at that most probable interval. Position or orientation can be unavailable. Molecules that cannot be scored retain an outcome and a reason. The later comparison matches predictions to the independently registered truth. A separate decision record can supply read scope and the donor’s authority to release labels.</p>
+<section id="register-the-method-and-acquisition">
+<h2>Register the method and acquisition<a class="headerlink" href="#register-the-method-and-acquisition" title="Link to this heading">¶</a></h2>
+<p>Create the following adapter card in TOML or JSON. Each artifact object has a path relative to the card and a SHA-256 digest of the actual bytes. The example shows one donor fit and one evidence table. Each donor has a separate fit and can have several evidence tables.</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;distortopia-native-challenge/1&quot;</span>
+<span class="n">acquisition_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;acquisition&quot;</span>
+<span class="n">mapping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;measurement-map.jsonl&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+<span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;scope.jsonl&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+<span class="n">scope_source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;independent-decision.json&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+
+<span class="k">[[fits]]</span>
+<span class="n">donor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant&quot;</span>
+<span class="n">libraries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pollen-prep&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;leaf-prep&quot;</span><span class="p">]</span>
+<span class="n">calibration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;calibration/inputs.json&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+<span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;fit/point.json&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+
+<span class="k">[[tables]]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;heldout-pollen&quot;</span>
+<span class="n">donor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant&quot;</span>
+<span class="n">npz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;evaluation/pollen.npz&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+<span class="n">reads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;evaluation/pollen.reads.tsv.gz&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">sha256</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;&lt;64 hex characters&gt;&quot;</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>Before registration, call <code class="docutils literal notranslate"><span class="pre">prediction_method_identity(adapter_card)</span></code> from <code class="docutils literal notranslate"><span class="pre">distortopia3.benchmarks.challenges.prediction_export</span></code> and use the returned SHA-256 for the relevant method in the challenge protocol. The identity binds the scoring and adapter source, Python/NumPy/SciPy versions, donor-specific fitted artifacts and the order of the physical libraries. The pollen slots follow calibration order. The last slot is the shared donor leaf preparation. The measurement and judgement files can be populated later without changing this identity.</p>
+<p>Identify the method before registering the protocol:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>benchmark<span class="w"> </span>method-id<span class="w"> </span>adapter.toml
+</pre></div>
+</div>
+<p>Register a blinded acquisition JSONL under the named shared protocol input, for example <code class="docutils literal notranslate"><span class="pre">[inputs].acquisition</span></code>. Include every completed held-out molecule. Each row has exactly the physical identity and read length shown below, with an optional <code class="docutils literal notranslate"><span class="pre">native_identity</span></code> object. The challenge lock version 2 independently records the digest of the completed held-out identity list. The adapter verifies it before scoring. Version 1 retains the original registered input hashes and checks the full comparison cohort when consuming predictions.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="s2">&quot;m1&quot;</span><span class="p">,</span><span class="nt">&quot;donor&quot;</span><span class="p">:</span><span class="s2">&quot;plant&quot;</span><span class="p">,</span><span class="nt">&quot;library&quot;</span><span class="p">:</span><span class="s2">&quot;pollen-prep&quot;</span><span class="p">,</span><span class="nt">&quot;read&quot;</span><span class="p">:</span><span class="s2">&quot;movie/1/ccs&quot;</span><span class="p">,</span><span class="nt">&quot;length_bp&quot;</span><span class="p">:</span><span class="mi">1050</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>When one original read name appears on distinct cut pieces, give each registered challenge piece its own physical read ID. Use <code class="docutils literal notranslate"><span class="pre">native_identity</span></code> to bind <code class="docutils literal notranslate"><span class="pre">read_id</span></code>, <code class="docutils literal notranslate"><span class="pre">dataset</span></code>, <code class="docutils literal notranslate"><span class="pre">source_id</span></code>, <code class="docutils literal notranslate"><span class="pre">piece_start</span></code> and <code class="docutils literal notranslate"><span class="pre">piece_end</span></code> to the packed table sidecar. Retain all available identity fields for repeated names. Different donors and physical preparations have independent namespaces.</p>
+<p>Register the protocol and completed acquisition before exporting held-out predictions:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>benchmark<span class="w"> </span>register<span class="w"> </span>protocol.toml<span class="w"> </span>--output<span class="w"> </span>design.json
+</pre></div>
+</div>
+</section>
+<section id="bind-the-measured-evidence">
+<h2>Bind the measured evidence<a class="headerlink" href="#bind-the-measured-evidence" title="Link to this heading">¶</a></h2>
+<p>The first line of the measurement map is the producer’s declaration. Generate its contents from the frozen lock, registered method and completed table artifacts.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">header</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="s2">&quot;distortopia-native-measurements/1&quot;</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">registered_method</span><span class="p">,</span>
+              <span class="n">design_sha256</span><span class="o">=</span><span class="n">lock</span><span class="p">[</span><span class="s2">&quot;design_sha256&quot;</span><span class="p">],</span> <span class="n">inputs_sha256</span><span class="o">=</span><span class="n">lock</span><span class="p">[</span><span class="s2">&quot;inputs_sha256&quot;</span><span class="p">],</span>
+              <span class="n">tables</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;heldout-pollen&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;npz&quot;</span><span class="p">:</span> <span class="n">packed_sha256</span><span class="p">,</span> <span class="s2">&quot;reads&quot;</span><span class="p">:</span> <span class="n">names_sha256</span><span class="p">}})</span>
+</pre></div>
+</div>
+<p>The remaining JSONL records give exactly one disposition for each acquisition ID.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="s2">&quot;m1&quot;</span><span class="p">,</span><span class="nt">&quot;outcome&quot;</span><span class="p">:</span><span class="s2">&quot;measured&quot;</span><span class="p">,</span><span class="nt">&quot;table&quot;</span><span class="p">:</span><span class="s2">&quot;heldout-pollen&quot;</span><span class="p">,</span><span class="nt">&quot;row&quot;</span><span class="p">:</span><span class="mi">0</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="s2">&quot;m2&quot;</span><span class="p">,</span><span class="nt">&quot;outcome&quot;</span><span class="p">:</span><span class="s2">&quot;missing_input&quot;</span><span class="p">,</span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="s2">&quot;read was recorded at acquisition but absent from the delivered sequence file&quot;</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>The adapter verifies each measured read against its table row, sidecar, read length and physical slot. A measured row outside the set of reads eligible for joint scoring becomes <code class="docutils literal notranslate"><span class="pre">not_selected</span></code>. For a molecule without an evidence row, the measurement producer supplies <code class="docutils literal notranslate"><span class="pre">not_selected</span></code>, <code class="docutils literal notranslate"><span class="pre">ineligible</span></code>, <code class="docutils literal notranslate"><span class="pre">missing_input</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> and its specific reason. These rows retain a null probability. A packed table named as a fitted population in the calibration record cannot serve as the independent evaluation table. For regenerated measurements the trial’s source assignment and generator records establish biological separation. A digest comparison of files alone cannot detect reused source molecules in different derived datasets.</p>
+</section>
+<section id="supply-an-independent-scope-and-release-decision">
+<h2>Supply an independent scope and release decision<a class="headerlink" href="#supply-an-independent-scope-and-release-decision" title="Link to this heading">¶</a></h2>
+<p>The optional scope JSONL starts with the following header. Its <code class="docutils literal notranslate"><span class="pre">source_sha256</span></code> must match the separately identified, retained judgement artifact. The dataset producer records scope and homology from observed evidence under the registered rule. Provide one release observation per available donor and one scope observation per available molecule. The adapter retains missing observations as nulls with a reason. A donor that withholds labels can still have in-scope molecules with inspectable point scores.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">header</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="s2">&quot;distortopia-native-scope/1&quot;</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">registered_method</span><span class="p">,</span>
+              <span class="n">design_sha256</span><span class="o">=</span><span class="n">lock</span><span class="p">[</span><span class="s2">&quot;design_sha256&quot;</span><span class="p">],</span> <span class="n">scope_rule</span><span class="o">=</span><span class="n">protocol</span><span class="p">[</span><span class="s2">&quot;scope_rule&quot;</span><span class="p">],</span>
+              <span class="n">source_sha256</span><span class="o">=</span><span class="n">independent_decision_sha256</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="s2">&quot;donor&quot;</span><span class="p">,</span><span class="nt">&quot;donor&quot;</span><span class="p">:</span><span class="s2">&quot;plant&quot;</span><span class="p">,</span><span class="nt">&quot;release_allowed&quot;</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="s2">&quot;independent donor validation withheld labels&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="s2">&quot;read&quot;</span><span class="p">,</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="s2">&quot;m1&quot;</span><span class="p">,</span><span class="nt">&quot;donor&quot;</span><span class="p">:</span><span class="s2">&quot;plant&quot;</span><span class="p">,</span><span class="nt">&quot;library&quot;</span><span class="p">:</span><span class="s2">&quot;pollen-prep&quot;</span><span class="p">,</span><span class="nt">&quot;read&quot;</span><span class="p">:</span><span class="s2">&quot;movie/1/ccs&quot;</span><span class="p">,</span><span class="nt">&quot;in_scope&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;homologous&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="s2">&quot;observed reciprocal placement under the registered rule&quot;</span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="export-and-interpret-the-predictions">
+<h2>Export and interpret the predictions<a class="headerlink" href="#export-and-interpret-the-predictions" title="Link to this heading">¶</a></h2>
+<p>After binding the measurement map and any scope decisions, export the predictions:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>benchmark<span class="w"> </span>export-predictions<span class="w"> </span>protocol.toml<span class="w"> </span>--adapter<span class="w"> </span>adapter.toml<span class="w"> </span>--lock<span class="w"> </span>design.json<span class="w"> </span>--output<span class="w"> </span>candidate.jsonl
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">distortopia3.benchmarks.challenges.prediction_export</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_challenge_predictions</span>
+
+<span class="n">receipt</span> <span class="o">=</span> <span class="n">export_challenge_predictions</span><span class="p">(</span><span class="n">protocol</span><span class="p">,</span> <span class="n">lockfile</span><span class="p">,</span> <span class="n">adapter_card</span><span class="p">,</span> <span class="n">output_jsonl</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">&quot;candidate&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The returned receipt identifies the measured sources and prediction bytes and counts outcomes. Repeating an identical export at the same location verifies byte equality. The comparative analysis consumes the uncompressed JSONL. It checks every physical ID against the independently registered held-out truth.</p>
+<p>The single-switch model reports one prospective event on each scored row. Its point is the midpoint between the two markers bracketing the most probable crossover interval. Each reported interval <code class="docutils literal notranslate"><span class="pre">[lo,</span> <span class="pre">hi]</span></code> represents integer cuts satisfying <code class="docutils literal notranslate"><span class="pre">lo</span> <span class="pre">&lt;</span> <span class="pre">cut</span> <span class="pre">&lt;=</span> <span class="pre">hi</span></code>. Disconnected credible intervals remain disconnected. Orientation compares the genuine crossover mass in the two directions at that same MAP interval, summed across working and failed evidence-channel configurations. Equal likelihood leaves orientation unresolved. The score, interval and orientation come entirely from the measured evidence and the saved point estimates. Only the later comparative analysis opens the truth roster.</p>
+<p>Some packed tables retain an A-contig index and a representative coordinate for each read interval. When available, the adapter includes these in <code class="docutils literal notranslate"><span class="pre">native_a_anchor</span></code> alongside the evidence table identity. A midpoint on a donor contig supplies neither an assembly-coordinate credible set nor a second-haplotype observation. Without chromosome and segment placements and a measured coordinate transform for the interval set, <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> remain null. An external placement-qualified prediction ledger can supply those fields for a two-assembly localization claim.</p>
+<p>The prediction exporter also accepts an optional <code class="docutils literal notranslate"><span class="pre">placement</span></code> object in its adapter card. Set <code class="docutils literal notranslate"><span class="pre">blocks_role</span></code>, <code class="docutils literal notranslate"><span class="pre">reference_role</span></code>, <code class="docutils literal notranslate"><span class="pre">producer_role</span></code>, <code class="docutils literal notranslate"><span class="pre">producer_sha256</span></code> and <code class="docutils literal notranslate"><span class="pre">source_roles</span></code> to identify the placement measurements, assembly coordinate definitions, producer and underlying evidence registered in the protocol. The blocks file binds these inputs and the acquisition roster by digest. Each block identifies the physical read, assembly, chromosome, segment, strand, aligned spans and source record. Gapped alignments require their alignment operations (CIGAR).</p>
+<p>For each assembly, the adapter projects the read midpoint and the integer cuts in each interval through these alignments. It records whether each placement was measured or projected. Competing placements or uncovered cuts produce a reason for the missing result. A uniquely placed point can still be reported when the full interval cannot be placed. On an assembly, <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">0]</span></code> represents the single cut at the chromosome start.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="benchmark.html"><span>Previous</span>Comparing a candidate caller with a frozen baseline</a>
+      <a class="next" href="split-diagnostics.html"><span>Next</span>Split alignments by preparation and read length</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Score a blinded challenge acquisition with a saved model fit</a><ul>
+<li><a class="reference internal" href="#register-the-method-and-acquisition">Register the method and acquisition</a></li>
+<li><a class="reference internal" href="#bind-the-measured-evidence">Bind the measured evidence</a></li>
+<li><a class="reference internal" href="#supply-an-independent-scope-and-release-decision">Supply an independent scope and release decision</a></li>
+<li><a class="reference internal" href="#export-and-interpret-the-predictions">Export and interpret the predictions</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

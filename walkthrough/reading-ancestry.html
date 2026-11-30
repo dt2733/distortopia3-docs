@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Inferring haplotype ancestry &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Sources of false crossover evidence" href="other-explanations.html" />
+    <link rel="prev" title="Sampling meiotic crossovers in pollen" href="meiosis.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How it works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="problem.html">Biological basis and data requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="meiosis.html">Sampling meiotic crossovers in pollen</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Inferring haplotype ancestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="other-explanations.html">Sources of false crossover evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="weighing.html">Probabilistic inference of crossovers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="checking.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maps.html">Recombination maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="inferring-haplotype-ancestry">
+<h1>Inferring haplotype ancestry<a class="headerlink" href="#inferring-haplotype-ancestry" title="Link to this heading">¶</a></h1>
+<section id="ancestry-markers">
+<h2>Ancestry markers<a class="headerlink" href="#ancestry-markers" title="Link to this heading">¶</a></h2>
+<p>A marker is a difference between the haplotypes that can be read reliably, and Distortopia3 uses two kinds. A <strong>SNP marker</strong> is a single position at which A and B carry different bases. Reading it requires <strong>alignment</strong>, which finds where a read matches each haplotype, after which the base at that position indicates the haplotype of origin. A <strong>marker k-mer</strong> is a 21-base sequence present in one haplotype and absent from the other, so its presence in a read indicates the haplotype without alignment. One SNP changes every k-mer that overlaps it, and the program avoids <a class="reference internal" href="../method/markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">counting such a difference more than once</span></a>.</p>
+</section>
+<section id="the-example-read">
+<h2>The example read<a class="headerlink" href="#the-example-read" title="Link to this heading">¶</a></h2>
+<p>Consider an invented read of about 15,000 bases with seven markers, at positions 1,200, 4,800, 7,600, 10,200, 10,650, 12,900 and 14,100. The first four match haplotype A and the last three haplotype B, a pattern written AAAABBB.</p>
+<p><img alt="A 15,000-base read with seven markers, four reading A and then three reading B, its two parts placed on haplotypes A and B at corresponding positions." src="../_images/example-read.png" /></p>
+<p><em>The example read. Its ancestry changes between the markers at 10,200 and 10,650, and its two segments align at corresponding positions on the two haplotypes.</em></p>
+<p>If a crossover caused the change, its breakpoint lies between the last A marker and the first B marker. No marker falls between them, so the read cannot place the breakpoint more precisely than this 450-base <strong>breakpoint interval</strong>.</p>
+</section>
+<section id="positional-correspondence-between-read-segments">
+<h2>Positional correspondence between read segments<a class="headerlink" href="#positional-correspondence-between-read-segments" title="Link to this heading">¶</a></h2>
+<p>A crossover exchanges corresponding segments of homologous chromosomes. If the example read spans a crossover, its B segment should therefore come from the position on haplotype B corresponding to where its A segment would have continued. An accidental join between two DNA molecules can also produce A markers followed by B markers, but the joined pieces can come from unrelated positions. Their positions can therefore help distinguish an exchange from an accidental join.</p>
+<p>Distortopia3 identifies the haplotype matched by most of the read’s markers and calls its longest run of markers the <strong>near side</strong>. The longest run from the other haplotype is the <strong>far side</strong>. In the example, the four A markers form the near side and the three B markers form the far side.</p>
+<p>The program aligns the two haplotypes to identify corresponding positions. Where they align one-to-one, pairs of matching positions <a class="reference internal" href="../method/markers-and-read-evidence.html#predicting-the-far-side-position"><span class="std std-ref">translate coordinates</span></a> from one haplotype to the other. The program uses the near side to predict where the far side should lie if the read spans a crossover, then compares the prediction with the observed position. In the example, the B segment lies at the predicted position. An accidental join can also connect nearly corresponding positions, so agreement does not establish a crossover on its own.</p>
+</section>
+<section id="marker-reliability">
+<h2>Marker reliability<a class="headerlink" href="#marker-reliability" title="Link to this heading">¶</a></h2>
+<p>Repeated sequence and imperfect assembly make some apparent markers unreliable, so the program tests markers against leaf reads from the same plant. It removes marker k-mers that often disagree with the other markers on their reads and estimates an error rate for each SNP marker. Because any marker can report the wrong haplotype, one marker is weak evidence, whereas a consistent series of markers is much stronger.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="meiosis.html"><span>Previous</span>Sampling meiotic crossovers in pollen</a>
+      <a class="next" href="other-explanations.html"><span>Next</span>Sources of false crossover evidence</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Inferring haplotype ancestry</a><ul>
+<li><a class="reference internal" href="#ancestry-markers">Ancestry markers</a></li>
+<li><a class="reference internal" href="#the-example-read">The example read</a></li>
+<li><a class="reference internal" href="#positional-correspondence-between-read-segments">Positional correspondence between read segments</a></li>
+<li><a class="reference internal" href="#marker-reliability">Marker reliability</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

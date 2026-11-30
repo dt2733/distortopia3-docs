@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Detecting meiotic crossovers with Distortopia3 &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=57de3c17" />
+    <script src="_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Run an analysis" href="guide/index.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="#">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home current" href="#">Overview</a>
+    <ul>
+<li class="toctree-l1"><a class="reference internal" href="guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="detecting-meiotic-crossovers-with-distortopia3">
+<h1>Detecting meiotic crossovers with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
+<p>Meiotic crossovers exchange corresponding segments between homologous chromosomes, producing recombinant chromosomes that carry sequence from both parental haplotypes. These chromosomes pass to the products of meiosis, so sequencing DNA from pollen samples them. A read that spans a crossover can therefore carry sequence from one haplotype followed by sequence from the other. Distortopia3 uses such changes of haplotype ancestry to estimate the genomic distribution of crossovers in one plant, without producing offspring or genotyping individual pollen grains.</p>
+<p>A change of ancestry within a read is not by itself evidence of recombination. Errors in genome assembly, sequencing and alignment, and artificial joins between DNA molecules made during library preparation, can produce similar patterns. Distortopia3 uses matched leaf and pollen sequencing to estimate how often the patterns left by such errors occur, and then estimates for each candidate read the probability that it contains a genuine crossover.</p>
+<section id="where-to-start">
+<h2>Where to start<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
+<ul class="cards routes simple">
+<li><p><a class="reference internal" href="guide/index.html"><span class="std std-doc">Run an analysis</span></a> The commands and pipeline, the examples, your own plant and disk space.</p></li>
+<li><p><a class="reference internal" href="walkthrough/index.html"><span class="std std-doc">How it works</span></a> The method explained through one read, with little mathematics.</p></li>
+<li><p><a class="reference internal" href="method/index.html"><span class="std std-doc">Calculations</span></a> The exact rules, equations and tests.</p></li>
+<li><p><a class="reference internal" href="reference/index.html"><span class="std std-doc">Reference</span></a> Settings, output columns and terms.</p></li>
+</ul>
+</section>
+<section id="what-an-analysis-does">
+<h2>What an analysis does<a class="headerlink" href="#what-an-analysis-does" title="Link to this heading">¶</a></h2>
+<p><img alt="Seven analysis steps from building haplotypes to mapping, grouped under the commands assemble, check-leaf and run." src="_images/overview.png" /></p>
+<p><em>The analysis from sequence reads to a map, grouped by command. Leaf reads are enough for the first two steps. The grey cross in step 3 is a marker that could not be read. <a class="reference internal" href="guide/stages.html"><span class="std std-doc">The pipeline</span></a> describes each step and its stages.</em></p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      
+      <a class="next" href="guide/index.html"><span>Next</span>Run an analysis</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Detecting meiotic crossovers with Distortopia3</a><ul>
+<li><a class="reference internal" href="#where-to-start">Where to start</a></li>
+<li><a class="reference internal" href="#what-an-analysis-does">What an analysis does</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

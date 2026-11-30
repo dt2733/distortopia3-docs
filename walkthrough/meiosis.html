@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Sampling meiotic crossovers in pollen &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Inferring haplotype ancestry" href="reading-ancestry.html" />
+    <link rel="prev" title="Biological basis and data requirements" href="problem.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How it works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="problem.html">Biological basis and data requirements</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Sampling meiotic crossovers in pollen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reading-ancestry.html">Inferring haplotype ancestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="other-explanations.html">Sources of false crossover evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="weighing.html">Probabilistic inference of crossovers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="checking.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maps.html">Recombination maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="sampling-meiotic-crossovers-in-pollen">
+<h1>Sampling meiotic crossovers in pollen<a class="headerlink" href="#sampling-meiotic-crossovers-in-pollen" title="Link to this heading">¶</a></h1>
+<section id="recombinant-chromatids">
+<h2>Recombinant chromatids<a class="headerlink" href="#recombinant-chromatids" title="Link to this heading">¶</a></h2>
+<p>The two homologous chromosomes followed here correspond to haplotypes A and B. Before meiosis, each chromosome is copied to give two identical <strong>sister chromatids</strong>, so the pair contains four chromatids. A crossover exchanges corresponding segments between two non-sister chromatids, leaving two recombinant chromatids and two unchanged ones. Each of the four products of meiosis receives one chromatid. With a single crossover on a chromosome pair, two products therefore carry a recombinant chromosome and two carry a parental one.</p>
+<p><img alt="Two chromatids from haplotype A and two from B, with one crossover between non-sisters, producing two recombinant and two parental chromosomes." src="../_images/meiosis.png" /></p>
+<p><em>A single crossover on one chromosome pair. Two of the four chromosomes passed on change haplotype partway along.</em></p>
+</section>
+<section id="sampling-the-products-of-meiosis">
+<h2>Sampling the products of meiosis<a class="headerlink" href="#sampling-the-products-of-meiosis" title="Link to this heading">¶</a></h2>
+<p>Pollen grains develop from the products of meiosis, so pooled pollen contains chromosomes from a very large number of meioses, recombinant at many different positions. Sequencing the pool preserves information about how often ancestry changes occur and where. It loses the association between separate molecules from the same pollen grain, so changes seen on different molecules cannot generally be assigned to the same pollen chromosome.</p>
+</section>
+<section id="sampling-crossover-breakpoints">
+<h2>Sampling crossover breakpoints<a class="headerlink" href="#sampling-crossover-breakpoints" title="Link to this heading">¶</a></h2>
+<p>A single read covers only a small part of a chromosome. A 10,000-base read from a chromosome of 50 million bases covers 1/5,000 of its length, so a read drawn at random from a recombinant chromosome has about a 1 in 5,000 chance of containing the breakpoint. This approximation assumes reads sample positions approximately evenly and the breakpoint is not close to a chromosome end.</p>
+<p>Not every chromosome is recombinant. If every meiosis produced exactly one crossover on this chromosome pair, half of the chromosomes in pollen would be recombinant, and about 1 read in 10,000 from this chromosome, or 100 per million, would span a breakpoint. Most reads from recombinant chromosomes lie entirely to one side of the exchange and resemble ordinary reads of one haplotype.</p>
+<p>Spanning the breakpoint is necessary but not sufficient. The read also needs reliable differences between the haplotypes, called <strong>markers</strong>, on both sides, enough to identify the haplotype of each segment.</p>
+<p><img alt="A recombinant chromosome with markers along it and four reads. Only a read that spans the crossover with markers on both sides reveals it." src="../_images/read-sampling.png" /></p>
+<p><em>A breakpoint is detectable in a read only if the read spans it and carries markers on both sides.</em></p>
+<p>The number of detectable crossovers therefore depends on the crossover rate, the amount of pollen DNA sequenced, the read lengths and the density of markers. Converting a number of recombinant reads into a recombination rate requires accounting for the last three. The <a class="reference internal" href="maps.html#marker-spanned-exposure"><span class="std std-ref">exposure measure</span></a> and a plant-wide recovery factor do so only in part, because local differences in recovery remain.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="problem.html"><span>Previous</span>Biological basis and data requirements</a>
+      <a class="next" href="reading-ancestry.html"><span>Next</span>Inferring haplotype ancestry</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Sampling meiotic crossovers in pollen</a><ul>
+<li><a class="reference internal" href="#recombinant-chromatids">Recombinant chromatids</a></li>
+<li><a class="reference internal" href="#sampling-the-products-of-meiosis">Sampling the products of meiosis</a></li>
+<li><a class="reference internal" href="#sampling-crossover-breakpoints">Sampling crossover breakpoints</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

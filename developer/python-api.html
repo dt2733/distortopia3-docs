@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Python interface &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Contributing to Distortopia3" href="contributing.html" />
+    <link rel="prev" title="Package organization" href="architecture.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="architecture.html">Package organization</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Python interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contributing.html">Contributing to Distortopia3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Comparing a candidate caller with a frozen baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark-challenges.html">Score a blinded challenge acquisition with a saved model fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="split-diagnostics.html">Split alignments by preparation and read length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uncertainty.html">Benchmarking uncertainty on independent pollen molecules</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="python-interface">
+<h1>Python interface<a class="headerlink" href="#python-interface" title="Link to this heading">¶</a></h1>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>Import</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Read an analysis configuration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.config</span> <span class="pre">import</span> <span class="pre">load_config</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Query or export a saved crossover catalogue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.results</span> <span class="pre">import</span> <span class="pre">ResultStore</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Inspect a registered molecule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.results.inspection.read_lookup</span> <span class="pre">import</span> <span class="pre">inspect_source_read</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Register a held-out comparison</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.benchmarks.challenges.design</span> <span class="pre">import</span> <span class="pre">register,</span> <span class="pre">partition</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Compare registered predictions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.benchmarks.challenges.compare</span> <span class="pre">import</span> <span class="pre">compare</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Identify a method and export its challenge predictions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">distortopia3.benchmarks.challenges.prediction_export</span> <span class="pre">import</span> <span class="pre">prediction_method_identity,</span> <span class="pre">export_challenge_predictions</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>For example, load and validate an analysis configuration from its TOML file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">distortopia3.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span>
+
+<span class="n">analysis</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(</span><span class="s2">&quot;config.toml&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Python callers import the current package or the module that owns the implementation. Analysis configurations, saved stage records and catalogue tables have independent format versions. See the <a class="reference internal" href="../reference/configuration.html"><span class="std std-doc">configuration reference</span></a>, <a class="reference internal" href="../reference/output-fields.html"><span class="std std-doc">catalogue field guide</span></a> and <a class="reference internal" href="benchmark-challenges.html"><span class="std std-doc">challenge adapter guide</span></a> for their reader contracts.</p>
+<p>The public model reader accepts either spelling of the pollen donor in calibrated inputs and point fits. To write a digest-verified, portable copy, call <code class="docutils literal notranslate"><span class="pre">distortopia3.inference.fit_records.write_pair(inputs,</span> <span class="pre">point,</span> <span class="pre">empty_directory)</span></code> with the calibration-input record and its point fit. The original inputs must match the checksum in the supplied fit. The portable copy uses neutral names. Direct access to a stored SQLite result exposes the field names of its recorded format; the command-line exports and read inspection translate these to the current public names.</p>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="architecture.html"><span>Previous</span>Package organization</a>
+      <a class="next" href="contributing.html"><span>Next</span>Contributing to Distortopia3</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+  </aside>
+</div>
+
+  </body>
+</html>

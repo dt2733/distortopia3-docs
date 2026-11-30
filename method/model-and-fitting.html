@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>The model and its fitting &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Probabilities and uncertainty" href="probabilities-and-uncertainty.html" />
+    <link rel="prev" title="Control reads" href="control-reads.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">The model and its fitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="the-model-and-its-fitting">
+<h1>The model and its fitting<a class="headerlink" href="#the-model-and-its-fitting" title="Link to this heading">¶</a></h1>
+<section id="competing-explanations">
+<h2>Competing explanations<a class="headerlink" href="#competing-explanations" title="Link to this heading">¶</a></h2>
+<p>The model compares explanations for the ancestry markers and placements observed on each scored read. Each explanation predicts a pattern of evidence. One explanation can stand for several physical processes, and one process can produce several patterns.</p>
+<p>The <a class="reference internal" href="../walkthrough/other-explanations.html#competing-explanations"><span class="std std-ref">walkthrough defines each explanation</span></a>, and the outputs report their posteriors under these names.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Explanation</p></th>
+<th class="head"><p>Posterior reported as</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>No event</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_none</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Crossover</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Library chimera</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_st</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Leaf-like switch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_ph</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Error stretch, inside the read or reaching one of its ends</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_art_K</span></code>, <code class="docutils literal notranslate"><span class="pre">p_art_A</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Short tract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_tract</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Unresolved</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_unresolved</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>In these names, <code class="docutils literal notranslate"><span class="pre">K</span></code> refers to marker k-mers and <code class="docutils literal notranslate"><span class="pre">A</span></code> to aligned SNPs. The model allows <strong>one event per read</strong>. A crossover joins corresponding segments, so its far side should lie at the <a class="reference internal" href="markers-and-read-evidence.html#predicting-the-far-side-position"><span class="std std-ref">predicted position</span></a>, whereas a chimera usually joins molecules from different chromosomes or distant places. A chimera that happens to join nearly corresponding positions cannot be distinguished from a crossover by position, and an error stretch that reaches the end of a read produces one apparent change although the molecule comes from one haplotype.</p>
+</section>
+<section id="marker-likelihoods">
+<h2>Marker likelihoods<a class="headerlink" href="#marker-likelihoods" title="Link to this heading">¶</a></h2>
+<p>Under a hypothesis about the haplotype along a read, the probability of its marker pattern is the product of the probabilities of the individual markers, provided their <a class="reference internal" href="markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">errors are independent</span></a> under that hypothesis. A correct marker contributes <span class="math notranslate nohighlight">\(1-\varepsilon\)</span> and an incorrect one <span class="math notranslate nohighlight">\(\varepsilon\)</span>, where <span class="math notranslate nohighlight">\(\varepsilon\)</span> is the error probability estimated for that marker. For the <a class="reference internal" href="../walkthrough/weighing.html#likelihood-of-the-marker-pattern"><span class="std std-ref">example read</span></a>, with <span class="math notranslate nohighlight">\(\varepsilon = 0.01\)</span> throughout, this gives a no-event likelihood of about <span class="math notranslate nohighlight">\(4.9 \times 10^{-7}\)</span>.</p>
+</section>
+<section id="breakpoint-intervals">
+<h2>Breakpoint intervals<a class="headerlink" href="#breakpoint-intervals" title="Link to this heading">¶</a></h2>
+<p>Before the markers are considered, a long interval between markers offers more opportunity for a crossover than a short one. At a given rate per base, an interval of 2,000 bases offers four times the opportunity of one of 500. Each interval <span class="math notranslate nohighlight">\(j\)</span> therefore receives a weight <span class="math notranslate nohighlight">\(w_j\)</span> proportional to its length and the applicable crossover rate, scaled so that the weights sum to 1. With one rate along the example read, <span class="math notranslate nohighlight">\(w_j\)</span> is the interval’s share of the 12,900 bases between its first and last marker. The marker likelihood instead gives the probability of the observed marker pattern if the crossover falls in that interval and the read starts on A.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Interval</p></th>
+<th class="head"><p>Read positions</p></th>
+<th class="head"><p>Length (bp)</p></th>
+<th class="head"><p>Weight <span class="math notranslate nohighlight">\(w_j\)</span></p></th>
+<th class="head"><p>Marker likelihood, starting on A</p></th>
+<th class="head"><p>Share given a crossover</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1,200 to 4,800</p></td>
+<td><p>3,600</p></td>
+<td><p>0.279</p></td>
+<td><p>0.00000096</p></td>
+<td><p>under 0.001</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>4,800 to 7,600</p></td>
+<td><p>2,800</p></td>
+<td><p>0.217</p></td>
+<td><p>0.000095</p></td>
+<td><p>0.001</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>7,600 to 10,200</p></td>
+<td><p>2,600</p></td>
+<td><p>0.202</p></td>
+<td><p>0.0094</p></td>
+<td><p>0.053</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>10,200 to 10,650</p></td>
+<td><p>450</p></td>
+<td><p>0.035</p></td>
+<td><p>0.93</p></td>
+<td><p><strong>0.901</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>10,650 to 12,900</p></td>
+<td><p>2,250</p></td>
+<td><p>0.174</p></td>
+<td><p>0.0094</p></td>
+<td><p>0.046</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>12,900 to 14,100</p></td>
+<td><p>1,200</p></td>
+<td><p>0.093</p></td>
+<td><p>0.000095</p></td>
+<td><p>under 0.001</p></td>
+</tr>
+</tbody>
+</table>
+<p>Interval 4 is the shortest and receives the smallest weight, yet a crossover there accounts for all seven markers as correct, whereas a crossover in any other interval requires at least one marker to be wrong. The marker evidence far outweighs the smaller opportunity, and interval 4 receives about 90% of the probability for the breakpoint position, given that a crossover occurred. Starting on haplotype B, every likelihood is below <span class="math notranslate nohighlight">\(10^{-8}\)</span>.</p>
+<p><img alt="Bar chart of the probability that the breakpoint lies in each of six intervals of the example read, with about 0.90 in the interval from 10,200 to 10,650." src="../_images/breakpoint.png" /></p>
+<p><em>The probability of each breakpoint interval, given a crossover, for the example read.</em></p>
+<p>Neither the interval nor the starting haplotype is known, so the likelihood of the markers under a crossover adds the probability of the pattern over every interval, weighted by <span class="math notranslate nohighlight">\(w_j\)</span>, and over both starting haplotypes, each with weight one half,</p>
+<div class="math notranslate nohighlight">
+\[P(E_{\mathrm{markers}} \mid \mathrm{CO}) = \sum_{j=1}^{n-1} w_j \sum_{a \in \{A, B\}} \tfrac{1}{2} \prod_{i \le j} P(m_i \mid a) \prod_{i &gt; j} P(m_i \mid \bar a).\]</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(n\)</span></p></td>
+<td><p>Number of markers on the read</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(j\)</span></p></td>
+<td><p>The interval after marker <span class="math notranslate nohighlight">\(j\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(w_j\)</span></p></td>
+<td><p>Weight of interval <span class="math notranslate nohighlight">\(j\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(a\)</span>, <span class="math notranslate nohighlight">\(\bar a\)</span></p></td>
+<td><p>The haplotype before the breakpoint and the other haplotype</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(P(m_i \mid a)\)</span></p></td>
+<td><p>Probability of the observed marker <span class="math notranslate nohighlight">\(i\)</span> if the DNA there came from haplotype <span class="math notranslate nohighlight">\(a\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>For the example read the result is about 0.018, and the full likelihood multiplies it by the probability of the observed positions. The program’s calculation is more detailed. Error probabilities differ between markers and between the k-mer and SNP measurements, and the likelihood allows for a measurement failing along a whole read and for runs of hits pointing to another location. Error stretches are separate explanations, and the other explanations are constructed in the same way with their own patterns of haplotypes.</p>
+</section>
+<section id="priors-from-rates-per-base-pair">
+<h2>Priors from rates per base pair<a class="headerlink" href="#priors-from-rates-per-base-pair" title="Link to this heading">¶</a></h2>
+<p>An event has more opportunity to occur in a longer stretch of DNA, so most events are described by <strong>rates per base pair</strong>, while an error stretch reaching a read end has a probability per end. Each possible event on a read receives a weight, its rate multiplied by the length over which it could occur between the read’s own markers. If <span class="math notranslate nohighlight">\(\Lambda\)</span> is the sum of these weights, dividing by <span class="math notranslate nohighlight">\(1+\Lambda\)</span> turns them into probabilities,</p>
+<div class="math notranslate nohighlight">
+\[P(\text{no event}) \approx \frac{1}{1+\Lambda}, \qquad P(\text{event}) \approx \frac{\text{weight of that event}}{1+\Lambda},\]</div>
+<p>with the small weight of the unresolved class omitted here. With an illustrative crossover rate of <span class="math notranslate nohighlight">\(2 \times 10^{-8}\)</span> per bp and 12.9 kb between the first and last marker, the crossover’s weight is about <span class="math notranslate nohighlight">\(2.6 \times 10^{-4}\)</span>, or roughly 3 in 10,000. Weights stated relative to 1 for no event, as in the walkthrough, add to more than 1, which has no effect because the posterior divides every product by their sum.</p>
+</section>
+<section id="sequence-contexts">
+<h2>Sequence contexts<a class="headerlink" href="#sequence-contexts" title="Link to this heading">¶</a></h2>
+<p>Crossover rates vary along chromosomes, and the sequence available for detecting crossovers depends on how well the two haplotypes correspond, so a single genome-wide rate would be too coarse. Separate rates are estimated for three kinds of sequence between neighbouring markers.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>One-to-one</p></td>
+<td><p>Inside a one-to-one aligned block of the two haplotypes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lined-up</p></td>
+<td><p>Not one-to-one, but between shared anchors at most 5 kb apart whose spacing on the two haplotypes differs by at most 50 bp</p></td>
+</tr>
+<tr class="row-even"><td><p>Poorly matching</p></td>
+<td><p>Everything else that can be placed</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each kind is further divided into <strong>distal</strong> sequence, within 10% of the chromosome’s length of either end, and <strong>interior</strong> sequence, giving six crossover rates.</p>
+<p><img alt="Three kinds of sequence between the two haplotypes, and a chromosome with its distal ends and interior marked." src="../_images/sequence-classes.png" /></p>
+<p><em>Three kinds of sequence, each in distal and interior positions, define the six crossover rates.</em></p>
+<p>Intervals within 5 kb of a contig end, or on unplaced sequence, receive <strong>no rate</strong>, so the model allows no crossover there. This is a restriction of the model rather than evidence that no crossovers happen in such places. The fitted rates are rates under the model where a crossover is allowed, and a low rate in poorly matching sequence is not by itself evidence of suppressed recombination.</p>
+</section>
+<section id="leaf-like-switches">
+<h2>Leaf-like switches<a class="headerlink" href="#leaf-like-switches" title="Link to this heading">¶</a></h2>
+<p>The model includes a leaf-like switch because some crossover-like patterns also occur in leaf DNA, which cannot contain crossovers from the sampled meiosis. One leaf-like rate is estimated for each of the three kinds of sequence. A leaf-like switch assigns exactly the same probability to the observed markers and positions as a crossover, so the posteriors of the two are in the ratio of their priors. With crossover rate <span class="math notranslate nohighlight">\(r\)</span> and leaf-like rate <span class="math notranslate nohighlight">\(r_{\mathrm{leaf}}\)</span>, the crossover receives the fraction <span class="math notranslate nohighlight">\(r/(r+r_{\mathrm{leaf}})\)</span> of their combined probability, as in the walkthrough, where the two rates differ tenfold.</p>
+<p>Scores do not depend on whether a particular site changes in leaf, so a site that often does is not penalised more than others in the same kind of sequence. After final validation, sites with repeated calls are checked in leaf reads and annotated in the catalogue, without changing any probability or label.</p>
+</section>
+<section id="sources-of-parameter-estimates">
+<h2>Sources of parameter estimates<a class="headerlink" href="#sources-of-parameter-estimates" title="Link to this heading">¶</a></h2>
+<p>Leaf reads, pollen reads and control reads provide complementary information, and no one of them can supply every quantity.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Data</p></th>
+<th class="head"><p>Quantities estimated</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Leaf reads</p></td>
+<td><p>Marker error rates, error-stretch rates and lengths, leaf-like switch rates, positions of error stretches</p></td>
+</tr>
+<tr class="row-odd"><td><p>Control reads</p></td>
+<td><p>Positions expected for crossovers and chimeras, how often a measurement fails along a whole read, how often a chimera lands on another chromosome</p></td>
+</tr>
+<tr class="row-even"><td><p>Pollen reads</p></td>
+<td><p>SNP error rates (<a class="reference internal" href="#pollen-reads-that-set-the-snp-error-rates">re-estimated</a>), the chimera rate of each library, crossover rates and four further parameters</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pollen and leaf candidates together</p></td>
+<td><p>How the far-side markers of a chimera agree</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pollen-reads-that-set-the-snp-error-rates">
+<h2>Pollen reads that set the SNP error rates<a class="headerlink" href="#pollen-reads-that-set-the-snp-error-rates" title="Link to this heading">¶</a></h2>
+<p>Each SNP site’s error rate is estimated first from leaf reads and then again from pollen reads, whose errors can differ. Pollen reads can contain crossovers, and the alleles beyond a real change of ancestry would then be counted as errors, so reads that might contain one are left out. A read whose SNPs all report one haplotype is always used. A read with SNPs of both haplotypes is used only if its crossover probability under a model that uses SNPs alone is below 0.01, and it is left out if that model gives it no probability.</p>
+<p>Those probabilities depend on the error rates themselves, so the program alternates between the two. It starts from the leaf rates rescaled to the counts in pollen, fits the SNP model and scores the pollen reads. It then re-estimates the rates from the reads these scores allow, refits and scores again, until the set of excluded reads no longer changes or five rounds have passed. A borderline read can enter and leave the set in turn. When a round excludes the same reads as an earlier round other than the one before it, the rounds would cycle without end. The rates are then estimated once more, leaving out every read that any round of the cycle left out, and that fit is the result. The alignment fit records each round and how the rounds ended. This is the default, <code class="docutils literal notranslate"><span class="pre">alignment_model</span> <span class="pre">=</span> <span class="pre">&quot;self-consistent-1&quot;</span></code>. The rule of <a class="reference internal" href="../reference/earlier-versions.html"><span class="std std-doc">earlier versions</span></a> chose the excluded reads from an earlier model.</p>
+</section>
+<section id="leaf-reads-in-the-joint-fit">
+<h2>Leaf reads in the joint fit<a class="headerlink" href="#leaf-reads-in-the-joint-fit" title="Link to this heading">¶</a></h2>
+<p>The joint fit first estimates how leaf reads go wrong, using the leaf negative controls set aside for calibration, and then fits the pollen reads with those estimates held fixed. This first leaf fit takes much of the fit’s time, which grows with the number of leaf molecules, so it uses a sample of them. One source molecule in <span class="math notranslate nohighlight">\(m\)</span> is chosen by a hash of its name, together with every piece cut from it.</p>
+<p>By default the program chooses <span class="math notranslate nohighlight">\(m\)</span> by comparing fits on nested samples. In one plant, some leaf parameters moved between samples much further than their estimated uncertainty allowed, and some were no more precise with twice the molecules. A rule based on that uncertainty kept asking for molecules that changed no calls.</p>
+<p>The program starts with the largest power of two that leaves at least about 20,000 source molecules (<code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code>). It fits that sample. If the sample excludes any molecules, it then fits a larger sample containing it, initially with <span class="math notranslate nohighlight">\(m/2\)</span> and therefore about twice as many molecules.</p>
+<p>The comparison includes pollen reads with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of at least 0.5 in either fit. A read has moved if its probability in the smaller fit lies more than 0.01 outside the larger fit’s 5–95% <a class="reference internal" href="probabilities-and-uncertainty.html#sensitivity-to-fitted-parameters"><span class="std std-ref">parameter band</span></a>. The larger sample is accepted when at most 1% of these reads moved (<code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code>), with at least one moved read allowed. This compares the two samples tested; it does not establish what every further increase would do.</p>
+<p>If the comparison fails, the sample grows again, fourfold when more than four times the allowed number of reads moved and otherwise twofold. The procedure can reach every molecule, which needs no comparison. The chosen sample depends on the data and the two settings. Both starting points of each fit are kept. The <code class="docutils literal notranslate"><span class="pre">leaf-sample.json</span></code> record includes every fit and comparison, the total number of moved reads, and at most the 20 furthest outside the band. A joint fit that runs again after stopping reuses each fit an earlier attempt finished, when the calibration inputs, the sample and the fitting code are the same.</p>
+<p>Before the pollen reads are fitted, the three leaf-like switch rates are re-estimated from all the weighted leaf reads, with the other leaf parameters held at their values from the sample. Calls made from a sample can differ slightly from calls made after fitting every leaf molecule.</p>
+<p><code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code> fixes <span class="math notranslate nohighlight">\(m\)</span> instead of letting the program choose it. With no larger fit to compare against, the fit estimates how many called reads every leaf molecule would move. It draws the leaf parameters from the part of their uncertainty that more molecules would remove: the uncertainty at this sample less the one every molecule would leave (the likelihood’s curvature scaled up to every molecule, plus the prior). It counts the moves as the comparison does, and the run’s summary warns when the estimate exceeds the tolerance. The estimate is a guide to the possible effect of using every molecule.</p>
+</section>
+<section id="library-chimera-rates">
+<h2>Library chimera rates<a class="headerlink" href="#library-chimera-rates" title="Link to this heading">¶</a></h2>
+<p>Pollen libraries differ in how often molecules were joined during preparation. Most chimeras cannot be identified individually, but one subset can be counted, candidates with a clean switch whose far-side marker k-mers lie on another chromosome. If the fraction of chimeras that fall in this subset is known, the total follows. With <span class="math notranslate nohighlight">\(N_{\mathrm{O4}}\)</span> recognisable chimeras and a fraction <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[N_{\mathrm{all}} = \frac{N_{\mathrm{O4}}}{P_{\mathrm{O4}}},\]</div>
+<p>so 200 recognisable chimeras and a fraction of 0.4 imply about 500 chimeras. Dividing by the sequence examined, <span class="math notranslate nohighlight">\(L\)</span>, gives a rate per base,</p>
+<div class="math notranslate nohighlight">
+\[\rho = \frac{N_{\mathrm{O4}}}{L \times P_{\mathrm{O4}}}.\]</div>
+<p><span class="math notranslate nohighlight">\(N_{\mathrm{O4}}\)</span> is the weighted number of <strong>candidate</strong> reads, those with at least two markers of each haplotype, that have a <strong>clean</strong> marker k-mer switch and a far side on another chromosome (class O4). A clean switch has strong marker support on both sides, with at least 5 agreeing markers on each side and at most 1 marker out of place on the read, and further requirements for the markers next to the switch and its distance from the read ends. <span class="math notranslate nohighlight">\(L\)</span> is the library’s total length between the first and last marker of each read. <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span> is the probability that a chimera’s far side lands on another chromosome, estimated from synthetic chimeras that qualify as candidates and have a placement class. It is estimated separately for synthetic chimeras whose far-side markers all agree with one corresponding position and for the others, and the two estimates are averaged in the proportions observed among candidates.</p>
+<p>Under the default setting, <code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span> <span class="pre">=</span> <span class="pre">&quot;historical-v2.2&quot;</span></code>, the count and the fraction used to scale it up are defined on slightly different sets of reads. The count <span class="math notranslate nohighlight">\(N_{\mathrm{O4}}\)</span> requires a clean switch but the fraction <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span> does not, and chimeras that never become candidates contribute to neither. The optional setting <code class="docutils literal notranslate"><span class="pre">&quot;join-survival-1&quot;</span></code> instead measures, for each library, the fraction of synthetic chimeras that pass every step from candidate selection through the clean switch to a far side on another chromosome, before the pollen model is fitted (<a class="reference internal" href="../reference/configuration.html"><span class="std std-doc">configuration</span></a>). A <strong>sensitivity check</strong> reports how the high and moderate labels would differ under an alternative rate (<a class="reference internal" href="../reference/methods.html"><span class="std std-doc">methods reference</span></a>). Either estimate extrapolates from joins between unrelated positions, because no synthetic chimera joins nearly corresponding positions. A separate count of split alignments in each library flags unusual preparations without entering the model.</p>
+</section>
+<section id="estimating-rates">
+<h2>Estimating rates<a class="headerlink" href="#estimating-rates" title="Link to this heading">¶</a></h2>
+<p>The prior of a crossover depends on the crossover rate, which has to be estimated from pollen reads whose true history is unknown. No read has to be classified first. Suppose a particular pattern occurs in 80% of reads that contain a crossover and in 10% of reads that do not, and that a share <span class="math notranslate nohighlight">\(\pi\)</span> of reads contain a crossover. The expected share of reads showing the pattern is</p>
+<div class="math notranslate nohighlight">
+\[0.8\,\pi + 0.1\,(1-\pi),\]</div>
+<p>which is 0.24 when <span class="math notranslate nohighlight">\(\pi = 0.2\)</span> and 0.45 when <span class="math notranslate nohighlight">\(\pi = 0.5\)</span>. If 24 of 100 reads show the pattern, the observation is most probable when <span class="math notranslate nohighlight">\(\pi = 0.2\)</span>, even though no individual read has been classified. (The shares here are chosen for easy arithmetic. Crossover reads are far rarer in practice.)</p>
+<p><img alt="The log likelihood of the crossover share when 24 of 100 reads show the pattern, peaking at 0.2." src="../_images/mixture.png" /></p>
+<p><em>The estimated share of reads with a crossover is the value under which the observed data are most probable.</em></p>
+<p>The full fit applies the same logic to every kind of evidence at once. A proposed set of rates determines the prior of each explanation for every read. Combining those priors with the read’s likelihoods and summing over explanations gives the probability of the read’s evidence under the proposed rates. Rates that account well for one read may account poorly for many others, so each proposal is evaluated against all sampled reads together, and the fit selects the values under which the whole collection of evidence is most probable, the <strong>maximum-likelihood</strong> estimate. Treating reads as independent, that probability is a product over reads, whose logarithm is a sum,</p>
+<div class="math notranslate nohighlight">
+\[\log L(\theta) = \sum_{\text{reads } r} \omega_r \log \sum_{k} P(H_k; \theta)\, P(E_r \mid H_k).\]</div>
+<p>Working with logarithms turns a product of millions of small numbers into a sum that can be computed accurately, and the same parameter values <span class="math notranslate nohighlight">\(\theta\)</span> maximise both. The weight <span class="math notranslate nohighlight">\(\omega_r\)</span> lets a sampled read stand for the reads it represents. The program maximises the sum with the L-BFGS-B optimiser. To save computation it uses all candidate reads together with weighted samples of about 10% of <strong>ambiguous</strong> reads (one marker of the other haplotype, markers matching neither, or markers off the read’s line) and 2% of reads from a single haplotype. Reads without a clear change are included because a rate is expressed per base of all sequence examined, not only of the unusual reads.</p>
+<p>Ten parameters are fitted to pollen.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameters</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Six crossover rates</p></td>
+<td><p>Crossovers per base in each sequence class</p></td>
+</tr>
+<tr class="row-odd"><td><p>Two error-stretch multipliers</p></td>
+<td><p>Scaling of the leaf-derived error-stretch rates in pollen, one for marker k-mers and one for aligned SNPs</p></td>
+</tr>
+<tr class="row-even"><td><p>One short-tract rate</p></td>
+<td><p>Changes to the other haplotype and back</p></td>
+</tr>
+<tr class="row-odd"><td><p>One multiplier for unrelated hits</p></td>
+<td><p>How often a marker k-mer error stretch consists of hits pointing to an unrelated location</p></td>
+</tr>
+</tbody>
+</table>
+<p>The leaf-like and chimera rates are held at their separate estimates. All libraries of one plant share the ten fitted parameters, while each keeps its own chimera rate. If the optimiser does not converge, the program warns and still uses the fit. <code class="docutils literal notranslate"><span class="pre">summary</span></code> lists such fits and <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code> gives the optimiser’s record. The estimates depend on the explanations producing distinguishable evidence and on the model describing it adequately. A leaf-like switch cannot be distinguished from a crossover within pollen reads, which is why its rate is fixed from leaf.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="control-reads.html"><span>Previous</span>Control reads</a>
+      <a class="next" href="probabilities-and-uncertainty.html"><span>Next</span>Probabilities and uncertainty</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">The model and its fitting</a><ul>
+<li><a class="reference internal" href="#competing-explanations">Competing explanations</a></li>
+<li><a class="reference internal" href="#marker-likelihoods">Marker likelihoods</a></li>
+<li><a class="reference internal" href="#breakpoint-intervals">Breakpoint intervals</a></li>
+<li><a class="reference internal" href="#priors-from-rates-per-base-pair">Priors from rates per base pair</a></li>
+<li><a class="reference internal" href="#sequence-contexts">Sequence contexts</a></li>
+<li><a class="reference internal" href="#leaf-like-switches">Leaf-like switches</a></li>
+<li><a class="reference internal" href="#sources-of-parameter-estimates">Sources of parameter estimates</a></li>
+<li><a class="reference internal" href="#pollen-reads-that-set-the-snp-error-rates">Pollen reads that set the SNP error rates</a></li>
+<li><a class="reference internal" href="#leaf-reads-in-the-joint-fit">Leaf reads in the joint fit</a></li>
+<li><a class="reference internal" href="#library-chimera-rates">Library chimera rates</a></li>
+<li><a class="reference internal" href="#estimating-rates">Estimating rates</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Contributing to Distortopia3 &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Comparing a candidate caller with a frozen baseline" href="benchmark.html" />
+    <link rel="prev" title="Python interface" href="python-api.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="architecture.html">Package organization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-api.html">Python interface</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Contributing to Distortopia3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Comparing a candidate caller with a frozen baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark-challenges.html">Score a blinded challenge acquisition with a saved model fit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="split-diagnostics.html">Split alignments by preparation and read length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uncertainty.html">Benchmarking uncertainty on independent pollen molecules</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="contributing-to-distortopia3">
+<h1>Contributing to Distortopia3<a class="headerlink" href="#contributing-to-distortopia3" title="Link to this heading">¶</a></h1>
+<p>Use Python 3.11 or newer. In your development environment, install the package and its test tools with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[dev]&quot;</span></code>. On Linux, <code class="docutils literal notranslate"><span class="pre">&quot;.[dev,bam]&quot;</span></code> also installs the optional BAM reader.</p>
+<section id="check-a-change-locally">
+<h2>Check a change locally<a class="headerlink" href="#check-a-change-locally" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">-c</span> <span class="pre">core.hooksPath=.githooks</span> <span class="pre">hook</span> <span class="pre">run</span> <span class="pre">pre-commit</span></code> from the checkout. This checks formatting of the public format and progress modules and the distribution checker. It also runs the tests for package dependencies and progress reporting. To format those modules, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">ruff</span> <span class="pre">format</span> <span class="pre">.</span></code>. The paths and formatter version are in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p>
+<p>To enable the same checks for commits in a regular clone, run <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">config</span> <span class="pre">--local</span> <span class="pre">core.hooksPath</span> <span class="pre">.githooks</span></code>. When several worktrees share one repository, the following commands enable the hook for the current worktree:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span>--local<span class="w"> </span>extensions.worktreeConfig<span class="w"> </span><span class="nb">true</span>
+git<span class="w"> </span>config<span class="w"> </span>--worktree<span class="w"> </span>core.hooksPath<span class="w"> </span>.githooks
+</pre></div>
+</div>
+<p>PyCharm uses the same Git hook when <strong>Run Git hooks</strong> is enabled for a commit. The hook looks for the checkout’s <code class="docutils literal notranslate"><span class="pre">.venv</span></code> on Windows, Linux and macOS, then for <code class="docutils literal notranslate"><span class="pre">python</span></code> on the Git process’s PATH. Set <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_PYTHON</span></code> to the full interpreter path when your IDE uses a virtual environment elsewhere. <a class="reference external" href="https://www.jetbrains.com/help/pycharm/commit-and-push-changes.html">PyCharm commit checks</a></p>
+</section>
+<section id="build-the-documentation">
+<h2>Build the documentation<a class="headerlink" href="#build-the-documentation" title="Link to this heading">¶</a></h2>
+<p>Install the documentation dependencies with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">&quot;.[docs]&quot;</span></code>. Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">docs/view_docs.py</span></code> to build the website and open it in a browser, or open that file in PyCharm and press Run. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">docs/make_pdf.py</span></code> writes a PDF guide and a PDF of every page into <code class="docutils literal notranslate"><span class="pre">docs/_build/pdf</span></code>, using Chrome or Edge.</p>
+<p>To check the build without opening a browser, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">sphinx</span> <span class="pre">-W</span> <span class="pre">-b</span> <span class="pre">html</span> <span class="pre">docs</span> <span class="pre">docs/_build/html</span></code>. The website is at <code class="docutils literal notranslate"><span class="pre">docs/_build/html/index.html</span></code>. In PyCharm, a run configuration with module name <code class="docutils literal notranslate"><span class="pre">sphinx</span></code>, parameters <code class="docutils literal notranslate"><span class="pre">-b</span> <span class="pre">html</span> <span class="pre">docs</span> <span class="pre">docs/_build/html</span></code> and the checkout as working directory also builds the site. The pictures are committed files. The scripts that draw them are in <code class="docutils literal notranslate"><span class="pre">docs/figure_scripts/</span></code>.</p>
+</section>
+<section id="run-the-full-checks">
+<h2>Run the full checks<a class="headerlink" href="#run-the-full-checks" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">-q</span></code> to test the current checkout. On every push and pull request, GitHub Actions builds a source archive and wheel for Python 3.11 and 3.12. It compares their members and contents with the public package sources and declared resources. It then installs the wheel in a fresh environment and runs the full test suite outside the checkout, with the locked native Linux tools and both manufactured tutorials. A second environment installs the source archive and exercises the published catalogue and challenge examples.</p>
+<p>To check a local release build, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">build</span> <span class="pre">--outdir</span> <span class="pre">DIST</span></code> with a new output directory, followed by <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">.github/scripts/check_distribution.py</span> <span class="pre">DIST</span></code>. The check prints the SHA-256 of each verified archive.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="python-api.html"><span>Previous</span>Python interface</a>
+      <a class="next" href="benchmark.html"><span>Next</span>Comparing a candidate caller with a frozen baseline</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Contributing to Distortopia3</a><ul>
+<li><a class="reference internal" href="#check-a-change-locally">Check a change locally</a></li>
+<li><a class="reference internal" href="#build-the-documentation">Build the documentation</a></li>
+<li><a class="reference internal" href="#run-the-full-checks">Run the full checks</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

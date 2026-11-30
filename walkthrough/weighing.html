@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Probabilistic inference of crossovers &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Validation and confidence labels" href="checking.html" />
+    <link rel="prev" title="Sources of false crossover evidence" href="other-explanations.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How it works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="problem.html">Biological basis and data requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="meiosis.html">Sampling meiotic crossovers in pollen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reading-ancestry.html">Inferring haplotype ancestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="other-explanations.html">Sources of false crossover evidence</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Probabilistic inference of crossovers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="checking.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maps.html">Recombination maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="probabilistic-inference-of-crossovers">
+<h1>Probabilistic inference of crossovers<a class="headerlink" href="#probabilistic-inference-of-crossovers" title="Link to this heading">¶</a></h1>
+<p>Choosing among the explanations requires two quantities for each of them. The <strong>prior</strong> probability is how probable an explanation is before the read’s markers and positions are considered, and it reflects how often that kind of event occurs. The <strong>likelihood</strong> is the probability of observing this read’s evidence if the explanation were true. A rare explanation can fit a read well and still be less probable than a common explanation that fits it less well.</p>
+<section id="prior-probabilities">
+<h2>Prior probabilities<a class="headerlink" href="#prior-probabilities" title="Link to this heading">¶</a></h2>
+<p>Crossovers are rare, so the prior probability of a crossover on any particular read is small. It increases with the length of sequence between the read’s first and last markers, because a longer stretch offers more opportunity for an exchange. With an invented crossover rate, the prior for the example read is about 3 in 10,000. Every other explanation has its own rate, and the no-event explanation takes nearly all of the remaining probability.</p>
+<p>Priors can be stated as <strong>weights</strong> relative to a weight of 1 for the no-event explanation. The weights need not add to 1, because the last step of the calculation divides by their total.</p>
+</section>
+<section id="likelihood-of-the-marker-pattern">
+<h2>Likelihood of the marker pattern<a class="headerlink" href="#likelihood-of-the-marker-pattern" title="Link to this heading">¶</a></h2>
+<p>Suppose that each marker reports the wrong haplotype with probability 0.01, independently of the others. Two particular markers are then both wrong with probability 0.01 × 0.01 = 0.0001, and the probability of a whole pattern is the product of the probabilities for its markers. If no event occurred and the read came from haplotype A, the first four markers are correct and the last three wrong, which gives</p>
+<div class="math notranslate nohighlight">
+\[0.99^4 \times 0.01^3 \approx 0.000001.\]</div>
+<p>If the read came from haplotype B, four markers are wrong, which gives about 0.00000001. The haplotype of origin is unknown and either is equally probable beforehand, so the likelihood of the no-event explanation is the average, about 0.0000005.</p>
+<p>A crossover between the fourth and fifth markers accounts for all seven markers as correct,</p>
+<div class="math notranslate nohighlight">
+\[0.99^7 \approx 0.93.\]</div>
+<p>The breakpoint could instead lie in any other interval between neighbouring markers, and the read could begin on either haplotype. The likelihood of a crossover therefore averages over these possibilities. Assuming one crossover rate along the read, the 450-base interval receives weight 450/12,900, or about 0.035, of the span between the first and last markers. Starting on A has weight 0.5, so this interval contributes approximately 0.035 × 0.5 × 0.93 = 0.0163. Adding the other intervals and the possibility of starting on B gives about 0.018. Conditional on a crossover, the 450-base interval holds about 90% of the probability for the <a class="reference internal" href="../method/model-and-fitting.html#breakpoint-intervals"><span class="std std-ref">breakpoint position</span></a>.</p>
+</section>
+<section id="likelihood-of-the-positions">
+<h2>Likelihood of the positions<a class="headerlink" href="#likelihood-of-the-positions" title="Link to this heading">¶</a></h2>
+<p>The position of the far side contributes a second likelihood, the probability of that placement under each explanation. It is high under a crossover when the far side lies at the predicted position, and low under a library chimera, which joins molecules without regard to homology. The no-event and error-stretch explanations share one value, because under both the whole molecule comes from one haplotype. The program estimates these probabilities from control reads and leaf reads, and the values used here are invented.</p>
+</section>
+<section id="posterior-probability">
+<h2>Posterior probability<a class="headerlink" href="#posterior-probability" title="Link to this heading">¶</a></h2>
+<p>The <strong>posterior probability</strong> of an explanation combines its prior with its likelihoods. Each prior weight is multiplied by the marker and position likelihoods, and each product is divided by the sum of all the products.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Explanation</p></th>
+<th class="head"><p>Prior weight</p></th>
+<th class="head"><p>Markers</p></th>
+<th class="head"><p>Positions</p></th>
+<th class="head"><p>Product</p></th>
+<th class="head"><p>Posterior</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Crossover</p></td>
+<td><p>0.0003</p></td>
+<td><p>0.018</p></td>
+<td><p>0.9</p></td>
+<td><p>0.0000049</p></td>
+<td><p><strong>0.84</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Leaf-like switch</p></td>
+<td><p>0.00003</p></td>
+<td><p>0.018</p></td>
+<td><p>0.9</p></td>
+<td><p>0.00000049</p></td>
+<td><p>0.08</p></td>
+</tr>
+<tr class="row-even"><td><p>Library chimera</p></td>
+<td><p>0.0002</p></td>
+<td><p>0.018</p></td>
+<td><p>0.02</p></td>
+<td><p>0.00000007</p></td>
+<td><p>0.01</p></td>
+</tr>
+<tr class="row-odd"><td><p>Error stretch</p></td>
+<td><p>0.0005</p></td>
+<td><p>0.003</p></td>
+<td><p>0.2</p></td>
+<td><p>0.0000003</p></td>
+<td><p>0.05</p></td>
+</tr>
+<tr class="row-even"><td><p>No event</p></td>
+<td><p>1</p></td>
+<td><p>0.0000005</p></td>
+<td><p>0.2</p></td>
+<td><p>0.0000001</p></td>
+<td><p>0.02</p></td>
+</tr>
+</tbody>
+</table>
+<p>The short tract and unresolved explanations contribute negligibly to this read and are omitted. The error stretch has a far higher marker likelihood than the no-event explanation because errors within a stretch occur together, which makes three consecutive wrong markers much more probable than three independent errors.</p>
+<p>The crossover’s posterior, <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, is 0.84. If the model and its estimated rates are correct, about 84 of every 100 reads with this evidence contain a crossover.</p>
+</section>
+<section id="influence-of-event-frequencies">
+<h2>Influence of event frequencies<a class="headerlink" href="#influence-of-event-frequencies" title="Link to this heading">¶</a></h2>
+<p>The no-event explanation has by far the largest prior, yet three wrong markers are so improbable under it that its posterior is small. Most of the probability therefore falls to explanations that can produce a change. A leaf-like switch predicts the same markers and positions as a crossover, so nothing on the read separates the two, and their posteriors stay in the ratio of their priors, 10 to 1. Of the probability they share, the crossover receives 10/11.</p>
+<p>The frequency of an artefact in a particular library also changes the result. If this library produced chimeras ten times as often, the chimera’s prior weight would be 0.002 instead of 0.0002, and <code class="docutils literal notranslate"><span class="pre">p_co</span></code> would fall to 0.75. Chimera frequencies are estimated separately for each library for this reason.</p>
+</section>
+<section id="estimation-of-event-frequencies">
+<h2>Estimation of event frequencies<a class="headerlink" href="#estimation-of-event-frequencies" title="Link to this heading">¶</a></h2>
+<p>The priors depend on frequencies, such as the crossover rate per base, that are not known in advance. They can be estimated without classifying any individual read. Each explanation predicts how often each kind of evidence should appear, and the program chooses the rates under which the whole collection of pollen reads is most probable. A collection with many crossover-like reads supports a higher crossover rate than one with few, as the <a class="reference internal" href="../method/model-and-fitting.html#estimating-rates"><span class="std std-ref">fitting procedure</span></a> sets out. Leaf and control reads supply other rates and error patterns.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="other-explanations.html"><span>Previous</span>Sources of false crossover evidence</a>
+      <a class="next" href="checking.html"><span>Next</span>Validation and confidence labels</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Probabilistic inference of crossovers</a><ul>
+<li><a class="reference internal" href="#prior-probabilities">Prior probabilities</a></li>
+<li><a class="reference internal" href="#likelihood-of-the-marker-pattern">Likelihood of the marker pattern</a></li>
+<li><a class="reference internal" href="#likelihood-of-the-positions">Likelihood of the positions</a></li>
+<li><a class="reference internal" href="#posterior-probability">Posterior probability</a></li>
+<li><a class="reference internal" href="#influence-of-event-frequencies">Influence of event frequencies</a></li>
+<li><a class="reference internal" href="#estimation-of-event-frequencies">Estimation of event frequencies</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

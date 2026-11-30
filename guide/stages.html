@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>The pipeline &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Running the two synthetic examples" href="tutorial.html" />
+    <link rel="prev" title="Run an analysis" href="index.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Run an analysis</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">The pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="running.html">Run your own plant</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Saved results and disk space</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="the-pipeline">
+<h1>The pipeline<a class="headerlink" href="#the-pipeline" title="Link to this heading">¶</a></h1>
+<p>An analysis from reads goes from sequence files to crossover maps in seven steps, which three commands run. Each step consists of <strong>stages</strong>, the units of work that the program saves and later reuses. <code class="docutils literal notranslate"><span class="pre">plan</span></code> and <code class="docutils literal notranslate"><span class="pre">status</span></code> list stages by name, and saved result folders carry the same names.</p>
+<p><img alt="The commands assemble, check-leaf and run, the steps each adds and the main stages of each step, with check and plan before them and summary, plot and export after." src="../_images/pipeline.svg" /></p>
+<p><em>Each command also does the steps above it and reuses whatever is already saved. The grey names are the main stages of each step.</em></p>
+<section id="the-commands">
+<h2>The commands<a class="headerlink" href="#the-commands" title="Link to this heading">¶</a></h2>
+<table class="command-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Confirms that the named files and programs are in place.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">plan</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Shows what would run and what would be reused.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">assemble</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Step 1, from the leaf reads.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check-leaf</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Steps 1 and 2, from the leaf reads, before pollen is sequenced.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Steps 1 to 7, from leaf and pollen reads.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">summary</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Shows the outcome of the tests and the number of calls with each label.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">plot</span> <span class="pre">config.toml</span> <span class="pre">--view</span> <span class="pre">one-ruler</span> <span class="pre">-o</span> <span class="pre">map.png</span></code></p></td>
+<td><p>Draws a crossover map.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">export</span> <span class="pre">config.toml</span> <span class="pre">--table</span> <span class="pre">calls</span> <span class="pre">-o</span> <span class="pre">calls.tsv</span></code></p></td>
+<td><p>Writes a table, here the calls.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">assembly</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">leaf</span></code> stop where <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> do, and <code class="docutils literal notranslate"><span class="pre">run</span></code> stops after step 2 when the configuration names no pollen libraries. <a class="reference internal" href="running.html"><span class="std std-doc">Run your own plant</span></a> explains these commands and the others.</p>
+</section>
+<section id="the-steps-and-their-stages">
+<h2>The steps and their stages<a class="headerlink" href="#the-steps-and-their-stages" title="Link to this heading">¶</a></h2>
+<section id="build-the-haplotypes">
+<span id="1-build-the-haplotypes"></span><h3>1. Build the haplotypes<a class="headerlink" href="#build-the-haplotypes" title="Link to this heading">¶</a></h3>
+<p>The program builds the plant’s two haplotypes, or takes yours, and checks them for wrong joins. Building them needs the leaf reads and two parental reference genomes.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">intake</span></code></p></td>
+<td><p>Registers each library’s reads. <code class="docutils literal notranslate"><span class="pre">run</span></code> also registers the pollen reads here.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-assembly</span></code></p></td>
+<td><p>Assembles the leaf reads, or takes your primary assembly, and assigns each contig to a parent. Skipped when you supply two haplotypes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wrong-join</span></code></p></td>
+<td><p>Tests places where a contig changes from one parent to the other. A confirmed misjoin is split only with <code class="docutils literal notranslate"><span class="pre">repair_joins</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>When the program builds the haplotypes itself, this step also runs <code class="docutils literal notranslate"><span class="pre">reference</span></code> and the leaf reads’ <code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code>, because the join test uses that alignment. Step 2 reuses both. Details are in <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html"><span class="std std-doc">haplotype assemblies and misjoins</span></a>.</p>
+</section>
+<section id="choose-markers">
+<span id="2-choose-markers"></span><h3>2. Choose markers<a class="headerlink" href="#choose-markers" title="Link to this heading">¶</a></h3>
+<p>The leaf reads are aligned to both haplotypes, and the program finds the differences that can tell the haplotypes apart.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reference</span></code></p></td>
+<td><p>Combines both haplotypes into one reference and finds where they align one to one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code></p></td>
+<td><p>Aligns a set of reads to both haplotypes at once, so each read lands where it fits best.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">split-diagnostic</span></code></p></td>
+<td><p>Counts reads whose alignment splits between places.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">word-index</span></code></p></td>
+<td><p>Builds the catalogue of marker k-mers, short sequences found on only one haplotype.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">word-scan</span></code></p></td>
+<td><p>Finds those k-mers in a set of reads.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code></p></td>
+<td><p>Reports whether enough reliable markers remain and where they lie.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/markers-and-read-evidence.html"><span class="std std-doc">markers and read evidence</span></a>.</p>
+</section>
+<section id="record-the-evidence">
+<span id="3-record-the-evidence"></span><h3>3. Record the evidence<a class="headerlink" href="#record-the-evidence" title="Link to this heading">¶</a></h3>
+<p>The pollen reads join here. For every read the program records which haplotype each marker shows.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code></p></td>
+<td><p>As in step 2, for the pollen reads and the leaf pieces.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">split-diagnostic</span></code></p></td>
+<td><p>As in step 2, for the pollen reads.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-controls</span></code></p></td>
+<td><p>Cuts leaf reads into pieces with the lengths of pollen reads. A piece has no crossover from the meiosis being studied, so it tests for false calls.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">word-scan</span></code></p></td>
+<td><p>Finds marker k-mers in the pollen reads and the leaf pieces.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">library-chimeras</span></code></p></td>
+<td><p>Flags a pollen library with unusually many split molecules. It does not enter the model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evidence</span></code></p></td>
+<td><p>Records the SNPs and marker k-mers of every pollen read and leaf piece, and runs <a class="reference internal" href="../method/validation-and-labels.html#leaf-checks"><span class="std std-ref">leaf check 1</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code></p></td>
+<td><p>Reports where on the chromosomes markers can be seen in leaf reads.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/markers-and-read-evidence.html"><span class="std std-doc">markers and read evidence</span></a>.</p>
+</section>
+<section id="make-control-reads">
+<span id="4-make-control-reads"></span><h3>4. Make control reads<a class="headerlink" href="#make-control-reads" title="Link to this heading">¶</a></h3>
+<p>Control reads are built from the plant’s own reads. Their construction is recorded: synthetic controls have a known introduced join, and leaf pieces cannot carry a crossover from the sampled meiosis. Calibration and testing use separately constructed controls, though they can share source reads.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">control-source-bam</span></code></p></td>
+<td><p>Sorts the pollen alignments so that reads can be drawn from them.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">control-generate</span></code></p></td>
+<td><p>Builds synthetic recombinants by joining read pieces at corresponding positions and synthetic chimeras by joining pieces from unrelated positions. For testing it also cuts new leaf pieces to pollen-like lengths.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">control-measure</span></code></p></td>
+<td><p>Records the same evidence on control reads as on real reads.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">control-index</span></code></p></td>
+<td><p>Lists the control sets for the later steps.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/control-reads.html"><span class="std std-doc">control reads</span></a>.</p>
+</section>
+<section id="calibrate-the-model">
+<span id="5-calibrate-the-model"></span><h3>5. Calibrate the model<a class="headerlink" href="#calibrate-the-model" title="Link to this heading">¶</a></h3>
+<p>The program learns what errors look like from leaf, pollen and control reads, and checks what it learned on leaf reads.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment-leaf-emissions</span></code></p></td>
+<td><p>Estimates from leaf reads how often each SNP site is misreported.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alignment-channel-fit</span></code></p></td>
+<td><p>Fits a model that uses SNPs alone, and re-estimates SNP error rates from pollen reads unlikely to hold a crossover.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">word-channel-fit</span></code></p></td>
+<td><p>Estimates marker k-mer errors, runs <a class="reference internal" href="../method/validation-and-labels.html#leaf-checks"><span class="std std-ref">leaf checks 2 and 3</span></a> and fits a model that uses k-mers alone.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pack-donor</span></code></p></td>
+<td><p>Combines both kinds of evidence on the plant’s reads into model tables.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack-control</span></code></p></td>
+<td><p>Does the same for one control set.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint-calibration</span></code></p></td>
+<td><p>Gathers the error rates, the control measurements and each library’s chimera rate for the joint model.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/model-and-fitting.html"><span class="std std-doc">the model and its fitting</span></a>.</p>
+</section>
+<section id="score-each-read">
+<span id="6-score-each-read"></span><h3>6. Score each read<a class="headerlink" href="#score-each-read" title="Link to this heading">¶</a></h3>
+<p>One model that uses both kinds of evidence is fitted, and it gives each informative pollen read the probability of each explanation.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native-joint-fit</span></code></p></td>
+<td><p>Fits the joint model to leaf and then pollen reads, and scores every pollen read with at least two markers of each haplotype.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">native-parameter-bands</span></code></p></td>
+<td><p>Gives each call a range that shows how much its probability depends on the fitted values.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/probabilities-and-uncertainty.html"><span class="std std-doc">probabilities and uncertainty</span></a>.</p>
+</section>
+<section id="test-then-map">
+<span id="7-test-then-map"></span><h3>7. Test, then map<a class="headerlink" href="#test-then-map" title="Link to this heading">¶</a></h3>
+<p>The fitted model is tested on control reads, and only then are the calls published and drawn.</p>
+<table class="stage-table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">donor-rehearsal</span></code></p></td>
+<td><p>The practice test. If it fails, no calls are published.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-model-comparison</span></code></p></td>
+<td><p>Compares the fitted number of chimeras with each library’s chimera rate.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">join-accounting</span></code></p></td>
+<td><p>Counts how synthetic chimeras fare at each step of calling.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sealed-control-index</span></code></p></td>
+<td><p>Measures the control half held back for the final test, only after the practice test passes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">donor-judgement</span></code></p></td>
+<td><p>The final test. If it fails, some or all confidence labels are withheld.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validated-catalogue</span></code></p></td>
+<td><p>Publishes the calls with their probabilities, labels and breakpoint positions.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">held-out-scores</span></code></p></td>
+<td><p>Saves the scores of the control reads from both tests. It changes no call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code></p></td>
+<td><p>Checks how well the probabilities match the outcomes on control reads. It changes no call.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-rate-sensitivity</span></code></p></td>
+<td><p>Shows how the labels would change at another chimera rate. It changes no call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">donor-maps</span></code></p></td>
+<td><p>Draws the chromosome maps.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map-recovery</span></code></p></td>
+<td><p>Marks on the maps how often synthetic crossovers were recovered.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">molecule-flow</span></code></p></td>
+<td><p>Counts how many reads reached each step.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Details are in <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">validation and labels</span></a> and <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">rates and maps</span></a>. After publication, a run <a class="reference internal" href="storage.html"><span class="std std-doc">tidies its saved files</span></a>.</p>
+</section>
+</section>
+<section id="where-a-run-can-stop">
+<h2>Where a run can stop<a class="headerlink" href="#where-a-run-can-stop" title="Link to this heading">¶</a></h2>
+<p>A stop at a check is a finding about the data. The command ends normally, and <code class="docutils literal notranslate"><span class="pre">summary</span></code> gives the reason.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>Why it stops</p></th>
+<th class="head"><p>Report</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>The contigs cannot be assigned to both parents</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">assembly-report</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>A requested repair of a misjoin fails</p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">wrong-join</span></code> result</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Too few usable markers</p></td>
+<td><p>the leaf assessment from <code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>Leaf check 1 fails, the markers are unusable or chromosome positions are missing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">donor-report</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>The marker k-mer calibration or leaf check 2 or 3 fails</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">word-prerequisite-report</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p>The practice test fails</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rehearsal-report</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>A failed final test does not stop the run. The results are published with the affected confidence labels withheld.</p>
+</section>
+<section id="work-done-at-the-same-time">
+<h2>Work done at the same time<a class="headerlink" href="#work-done-at-the-same-time" title="Link to this heading">¶</a></h2>
+<p>On Linux with more than one CPU, independent work overlaps. The pollen reads are registered and aligned while the leaf steps run, the calibration controls are built while the SNP and k-mer models are fitted, and the test controls are built while the joint model is fitted. The results are the same as running one stage after another. <a class="reference internal" href="running.html#parts-that-run-at-the-same-time"><span class="std std-ref">Parts that run at the same time</span></a> gives the details.</p>
+</section>
+<section id="other-starting-points">
+<h2>Other starting points<a class="headerlink" href="#other-starting-points" title="Link to this heading">¶</a></h2>
+<p>An analysis can also start from tables or results made earlier, and then runs only a few stages.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Starting point</p></th>
+<th class="head"><p>Stages</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Calibrated read tables (<code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">read-model-format</span></code> if needed, then <code class="docutils literal notranslate"><span class="pre">fit-evidence</span></code> or <code class="docutils literal notranslate"><span class="pre">score-evidence</span></code>, <code class="docutils literal notranslate"><span class="pre">parameter-bands</span></code> and <code class="docutils literal notranslate"><span class="pre">model-report</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A saved catalogue (<code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">read-table-format</span></code> if needed, then <code class="docutils literal notranslate"><span class="pre">import-results</span></code>, <code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code> when control receipts are given, and <code class="docutils literal notranslate"><span class="pre">map-recovery</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The stages <code class="docutils literal notranslate"><span class="pre">refit-panel</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-baseline</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-replicate</span></code> and <code class="docutils literal notranslate"><span class="pre">refit-comparison</span></code> belong to the <a class="reference internal" href="../developer/uncertainty.html"><span class="std std-doc">uncertainty benchmark</span></a>. <code class="docutils literal notranslate"><span class="pre">run</span></code> never starts them.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="index.html"><span>Previous</span>Run an analysis</a>
+      <a class="next" href="tutorial.html"><span>Next</span>Running the two synthetic examples</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">The pipeline</a><ul>
+<li><a class="reference internal" href="#the-commands">The commands</a></li>
+<li><a class="reference internal" href="#the-steps-and-their-stages">The steps and their stages</a><ul>
+<li><a class="reference internal" href="#build-the-haplotypes">1. Build the haplotypes</a></li>
+<li><a class="reference internal" href="#choose-markers">2. Choose markers</a></li>
+<li><a class="reference internal" href="#record-the-evidence">3. Record the evidence</a></li>
+<li><a class="reference internal" href="#make-control-reads">4. Make control reads</a></li>
+<li><a class="reference internal" href="#calibrate-the-model">5. Calibrate the model</a></li>
+<li><a class="reference internal" href="#score-each-read">6. Score each read</a></li>
+<li><a class="reference internal" href="#test-then-map">7. Test, then map</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#where-a-run-can-stop">Where a run can stop</a></li>
+<li><a class="reference internal" href="#work-done-at-the-same-time">Work done at the same time</a></li>
+<li><a class="reference internal" href="#other-starting-points">Other starting points</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

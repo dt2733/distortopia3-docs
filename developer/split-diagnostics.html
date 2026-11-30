@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Split alignments by preparation and read length &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Benchmarking uncertainty on independent pollen molecules" href="uncertainty.html" />
+    <link rel="prev" title="Score a blinded challenge acquisition with a saved model fit" href="benchmark-challenges.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Development</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="architecture.html">Package organization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-api.html">Python interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contributing.html">Contributing to Distortopia3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark.html">Comparing a candidate caller with a frozen baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmark-challenges.html">Score a blinded challenge acquisition with a saved model fit</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Split alignments by preparation and read length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uncertainty.html">Benchmarking uncertainty on independent pollen molecules</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="split-alignments-by-preparation-and-read-length">
+<h1>Split alignments by preparation and read length<a class="headerlink" href="#split-alignments-by-preparation-and-read-length" title="Link to this heading">¶</a></h1>
+<p>A long read can align in separate pieces when its segments match different genomic locations. Such a split can arise from an accidental library join, but repeats, alignment ambiguity, assembly errors and real structural differences can also produce it. The split diagnostic counts these patterns by preparation and read length; it does not by itself classify a molecule as a chimera, exclude it from crossover analysis, or apply a default warning or hold.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">diagnostics</span> <span class="pre">config.toml</span> <span class="pre">--donor</span> <span class="pre">plant</span></code> to inspect measurements already collected. Add <code class="docutils literal notranslate"><span class="pre">--library</span> <span class="pre">prep</span></code> to show one physical pollen preparation and its matched leaf. For an analysis that starts with reads, add <code class="docutils literal notranslate"><span class="pre">--measure-splits</span></code> to compute the diagnostic from verified saved alignments and read-registration records. This option can create a saved split-alignment assessment. It requires the registered analysis tools and access to the analysis inputs used to identify the original mapping. It does not launch a new mapping, assembly, control generation or fit.</p>
+<p>When an analysis starts from reads, the observer starts as soon as the whole donor leaf or all measurement profiles for a physical pollen preparation have been mapped. It reads their query-grouped competitive placements once. The intake SQLite index supplies the expected unique molecule count and sequence length, including for unmapped molecules. The observer checks the identity and order of every molecule against that index. Repeat imports deduplicated at intake count once. Lengths and counts add across declared, disjoint groups of sequencing runs used for calibration before any division. Each physical pollen preparation retains its own row.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">split_alignment</span></code> section contains verified, publication-linked measurements and, separately, the latest observed attempts. A partial snapshot records its time, scanned molecule count, complete registered denominator and fraction processed. The scan order can vary by sequencing run or input file. An interim fraction describes that prefix. Completed measurements give the saved result identifier and timestamps for the stage and identify its source mapping, intake, reference, mapper version and protocol. Older publications and model- or results-only entries display an unavailable status when mapping opportunity data are missing.</p>
+<section id="what-the-observer-counts">
+<h2>What the observer counts<a class="headerlink" href="#what-the-observer-counts" title="Link to this heading">¶</a></h2>
+<p>The length bins start at 0, 2,000, 3,000, 4,000, 5,000, 6,500, 8,500 and 12,000 bp, including the lower boundary. The last bin is open-ended. All bin and preparation totals count whole reads. The raw split fraction counts molecules with mapped primary and supplementary records among all processed molecules. Secondary records are ignored and counted separately. Unmapped primaries, excluded reference contigs and primaries without a chromosome assignment are each reported with their own count.</p>
+<p>The assessed denominator comprises processed molecules with a mapped primary on a tested haplotype and a placement on the common chromosome ruler. Each contributes its original full length to assessed molecule-bases. Split segments are ordered in forward read coordinates. The operating boundaries come from the strict D19 alignment check. Adjacent segments may have a read gap up to 200 bp or an overlap up to 5,000 bp. Beyond either limit their junction is ambiguous. A placement contained wholly within the other has no distinct exterior arm and is ambiguous. Within the limits, two placements on different assigned chromosomes support the incompatible-location proxy. For two haplotypes assigned to the same chromosome, the observer projects the facing position through the nearest one-to-one segment within 500 bp. The projected coordinate must land on the facing contig within 500 bp to support correspondence. A projection onto a conflicting contig or position supports incompatibility. An absent projection, an unplaced segment or a same-haplotype junction on one chromosome remains ambiguous.</p>
+<p>For example, if 1,000 molecules have been processed, 900 have an assessed primary placement and nine of those have an incompatible junction, the incompatible fraction is 9/900, or 1%. The raw split fraction instead uses the 1,000 processed molecules as its denominator.</p>
+<p>A molecule with any supported incompatible junction counts once as incompatible. Among the remainder, a molecule with any ambiguous junction counts as ambiguous. The remaining split molecules are corresponding. Counts by junction reason can overlap because one molecule can have several junctions. The report gives the incompatible fraction per assessed molecule with a Wilson 95% interval, and the observed count per billion assessed molecule-bases. Empty denominators produce null estimates. A positive denominator with no incompatible placements gives zero and a nonzero uncertainty bound.</p>
+<p>Whole-leaf and pollen comparisons use the declared matching control, identical preparation protocol, method and reference. Pollen preparations with matching settings can also be compared. The difference is descriptive and unadjusted for length. Compare the corresponding length bins when the length distributions differ. The Wilson interval treats molecules as independent observations and describes sampling variation conditional on these alignments.</p>
+<p>A same-position artificial join can escape the proxy. Comparison of whole-read mapping opportunity with an informative-marker subset, artificial-join challenge or fitted accidental-join rate requires the denominator and method for each estimate.</p>
+</section>
+<section id="test-an-early-warning-on-held-out-preparations">
+<h2>Test an early warning on held-out preparations<a class="headerlink" href="#test-an-early-warning-on-held-out-preparations" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">benchmark</span></code> commands can test a preregistered early-warning rule on completed preparations before it is used prospectively. The rule fires at the first scheduled prefix at or before the fixed read horizon where enough molecules have been assessed and the incompatible fraction reaches the declared threshold. A short or sparsely mapped preparation that has already warned is counted as a warning. One that ends before the horizon or required opportunity without a warning is censored.</p>
+<p>For new measurements, <code class="docutils literal notranslate"><span class="pre">split-checkpoints.jsonl</span></code> records cumulative incompatible and ambiguous placements, raw splits, assessed and processed molecules, assessed bases and checkpoint order. The first row has zero processed reads. The observer records the first 1,000 reads, each multiple of 50,000, and the complete preparation, with one row per distinct prefix. It appends each checkpoint while scanning and binds the finished series by SHA-256 in <code class="docutils literal notranslate"><span class="pre">split-burden.json</span></code>. A separate <code class="docutils literal notranslate"><span class="pre">split-timing.jsonl</span></code> records wall and monotonic times in the same order. Copy those three files and their stage <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> together to verify the original observation offsite. The read-count endpoint also works if the clock is unavailable. Older completed measurements may contain a combined series or lack prefix observations.</p>
+<p>If a lost result is rebuilt, the workflow verifies the recomputed scientific counts against the registered result, restores the original clocks and tool logs to the saved result, and archives the new attempt’s observations separately. The current analysis inventory records each attempt ID and observation checksum. List observations with <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">execution-log</span> <span class="pre">config.toml</span> <span class="pre">RESULT_ID</span> <span class="pre">split-timing.jsonl</span></code>. Add <code class="docutils literal notranslate"><span class="pre">--execution-attempt</span> <span class="pre">ID</span> <span class="pre">--output</span> <span class="pre">rebuilt-timing.jsonl</span></code> to export the exact bytes and receive their checksum. The same command works for registered tool-log members and the per-start optimizer timing file. To deliberately analyze a different observation, add <code class="docutils literal notranslate"><span class="pre">timing</span></code>, <code class="docutils literal notranslate"><span class="pre">timing_attempt</span></code>, <code class="docutils literal notranslate"><span class="pre">timing_generation</span></code> and <code class="docutils literal notranslate"><span class="pre">timing_sha256</span></code> from the export to the preparation’s measurement row. The benchmark identifies the selected attempt in its report. A standalone sidecar supplied without a saved result manifest has separately labeled provenance.</p>
+<p>Time starts when the split observer is entered, after competitive mapping, and includes its intake denominator lookup. The declared profile order and intake order determine which molecules are seen first. Elapsed seconds apply to that scan and computer. A warning observed at a checkpoint gives a read count and observer time at which the rule fired. Peaks between checkpoints are unobserved.</p>
+<p>Freeze the rule and independent truth <strong>before inspecting held-out checkpoint histories</strong>. The rule-development evidence, source families and clusters must be separate from the held-out preparations. Give each physical pollen preparation a single row. Assign a shared cluster to preparations or injection levels that reuse biological material. Freeze the relationship to each preparation’s saved read-registration identifiers before observing the diagnostic. The protocol and evidence checksums identify the registration. Prospective order and the accuracy of the supplied provenance require an independent analysis record.</p>
+<p>The following complete JSON protocol illustrates two manufactured preparations. The numbers illustrate a test design. Choose the observation budget, opportunity, treatment of dependence, threshold and cluster minimum from independent development work for any empirical application. Replace the intake labels with the measured preparation’s original read-registration identifiers. The files named in <code class="docutils literal notranslate"><span class="pre">rule_evidence</span></code>, <code class="docutils literal notranslate"><span class="pre">truth_evidence</span></code> and <code class="docutils literal notranslate"><span class="pre">recombination_evidence</span></code> are separate existing records, resolved relative to the protocol.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;split-alert-design/1&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;study&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;manufactured example&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;scope&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;manufactured&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;competitive-split-correspondence-1&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;first&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;every&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;horizon_reads&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;min_assessed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">800</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;fraction_threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.02</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;family_alpha&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;min_clusters&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;rule_provenance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Operating rule chosen on a separate manufactured development set&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;rule_evidence&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;development.json&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;development_clusters&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;development-prep&quot;</span><span class="p">],</span><span class="w"> </span><span class="nt">&quot;development_sources&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;development-source&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;cluster_definition&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Preparations sharing biological input or a parent source belong to one cluster&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;preparations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;donor&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plant-a&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;preparation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;injected&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;cluster&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;source_families&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;input-a&quot;</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;intake_generations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;injected&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;registered-intake-a&quot;</span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;truth&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;injected&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;injected_molecules&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;truth_total_molecules&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">60000</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;truth_evidence&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;injections.tsv&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;truth_provenance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Independent construction roster&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;donor&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plant-b&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;preparation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;clean&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;cluster&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;source_families&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;input-b&quot;</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;intake_generations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;clean&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;registered-intake-b&quot;</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;truth&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;clean_high_recombination&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;truth_evidence&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;adjudication.tsv&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;truth_provenance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Independent clean-preparation adjudication&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;recombination_evidence&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;exchange-truth.tsv&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;recombination_provenance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Known homologous exchange templates&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Known injection burdens count whole molecules in the completed preparation. Observed incompatible fractions have the separate assessed-molecule denominator. For empirical panels, <code class="docutils literal notranslate"><span class="pre">clean_high_recombination</span></code> requires evidence both for clean preparation and for genuine high recombination independent of the proxy. <code class="docutils literal notranslate"><span class="pre">adjudicated_chimeric</span></code> and <code class="docutils literal notranslate"><span class="pre">adjudicated_clean</span></code> record separate independent preparation judgements; <code class="docutils literal notranslate"><span class="pre">unknown</span></code> retains unadjudicated preparations in the output. The benchmark binds the supplied evidence files and checks declared source overlap. The experimental record determines whether a classification is justified.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>benchmark<span class="w"> </span>alert-register<span class="w"> </span>protocol.json<span class="w"> </span>--output<span class="w"> </span>alert-lock.json
+</pre></div>
+</div>
+<p>After generating the held-out measurements, list their locations in <code class="docutils literal notranslate"><span class="pre">measurements.jsonl</span></code>, one JSON object per line, for example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{&quot;donor&quot;:&quot;plant-a&quot;,&quot;preparation&quot;:&quot;injected&quot;,&quot;report&quot;:&quot;measured/a/split-burden.json&quot;}
+{&quot;donor&quot;:&quot;plant-b&quot;,&quot;preparation&quot;:&quot;clean&quot;,&quot;report&quot;:&quot;measured/b/split-burden.json&quot;}
+</pre></div>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>benchmark<span class="w"> </span>alerts<span class="w"> </span>protocol.json<span class="w"> </span>--lock<span class="w"> </span>alert-lock.json<span class="w"> </span>--measurements<span class="w"> </span>measurements.jsonl<span class="w"> </span>--output<span class="w"> </span>alert-performance.json
+</pre></div>
+</div>
+<p>The portable report gives first-warning read counts and elapsed times, preceding observations, whole-preparation known and measured burdens, and descriptive counts by injection dose. It estimates sensitivity among injected and adjudicated-chimeric preparations, and false-warning rates separately among clean highly recombinant and other independently adjudicated clean preparations. Counts and intervals use physical preparations with their registered source clusters. Directions and the four prespecified truth populations share the error budget. The report identifies a cluster count below the registered effective minimum as insufficient information. Missing and censored outcomes are counted explicitly, with worst- and best-case fractions if each unresolved outcome is assigned either way. Preparation-level estimates are conditional on resolved outcomes. The benchmark returns no biological release or hold decision.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="benchmark-challenges.html"><span>Previous</span>Score a blinded challenge acquisition with a saved model fit</a>
+      <a class="next" href="uncertainty.html"><span>Next</span>Benchmarking uncertainty on independent pollen molecules</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Split alignments by preparation and read length</a><ul>
+<li><a class="reference internal" href="#what-the-observer-counts">What the observer counts</a></li>
+<li><a class="reference internal" href="#test-an-early-warning-on-held-out-preparations">Test an early warning on held-out preparations</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

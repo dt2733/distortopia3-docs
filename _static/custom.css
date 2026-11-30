@@ -1,0 +1,158 @@
+@font-face { font-family: "InterDocs"; font-weight: 400; src: url("fonts/Inter-Regular.ttf"); }
+@font-face { font-family: "InterDocs"; font-weight: 400; font-style: italic; src: url("fonts/Inter-RegularItalic.ttf"); }
+@font-face { font-family: "InterDocs"; font-weight: 600; src: url("fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: "InterDocs"; font-weight: 700; src: url("fonts/Inter-Bold.ttf"); }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #151514);
+  --ink: light-dark(#1b1b1a, #ecebe7);
+  --ink2: light-dark(#55544f, #b4b3ad);
+  --rule: light-dark(#e6e5df, #34332f);
+  --pale: light-dark(#f6f5f1, #1f1e1c);
+  --link: light-dark(#4a3bb0, #b5abff);
+  --accent: #6250d6;
+  --sans: "InterDocs", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.68 var(--sans); }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--bg); padding: 8px 12px; }
+
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 12px;
+  padding: 14px 24px; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.top .brand { font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
+.top .release { color: var(--ink2); font-size: 13px; }
+.menu-state { position: absolute; opacity: 0; pointer-events: none; }
+.menu-button { display: none; margin-left: auto; padding: 4px 12px; border: 1px solid var(--rule);
+  border-radius: 8px; font-size: 14px; cursor: pointer; }
+.menu-state:focus-visible ~ .top .menu-button { outline: 2px solid var(--accent); }
+
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr) 216px; max-width: 1400px; margin: 0 auto; }
+.side, .here { position: sticky; top: 59px; align-self: start; max-height: calc(100vh - 59px); overflow-y: auto; }
+.side { height: calc(100vh - 59px); padding: 20px 18px 40px 24px; border-right: 1px solid var(--rule);
+  font-size: 14.5px; }
+.find input { width: 100%; padding: 7px 10px; margin-bottom: 14px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--pale); color: var(--ink); font: inherit; }
+.side ul { list-style: none; margin: 0; padding: 0; }
+.side a { display: block; padding: 6px 10px; margin-left: -10px; border-radius: 8px; color: var(--ink);
+  text-decoration: none; line-height: 1.4; }
+.side a:hover { background: var(--pale); }
+.side a.current { background: light-dark(#ecebfb, #26223f); font-weight: 600; }
+/* The sections stand out. Only the one holding the current page lists its pages, under a rule. */
+.side a.home, .side li.toctree-l1 > a { margin-top: 3px; padding-top: 9px; padding-bottom: 9px; font-weight: 600;
+  font-size: 15.5px; }
+.side li.toctree-l1 > a::after { content: "›"; float: right; display: inline-block; color: var(--ink2);
+  font-weight: 400; }
+.side li.toctree-l1.current > a { color: var(--link); }
+.side li.toctree-l1.current > a::after { transform: rotate(90deg); }
+.side li.toctree-l1 > ul { margin: 3px 0 16px 2px; padding-left: 12px; border-left: 2px solid var(--rule); }
+.side li.toctree-l2 > a { font-size: 14px; color: var(--ink2); }
+.side li.toctree-l2 > a.current { color: var(--ink); }
+
+/* Cards give the routes into a section. The title is the link, and the whole card can be clicked. */
+.body ul.cards, .body ol.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+  margin: 22px 0 34px; padding: 0; list-style: none; counter-reset: card; }
+@media (max-width: 620px) { .body ul.cards, .body ol.cards { grid-template-columns: minmax(0, 1fr); } }
+.body .cards > li { position: relative; margin: 0; padding: 16px 18px 18px; border: 1px solid var(--rule);
+  border-radius: 12px; color: var(--ink2); font-size: 14.6px; line-height: 1.5; counter-increment: card; }
+.body ol.cards > li::before { content: counter(card); display: grid; place-items: center; width: 26px; height: 26px;
+  margin-bottom: 10px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 13px;
+  font-weight: 700; }
+.body .cards p { margin: 0; }
+.body .cards a { display: block; margin-bottom: 5px; color: var(--ink); font-size: 16.5px; font-weight: 700;
+  line-height: 1.35; text-decoration: none; }
+.body .cards a::after { content: ""; position: absolute; inset: 0; }
+.body .cards > li:hover { border-color: var(--accent); background: var(--pale); }
+.body .cards > li:hover a { color: var(--link); }
+/* On the front page the first route, running an analysis, is marked as the usual place to start. */
+.body ul.routes > li:first-child { border: 2px solid var(--accent); background: light-dark(#f3f2fd, #221f33); }
+
+main { padding: 34px clamp(20px, 4vw, 56px) 80px; min-width: 0; }
+.body { max-width: 760px; margin: 0 auto; min-width: 0; padding: 0; background: transparent; }
+.body h1 { font-size: clamp(30px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -.022em; margin: 0 0 22px;
+  text-wrap: balance; font-weight: 700; }
+.body h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.012em; margin: 46px 0 12px; font-weight: 700; }
+.body h3 { font-size: 18px; margin: 30px 0 8px; font-weight: 600; }
+.body p, .body li { margin: 0 0 15px; text-align: left; hyphens: manual; }
+.body li { margin-bottom: 7px; }
+.body strong { font-weight: 600; }
+.headerlink { margin-left: 8px; color: var(--ink2); text-decoration: none; visibility: hidden; }
+h1:hover > .headerlink, h2:hover > .headerlink, h3:hover > .headerlink { visibility: visible; }
+
+/* Figures are drawn on white, so they sit on a white plate in either colour scheme. A paragraph holding only
+   emphasis directly after a figure is its caption. */
+.body img { display: block; width: 100%; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--rule);
+  border-radius: 12px; padding: 14px; margin: 8px 0; }
+.body p:has(> img) { margin: 26px 0 6px; }
+.body p:has(> img) + p:has(> em:only-child) { margin: 0 0 30px; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
+.body p:has(> img) + p > em:only-child { font-style: normal; }
+
+.body table.docutils { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; border: 0;
+  font-size: 14.8px; line-height: 1.5; margin: 18px 0 26px; box-shadow: none; }
+.body table.docutils th, .body table.docutils td { border: 0; border-bottom: 1px solid var(--rule);
+  padding: 9px 14px 9px 0; text-align: left; vertical-align: top; background: transparent; }
+.body table.docutils th { color: var(--ink2); font-weight: 600; font-size: 13.5px; }
+.body table p { margin: 0; }
+/* Commands and stage names stay whole, and the stage tables share one name column width. */
+.body table.stage-table th:first-child, .body table.stage-table td:first-child { min-width: 15.5em; }
+.body table.command-table td:first-child code, .body table.command-table td:first-child code.literal .pre,
+.body table.stage-table td:first-child code, .body table.stage-table td:first-child code.literal .pre {
+  white-space: nowrap; }
+@media (max-width: 620px) {  /* on a phone each name sits above its description */
+  .body table.command-table thead, .body table.stage-table thead { display: none; }
+  .body table.command-table tbody, .body table.command-table tr, .body table.command-table td,
+  .body table.stage-table tbody, .body table.stage-table tr, .body table.stage-table td { display: block; }
+  .body table.command-table tr, .body table.stage-table tr { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .body table.docutils.command-table td, .body table.docutils.stage-table td { min-width: 0; padding: 1px 0;
+    border: 0; }
+  .body table.command-table td:first-child code, .body table.command-table td:first-child code.literal .pre,
+  .body table.stage-table td:first-child code, .body table.stage-table td:first-child code.literal .pre {
+    white-space: normal; }
+}
+
+.body code, .body tt { font-family: var(--mono); font-size: .88em; background: var(--pale); padding: 1px 5px;
+  border-radius: 5px; overflow-wrap: anywhere; }
+.body code.literal .pre { white-space: normal; overflow-wrap: anywhere; }  /* long paths wrap on phones */
+/* In tables a name is not broken mid-word; a wide table scrolls instead. */
+.body table.docutils code, .body table.docutils code.literal .pre { overflow-wrap: normal; }
+.body div[class*="highlight-"] { margin: 14px 0 22px; }
+.body div.highlight, .body pre { background: var(--pale); color: var(--ink); border: 0; border-radius: 10px; }
+.body pre { padding: 14px 16px; overflow-x: auto; font: 13.5px/1.6 var(--mono); }
+.body pre code { background: none; padding: 0; }
+.body .highlight span { background: transparent; }
+@media (prefers-color-scheme: dark) { .body .highlight span { color: inherit; } }
+.body .math { overflow-x: auto; overflow-y: hidden; }
+.body blockquote { margin: 18px 0; padding: 2px 18px; border-left: 3px solid var(--accent); background: transparent; }
+
+.here { padding: 38px 18px 40px 0; font-size: 13.5px; line-height: 1.45; }
+.here > p { margin: 0 0 8px; font-weight: 600; color: var(--ink2); }
+.here ul { list-style: none; margin: 0; padding: 0; }
+.here > ul > li > a { display: none; }  /* the page title is already at the top */
+.here li li { margin: 0 0 7px; }
+.here ul ul ul { padding-left: 12px; margin-top: 6px; }
+.here a { color: var(--ink2); text-decoration: none; }
+.here a:hover { color: var(--ink); }
+
+.steps { display: flex; justify-content: space-between; gap: 16px; max-width: 760px; margin: 56px auto 0;
+  padding-top: 22px; border-top: 1px solid var(--rule); }
+.steps a { display: block; max-width: 48%; text-decoration: none; font-weight: 600; line-height: 1.4; }
+.steps a span { display: block; font-weight: 400; font-size: 13px; color: var(--ink2); }
+.steps .next { margin-left: auto; text-align: right; }
+
+#search-results ul.search { margin-left: 0; padding-left: 0; }
+
+@media (max-width: 1180px) { .shell { grid-template-columns: 256px minmax(0, 1fr); } .here { display: none; } }
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .menu-button { display: inline-block; }
+  .side { display: none; position: static; height: auto; max-height: none; border-right: 0;
+    border-bottom: 1px solid var(--rule); }
+  .menu-state:checked ~ .shell .side { display: block; }
+  main { padding: 24px 18px 60px; }
+  .body img { padding: 6px; }
+}
+@media print { .top, .side, .here, .steps { display: none; } .shell { display: block; } }

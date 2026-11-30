@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Rates and maps &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reference" href="../reference/index.html" />
+    <link rel="prev" title="Validation and labels" href="validation-and-labels.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">Run an analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Rates and maps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="rates-and-maps">
+<h1>Rates and maps<a class="headerlink" href="#rates-and-maps" title="Link to this heading">¶</a></h1>
+<section id="expected-crossover-counts">
+<h2>Expected crossover counts<a class="headerlink" href="#expected-crossover-counts" title="Link to this heading">¶</a></h2>
+<p>The numerator of a rate is the <strong>sum of crossover probabilities</strong> over reads in a window rather than a count of reads that were called, so low probabilities add their small shares. Only reads <strong>in scope</strong>, meaning that nothing withholds their label, contribute, whatever their probability. Each read’s probability is placed at the middle of its most probable breakpoint interval, and the column <code class="docutils literal notranslate"><span class="pre">sum_p_co_in_scope</span></code> holds the sum for each window.</p>
+</section>
+<section id="marker-spanned-exposure">
+<h2>Marker-spanned exposure<a class="headerlink" href="#marker-spanned-exposure" title="Link to this heading">¶</a></h2>
+<p>A count of expected crossovers can be interpreted only against the amount of DNA examined for them, which depends on both the number of molecules and the ancestry information they carry. The program measures the DNA in which the model can place a crossover as <strong>exposure</strong> (column <code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code>), and corrects separately for crossovers that are not recovered. For each read it takes the intervals between neighbouring markers that have a rate class and sums their lengths over reads, weighting sampled reads by the number they represent. One kilobase covered by 100 molecules therefore contributes 100,000 bp. A read contributes nothing before its first marker or after its last, so a 1-Mb window can hold hundreds of megabases of exposure, and a window whose markers are so sparse that reads carry few of them holds less than its read depth suggests.</p>
+</section>
+<section id="effective-exposure">
+<h2>Effective exposure<a class="headerlink" href="#effective-exposure" title="Link to this heading">¶</a></h2>
+<p>Some crossovers within exposed sequence are not recovered, either because their reads carry too little evidence or because they are out of scope. The program estimates the recovered share from the whole plant. If <span class="math notranslate nohighlight">\(N_{\mathrm{fit}}\)</span> is the number of crossovers that the fitted rates predict over all exposure and <span class="math notranslate nohighlight">\(S\)</span> is the sum of in-scope probabilities, the <strong>recovery factor</strong> is</p>
+<div class="math notranslate nohighlight">
+\[f = \frac{S}{N_{\mathrm{fit}}},\]</div>
+<p>and the <strong>effective exposure</strong> of a window with exposure <span class="math notranslate nohighlight">\(L\)</span> is <span class="math notranslate nohighlight">\(L_{\mathrm{eff}} = f L\)</span> (column <code class="docutils literal notranslate"><span class="pre">effective_exposure_in_scope_bp</span></code>), with the same factor for every window.</p>
+</section>
+<section id="conversion-to-cm-mb">
+<span id="conversion-to-cmmb"></span><h2>Conversion to cM/Mb<a class="headerlink" href="#conversion-to-cm-mb" title="Link to this heading">¶</a></h2>
+<div class="math notranslate nohighlight">
+\[\text{rate (cM/Mb)} = 10^8 \times \frac{\sum p_{\mathrm{co}} \text{ (in scope)}}{L_{\mathrm{eff}}}\]</div>
+<p>Summed probability divided by exposure estimates the expected number of changes of ancestry per base of one chromosome passed to a gamete. Multiplying by <span class="math notranslate nohighlight">\(10^6\)</span> converts per base to per megabase, and one expected change per gametic chromosome is one Morgan, or 100 centimorgans, which together give <span class="math notranslate nohighlight">\(10^8\)</span>. No factor of two enters because the quantity is already expressed per gametic chromosome. A count of exchanges per meiotic cell would differ, since in the simple case where each crossover involves two of four chromatids, the number of exchanges per meiosis is twice the expected number of changes per gamete.</p>
+<p><img alt="Reads across a window, each with a probability, and the rate computed as summed probability over effective exposure times one hundred million." src="../_images/rate.png" /></p>
+<p><em>Invented numbers.</em></p>
+<p>In an invented example with a single rate class, a plant has 10,000 Mb of exposure and a fitted rate of <span class="math notranslate nohighlight">\(2 \times 10^{-8}\)</span> per bp, so <span class="math notranslate nohighlight">\(N_{\mathrm{fit}} = 200\)</span>. The in-scope probabilities add to <span class="math notranslate nohighlight">\(S = 150\)</span>, giving <span class="math notranslate nohighlight">\(f = 0.75\)</span>. A window with 200 Mb of exposure then has 150 Mb of effective exposure, and if its reads add to 4.5,</p>
+<div class="math notranslate nohighlight">
+\[\text{rate} = 10^8 \times \frac{4.5}{150{,}000{,}000} = 3.0 \text{ cM/Mb}.\]</div>
+</section>
+<section id="limitations-of-plant-wide-exposure-adjustment">
+<h2>Limitations of plant-wide exposure adjustment<a class="headerlink" href="#limitations-of-plant-wide-exposure-adjustment" title="Link to this heading">¶</a></h2>
+<p>Because one factor applies everywhere, the average over the whole plant equals the average fitted rate, with the window sums giving the map its shape and the fit its overall level. The factor cannot correct differences in recovery between places. Suppose two windows with equal exposure each have 100 expected crossovers, of which the method recovers 90 in one and 30 in the other. Taken together, <span class="math notranslate nohighlight">\(f = 120/200 = 0.6\)</span>, and the map shows 150 and 50 where each window has 100.</p>
+<p><img alt="Two windows with equal crossover counts, unequal recovery, and the unequal rates that one plant-wide factor produces." src="../_images/recovery.png" /></p>
+<p><em>Invented numbers. A plant-wide factor preserves the average and leaves local differences in recovery in the map.</em></p>
+<p>A read whose label is withheld contributes exposure but no probability. If withholding removes a larger share of the probability from one window than from the plant as a whole, the window’s calculated rate falls relative to a calculation that includes those probabilities. A window with many withheld reads can therefore appear to have a low rate even when crossovers occur there.</p>
+<p>Withholding also lowers the summed probability used to estimate the plant-wide recovery factor. With the fitted expectation and exposure fixed, this smaller factor raises the calculated rates in windows whose probability sums are unchanged, compared with calculating the factor without withholding those reads. The calculation alone does not establish whether such a window’s rate is above its true rate.</p>
+<p><strong>No uncertainty interval is calculated for a window.</strong> Much exposure with little probability is stronger evidence for a low rate than little exposure, but it never shows that the rate is zero.</p>
+<p>Duplicate reads arise in two ways. Two reads from the same recombinant chromosome of one pollen grain count twice, as part of ordinary sampling. Copies of one molecule made during preparation or sequencing are a separate, technical form of duplication. Possible duplicates are annotated in the catalogue and not removed. A possible duplicate is a pair of catalogued reads whose primary alignments lie on the same contig and strand with both ends within 2 bp of each other, and the catalogue records the mapping quality, clipping and sequence agreement of each such pair.</p>
+</section>
+<section id="rates-for-one-library-or-collection">
+<h2>Rates for one library or collection<a class="headerlink" href="#rates-for-one-library-or-collection" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">summary</span></code>, <code class="docutils literal notranslate"><span class="pre">region</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span></code> accept <code class="docutils literal notranslate"><span class="pre">--library</span></code> or <code class="docutils literal notranslate"><span class="pre">--collection</span></code> and compute the same quantities from one subset of reads, using the plant’s fitted rates, shares of recovery and judgement. A subset’s exposure includes every interval that its reads represent, including the sampled background reads, and its numerator includes the probabilities of all its eligible reads, including reads too unlikely to be listed in the catalogue. The exposure below which windows are left blank is set within each view. Genome-wide summaries include unplaced intervals and mass. A saved catalogue on its own can filter reads by library, but grouped rates also need its <code class="docutils literal notranslate"><span class="pre">grouped_rates</span></code> table and group registry.</p>
+</section>
+<section id="interpreting-maps">
+<h2>Interpreting maps<a class="headerlink" href="#interpreting-maps" title="Link to this heading">¶</a></h2>
+<p>The <strong>one-ruler</strong> map draws one bar per haplotype A chromosome. Ticks mark reads labelled <code class="docutils literal notranslate"><span class="pre">high</span></code> or <code class="docutils literal notranslate"><span class="pre">moderate</span></code>. Where available, a track above each bar gives the share of marker k-mers observed at least 3 times in leaf, and the strip below gives the rate in 5-Mb bins. Bins with little effective exposure are left blank, and all bins are hidden when a plant-wide test withheld the labels. The <strong>paired</strong> map draws both haplotypes and joins the two positions of each crossover, with the position on haplotype B either measured from the read or projected from the correspondence between haplotypes. The <a class="reference internal" href="../walkthrough/maps.html#interpreting-a-map"><span class="std std-ref">walkthrough</span></a> reads an example.</p>
+<p>Exposure, recovery and probability together determine what a region supports.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exposure</p></th>
+<th class="head"><p>Recovery there</p></th>
+<th class="head"><p>Summed probability</p></th>
+<th class="head"><p>Reading</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>high</p></td>
+<td><p>high</p></td>
+<td><p>high</p></td>
+<td><p>A high rate</p></td>
+</tr>
+<tr class="row-odd"><td><p>high</p></td>
+<td><p>high</p></td>
+<td><p>low</p></td>
+<td><p>Evidence of a low rate</p></td>
+</tr>
+<tr class="row-even"><td><p>high</p></td>
+<td><p>low</p></td>
+<td><p>low</p></td>
+<td><p>Crossovers may be missed, so no conclusion about the rate</p></td>
+</tr>
+<tr class="row-odd"><td><p>low</p></td>
+<td><p>any</p></td>
+<td><p>low</p></td>
+<td><p>Little was examined, so no conclusion</p></td>
+</tr>
+</tbody>
+</table>
+<p>A region without ticks has several possible causes, each requiring a different check.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Possible cause</p></th>
+<th class="head"><p>Where to look</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Few crossovers occur there</p></td>
+<td><p>Large effective exposure with a small sum of probabilities</p></td>
+</tr>
+<tr class="row-odd"><td><p>Little sequence was examined</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code> in the <code class="docutils literal notranslate"><span class="pre">rates</span></code> table</p></td>
+</tr>
+<tr class="row-even"><td><p>Crossovers are poorly recovered</p></td>
+<td><p>Recovery of synthetic recombinants in that kind of sequence</p></td>
+</tr>
+<tr class="row-odd"><td><p>Labels were withheld</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code> in the <code class="docutils literal notranslate"><span class="pre">calls</span></code> table and the note on the map</p></td>
+</tr>
+<tr class="row-even"><td><p>Markers are missing or unreliable</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code> and the marker track</p></td>
+</tr>
+</tbody>
+</table>
+<p>A stretch without ticks is not by itself evidence of suppressed recombination. The distinction matters most where suppression is most likely to be claimed, as around sex-determining regions, rearrangements and highly divergent sequence, because detection is also hardest there.</p>
+</section>
+<section id="tables-behind-the-maps">
+<h2>Tables behind the maps<a class="headerlink" href="#tables-behind-the-maps" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">rates</span></code> table has one row per 1-Mb window with exposure, summed probability and effective exposure, and <strong>no rate column</strong>. Compute <code class="docutils literal notranslate"><span class="pre">1e8</span> <span class="pre">*</span> <span class="pre">sum_p_co_in_scope</span> <span class="pre">/</span> <span class="pre">effective_exposure_in_scope_bp</span></code>. The <code class="docutils literal notranslate"><span class="pre">rate-display</span></code> table holds the plotted 5-Mb rates. The <a class="reference internal" href="../reference/output-fields.html"><span class="std std-doc">output field reference</span></a> defines the columns.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="validation-and-labels.html"><span>Previous</span>Validation and labels</a>
+      <a class="next" href="../reference/index.html"><span>Next</span>Reference</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Rates and maps</a><ul>
+<li><a class="reference internal" href="#expected-crossover-counts">Expected crossover counts</a></li>
+<li><a class="reference internal" href="#marker-spanned-exposure">Marker-spanned exposure</a></li>
+<li><a class="reference internal" href="#effective-exposure">Effective exposure</a></li>
+<li><a class="reference internal" href="#conversion-to-cm-mb">Conversion to cM/Mb</a></li>
+<li><a class="reference internal" href="#limitations-of-plant-wide-exposure-adjustment">Limitations of plant-wide exposure adjustment</a></li>
+<li><a class="reference internal" href="#rates-for-one-library-or-collection">Rates for one library or collection</a></li>
+<li><a class="reference internal" href="#interpreting-maps">Interpreting maps</a></li>
+<li><a class="reference internal" href="#tables-behind-the-maps">Tables behind the maps</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>

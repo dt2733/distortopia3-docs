@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Running an analysis &#8212; Distortopia3 0.1.0.dev9</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <script src="../_static/documentation_options.js?v=5bbdea78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Saved results and disk space" href="storage.html" />
+    <link rel="prev" title="Running the two synthetic examples" href="tutorial.html" /> 
+  </head><body>
+<a class="skip" href="#page">Skip to the page</a>
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<header class="top">
+  <a class="brand" href="../index.html">Distortopia3</a>
+  <span class="release">0.1.0.dev9</span>
+  <label for="menu" class="menu-button">Contents</label>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Contents">
+    <form class="find" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
+    </form>
+    <a class="home" href="../index.html">Overview</a>
+    <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Run an analysis</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="stages.html">The pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Run your own plant</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Saved results and disk space</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../method/index.html">Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/index.html">Development</a></li>
+</ul>
+
+  </nav>
+  <main id="page">
+    <article class="body" role="main">
+      
+  <section class="tex2jax_ignore mathjax_ignore" id="running-an-analysis">
+<h1>Running an analysis<a class="headerlink" href="#running-an-analysis" title="Link to this heading">¶</a></h1>
+<p>This page covers a new analysis of one plant from reads. The <a class="reference internal" href="tutorial.html"><span class="std std-doc">tutorial</span></a> runs the synthetic examples, and the <a class="reference internal" href="../reference/configuration.html"><span class="std std-doc">configuration reference</span></a> describes every setting.</p>
+<section id="inputs-and-tools">
+<h2>Inputs and tools<a class="headerlink" href="#inputs-and-tools" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Linux, or WSL2 on Windows.</p></li>
+<li><p>Python 3.11 or newer, with Distortopia3 installed (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[bam,fast]&quot;</span></code> from a checkout). A full analysis from reads needs the <code class="docutils literal notranslate"><span class="pre">bam</span></code> extra (pysam). The <code class="docutils literal notranslate"><span class="pre">fast</span></code> extra installs rapidgzip, which decompresses gzip reads on several CPUs; without it the package uses pigz, or Python’s gzip module.</p></li>
+<li><p>minimap2, samtools, SeqKit and zstd, plus hifiasm if the program is to assemble the plant and KMC for large genomes. The <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">tool</span> <span class="pre">guide</span></code></a> gives versions.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Used for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Leaf PacBio HiFi reads from the plant</p></td>
+<td><p>Assembly, marker filtering, error rates and controls</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pollen PacBio HiFi reads, one file set per sequencing library</p></td>
+<td><p>The crossovers, joined-molecule rates and controls</p></td>
+</tr>
+<tr class="row-even"><td><p>Two parental reference genomes, <strong>or</strong> two haplotype assemblies with a contig map, chromosome lengths and parental alignment blocks (<code class="docutils literal notranslate"><span class="pre">primary_blocks</span></code>)</p></td>
+<td><p>Sorting contigs by parent, chromosome names and map coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p>Chromosome roles table</p></td>
+<td><p>A role for <strong>every</strong> placed haplotype-A chromosome: usually <code class="docutils literal notranslate"><span class="pre">ordinary</span></code>, otherwise <code class="docutils literal notranslate"><span class="pre">holdout</span></code>, <code class="docutils literal notranslate"><span class="pre">tuning</span></code> or <code class="docutils literal notranslate"><span class="pre">reserved</span></code>, as explained under <a class="reference internal" href="../method/control-reads.html#chromosome-roles"><span class="std std-ref">chromosome roles</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Configuration file</p></td>
+<td><p>Names all of the above and the resources to use</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="writing-the-configuration-file">
+<h2>Writing the configuration file<a class="headerlink" href="#writing-the-configuration-file" title="Link to this heading">¶</a></h2>
+<p>This example sorts a primary assembly of the plant against two parental references. Leave out <code class="docutils literal notranslate"><span class="pre">primary_assembly</span></code> to have hifiasm assemble the leaf reads. Paths are relative to the file. Keep <code class="docutils literal notranslate"><span class="pre">schema_version</span> <span class="pre">=</span> <span class="pre">3</span></code>, because a file without it is read in the oldest format.</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">schema_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">analysis_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my-plant&quot;</span>
+<span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;pooled-pollen-crossovers&quot;</span>
+
+<span class="k">[resources]</span>
+<span class="n">threads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="w">          </span><span class="c1"># or &quot;auto&quot;; the default uses every available CPU</span>
+<span class="n">memory_gib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">160</span><span class="w">      </span><span class="c1"># optional; the run stops if exceeded</span>
+
+<span class="k">[[pollen_donors]]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1&quot;</span>
+<span class="n">primary_assembly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1.bp.p_ctg.fa.gz&quot;</span>
+<span class="n">parental_references</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;parent-a.fa&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;parent-b.fa&quot;</span><span class="p">]</span>
+<span class="n">chromosome_roles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;roles.tsv&quot;</span>
+
+<span class="k">[[leaf_libraries]]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1-leaf&quot;</span>
+<span class="n">pollen_donor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1&quot;</span>
+<span class="n">read_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;pacbio-hifi&quot;</span>
+<span class="n">protocol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;hifi-leaf&quot;</span><span class="w">          </span><span class="c1"># required: your name for how the DNA was prepared</span>
+<span class="n">reads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;leaf.hifi.fa.gz&quot;</span><span class="p">]</span>
+
+<span class="k">[[pollen_libraries]]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;pollen-lib1&quot;</span>
+<span class="n">pollen_donor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1&quot;</span>
+<span class="n">pollen_collection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;collection1&quot;</span>
+<span class="n">matched_leaf_library</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;plant1-leaf&quot;</span>
+<span class="n">read_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;pacbio-hifi&quot;</span>
+<span class="n">protocol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;hifi-pollen&quot;</span>
+<span class="n">reads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pollen.hifi.fastq.gz&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The chromosome roles file is tab-separated. For example, a plant with two placed haplotype-A chromosomes might use:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>chromosome	role
+chr1	ordinary
+chr2	ordinary
+</pre></div>
+</div>
+<p>Replace these names with every placed haplotype-A chromosome in your assembly. The <a class="reference internal" href="../method/control-reads.html#chromosome-roles"><span class="std std-ref">chromosome roles</span></a> determine how its leaf reads are used.</p>
+<p>A plant with several pollen libraries has one <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code> table for each. All of them must name the same matched leaf library.</p>
+<p>Declare which assembly, leaf libraries and pollen libraries belong to each plant. Each plant is analysed independently, including when several plants share a configuration.</p>
+</section>
+<section id="before-your-first-run">
+<h2>Before your first run<a class="headerlink" href="#before-your-first-run" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check</span> <span class="pre">config.toml</span></code>. It confirms that the named files exist and can be read and that each needed program answers. It shows the CPU allowance (<code class="docutils literal notranslate"><span class="pre">threads_allowed</span></code>), the free space on each storage destination and what storage will do after a run (<code class="docutils literal notranslate"><span class="pre">storage_policy</span></code>), and it warns when a program that storage needs is missing, as <code class="docutils literal notranslate"><span class="pre">run</span></code> also does when it starts. By default it does not require particular program versions or verify that reads come from the declared sequencing runs.</p>
+<p><strong>A run deletes and compresses saved files.</strong> By default, once a plant’s results are published, copies of reads, sorted alignment copies, cut leaf pieces and replaced results are deleted, and alignments, evidence and control reads are compressed. Your input files are never changed. Read <a class="reference internal" href="storage.html"><span class="std std-doc">Saved results and disk space</span></a> before analysing your own data, and set <code class="docutils literal notranslate"><span class="pre">when</span> <span class="pre">=</span> <span class="pre">&quot;off&quot;</span></code> under <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code> if you want to keep every file for now.</p>
+<section id="disk-space-and-time">
+<h3>Disk space and time<a class="headerlink" href="#disk-space-and-time" title="Link to this heading">¶</a></h3>
+<p>Disk and time depend on genome size and read depth. The figures below come from one analysis recorded in November 2026, with 13.7 GB of compressed leaf reads, 11.1 GB of pollen reads and 70 processor cores. They have not been repeated, and they count the files before storage deletes or compresses any of them.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Kind</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Disk kept by the stages up to the combined read evidence</p></td>
+<td><p>about 180 GB</p></td>
+<td><p>measured</p></td>
+</tr>
+<tr class="row-odd"><td><p>Time for those stages</p></td>
+<td><p>about 12 hours</p></td>
+<td><p>measured</p></td>
+</tr>
+<tr class="row-even"><td><p>Disk kept by a whole analysis</p></td>
+<td><p>260 to 420 GB</p></td>
+<td><p>estimated, partly from a disk plan for similar data</p></td>
+</tr>
+<tr class="row-odd"><td><p>Free disk to allow</p></td>
+<td><p>about 500 GB</p></td>
+<td><p>planning allowance</p></td>
+</tr>
+</tbody>
+</table>
+<p>Peak space while a stage runs can exceed what it keeps. Use <code class="docutils literal notranslate"><span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">--table</span> <span class="pre">run-costs</span></code> for your own figures.</p>
+</section>
+</section>
+<section id="running-the-stages">
+<h2>Running the stages<a class="headerlink" href="#running-the-stages" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="stages.html"><span class="std std-doc">The pipeline</span></a> shows which steps and stages each command runs.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>config.toml<span class="w">        </span><span class="c1"># files and tools are present</span>
+distortopia3<span class="w"> </span>assemble<span class="w"> </span>config.toml<span class="w">     </span><span class="c1"># as soon as leaf reads arrive</span>
+distortopia3<span class="w"> </span>check-leaf<span class="w"> </span>config.toml<span class="w">   </span><span class="c1"># markers and marker coverage, before pollen</span>
+distortopia3<span class="w"> </span>plan<span class="w"> </span>config.toml<span class="w">         </span><span class="c1"># what will run and what will be reused</span>
+distortopia3<span class="w"> </span>run<span class="w"> </span>config.toml<span class="w">          </span><span class="c1"># the full analysis</span>
+distortopia3<span class="w"> </span>summary<span class="w"> </span>config.toml<span class="w">      </span><span class="c1"># outcome, tests and label counts</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> work before pollen has been sequenced. Leave out the pollen libraries until they arrive, then add them to the same configuration. <code class="docutils literal notranslate"><span class="pre">run</span></code> reuses what <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> saved, and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">assembly</span></code> or <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">leaf</span></code> stops at the same points. <code class="docutils literal notranslate"><span class="pre">plan</span></code> shows each stage as reused, to be computed, waiting for a measurement or blocked, without writing anything, and it can decide reuse only up to the first stage that needs a measurement not yet made. <code class="docutils literal notranslate"><span class="pre">--verify</span></code> makes it hash files that have changed since they were checked.</p>
+<p>If a run is interrupted, run the same command again. Finished stages are reused when their inputs, settings and code are unchanged. An unfinished stage starts over, except that evidence measurement <a class="reference internal" href="#restarting-an-interrupted-run">resumes from its finished ranges of molecules</a>. Storage acts only after results are published, and a published analysis can be <a class="reference internal" href="storage.html#running-an-analysis-again"><span class="std std-ref">run again after storage</span></a>.</p>
+</section>
+<section id="watching-a-run">
+<h2>Watching a run<a class="headerlink" href="#watching-a-run" title="Link to this heading">¶</a></h2>
+<p>A run prints where it reads and writes and what storage will do, and then writes its further messages to <code class="docutils literal notranslate"><span class="pre">coordinator.log</span></code> in the newest folder under <code class="docutils literal notranslate"><span class="pre">work/distortopia3/&lt;analysis&gt;/requests/</span></code>. <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">status</span> <span class="pre">config.toml</span></code> shows each stage with its time, memory and disk, and for a competitive alignment names the activity: grouping existing alignments by read, or aligning reads with the mapper.</p>
+<p>Long calculations write a time-stamped line to <code class="docutils literal notranslate"><span class="pre">progress.log</span></code> as they go. While a stage runs, the log is in its <code class="docutils literal notranslate"><span class="pre">.attempt-…</span></code> folder, beside where its result will go, and <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">-f</span></code> follows it. Afterwards it is kept with the result.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ps</span></code> and htop show each process by its work. The main process is <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">coordinator</span> <span class="pre">&lt;analysis&gt;</span></code>, followed by the stages it is running; a <a class="reference internal" href="#parts-that-run-at-the-same-time">part</a> is <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">branch</span> <span class="pre">&lt;part&gt;</span> <span class="pre">&lt;plant&gt;</span></code>; and a worker is <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">&lt;plant&gt;</span> <span class="pre">&lt;stage&gt;</span> <span class="pre">&lt;library&gt;</span> <span class="pre">worker</span></code>. htop’s tree view (F5) places the workers under the process that started them. The full command of each stage is recorded in its <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>. Each part’s log and exit status are kept in <code class="docutils literal notranslate"><span class="pre">work/distortopia3/&lt;analysis&gt;/branches/</span></code>.</p>
+</section>
+<section id="stopped-runs">
+<h2>Stopped runs<a class="headerlink" href="#stopped-runs" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Examples</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A check did not pass</p></td>
+<td><p>Too few markers, failed leaf false-switch limit, a failed practice test</p></td>
+<td><p>Read <code class="docutils literal notranslate"><span class="pre">summary</span></code> and the report. Scientific stops exit successfully.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Something broke</p></td>
+<td><p>Missing program, full disk, memory limit, crash</p></td>
+<td><p>Fix the cause and run the same command again.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A worker process that ends while its stage needs it, for example one stopped by the system’s out-of-memory killer, fails the stage at once with an error that says how the worker ended. A full disk stops the run with a plain message, and every stage finished before then is reused after space is freed.</p>
+<p>A failed <strong>final</strong> test does not stop the run. The results are published with labels withheld (<a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">validation</span></a>). A failed <strong>practice</strong> test stops before a catalogue is made, so there are no maps, calls or rate tables.</p>
+</section>
+<section id="reading-the-results">
+<h2>Reading the results<a class="headerlink" href="#reading-the-results" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">summary</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Outcome of the tests and counts of each label, as JSON</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">config.toml</span> <span class="pre">--view</span> <span class="pre">one-ruler</span> <span class="pre">-o</span> <span class="pre">map.png</span></code></p></td>
+<td><p>A <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">map</span></a>. <code class="docutils literal notranslate"><span class="pre">--view</span> <span class="pre">paired</span></code> shows both haplotypes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">config.toml</span> <span class="pre">--table</span> <span class="pre">calls</span> <span class="pre">-o</span> <span class="pre">calls.tsv</span></code></p></td>
+<td><p>One table. Others include <code class="docutils literal notranslate"><span class="pre">rates</span></code> (1-Mb windows, no rate column), <code class="docutils literal notranslate"><span class="pre">rate-display</span></code> (5-Mb rates), <code class="docutils literal notranslate"><span class="pre">paired</span></code>, <code class="docutils literal notranslate"><span class="pre">reliability</span></code>, <code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code>, <code class="docutils literal notranslate"><span class="pre">molecule-flow</span></code> and <code class="docutils literal notranslate"><span class="pre">run-costs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">config.toml</span> <span class="pre">--bundle</span> <span class="pre">-o</span> <span class="pre">folder</span></code></p></td>
+<td><p>The finished result in a portable folder</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inspect-read</span> <span class="pre">config.toml</span> <span class="pre">READ</span></code></p></td>
+<td><p>One read’s evidence, probability and label</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">region</span> <span class="pre">config.toml</span> <span class="pre">CHROM</span> <span class="pre">START</span> <span class="pre">END</span></code></p></td>
+<td><p>Calls and the overlapping rate rows. It computes no rate</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flow</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>How many reads reached each step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">diagnostics</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Warnings and findings, including how each fit ended</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">storage</span> <span class="pre">config.toml</span> <span class="pre">tree</span></code></p></td>
+<td><p>Every saved result, with its size and state</p></td>
+</tr>
+</tbody>
+</table>
+<p>All commands start with <code class="docutils literal notranslate"><span class="pre">distortopia3</span></code>. <code class="docutils literal notranslate"><span class="pre">plot</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span></code> write into the plant’s <code class="docutils literal notranslate"><span class="pre">exports</span></code> folder in the reports folder unless <code class="docutils literal notranslate"><span class="pre">-o</span></code> is given, replacing a file of the same name. They never write over a saved result or an input. <code class="docutils literal notranslate"><span class="pre">--library</span></code> and <code class="docutils literal notranslate"><span class="pre">--collection</span></code> restrict <code class="docutils literal notranslate"><span class="pre">summary</span></code>, <code class="docutils literal notranslate"><span class="pre">region</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span></code> to <a class="reference internal" href="../method/rates-and-maps.html#rates-for-one-library-or-collection"><span class="std std-ref">part of the pollen</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> also finds reads that are not in the catalogue, from the retained evidence, and shows their strict switch classes, alignment observations and markers. Reads with the same name in one library are told apart with <code class="docutils literal notranslate"><span class="pre">--sequencing-group</span></code> or <code class="docutils literal notranslate"><span class="pre">--sequencing-run</span></code>.</p>
+<p>A bundle holds a finished plant’s result and its configuration. Copy the whole folder to another computer and run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">folder/config.toml</span></code>, which checks the copy and then serves read lookup, region queries, tables and plots from it. Detailed observations outside the catalogue still need the original evidence.</p>
+<p>Two diagnostics are available before any pollen read is scored. <a class="reference internal" href="../developer/split-diagnostics.html"><span class="std std-doc">Split alignments</span></a> count molecules whose pieces map to different places, and <a class="reference internal" href="../reference/marker-coverage.html"><span class="std std-doc">marker coverage</span></a> reports how many marker k-mers leaf reads could test.</p>
+</section>
+<section id="cpus-and-memory">
+<h2>CPUs and memory<a class="headerlink" href="#cpus-and-memory" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">threads</span></code> under <code class="docutils literal notranslate"><span class="pre">[resources]</span></code> sets the CPU allowance of one analysis. By default, and with <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, the program uses every CPU available to the job, respecting on Linux the allowed CPU set, container quotas and Slurm’s <code class="docutils literal notranslate"><span class="pre">SLURM_CPUS_PER_TASK</span></code>. <code class="docutils literal notranslate"><span class="pre">check</span></code> and <code class="docutils literal notranslate"><span class="pre">plan</span></code> show the result as <code class="docutils literal notranslate"><span class="pre">threads_allowed</span></code>.</p>
+<p>On Linux and WSL2, evidence measurement divides each alignment file into ranges of molecules that worker processes measure, and marker scans, the fits’ repeated calculations, scoring and bands run in worker processes too. Mapping, assembly and k-mer counting pass the allowance to their tools, which may start further threads for input and output. The numerical library uses one thread in every process, so results do not depend on the allowance. <code class="docutils literal notranslate"><span class="pre">maths_threads</span></code> under <code class="docutils literal notranslate"><span class="pre">[resources]</span></code> lets stages that run as a single process use more numerical threads, at the cost of last digits that can then differ between allowances.</p>
+<p><code class="docutils literal notranslate"><span class="pre">memory_gib</span></code> runs the analysis under a memory monitor on Linux and WSL2. It samples the run’s processes once a second, counting shared pages once, and stops the run if the limit is exceeded, so a very short peak can escape it. Disk use is not limited. <a class="reference internal" href="../reference/run-costs.html"><span class="std std-doc">Stage timing tables</span></a> explain the measurements.</p>
+</section>
+<section id="parts-that-run-at-the-same-time">
+<h2>Parts that run at the same time<a class="headerlink" href="#parts-that-run-at-the-same-time" title="Link to this heading">¶</a></h2>
+<p>On Linux, when more than one CPU is allowed, independent parts of an analysis run in their own processes at the same time:</p>
+<ul class="simple">
+<li><p>the pollen libraries are registered while the leaf library is;</p></li>
+<li><p>the pollen reads are mapped while the leaf’s split diagnostic, marker index and leaf check run; the CPUs are divided by the bases each side reads;</p></li>
+<li><p>the leaf’s split diagnostic runs while the marker index is built;</p></li>
+<li><p>the sorted copies of the pollen alignments that the control stages draw reads from are made, and the library chimera check runs, while the leaf controls are cut, mapped and scanned;</p></li>
+<li><p>the marker scans of the pollen and the two leaf control sets run at the same time when each can have at least two CPUs, which are divided by file size;</p></li>
+<li><p>the training controls are built while the alignment channel is fitted;</p></li>
+<li><p>the validation controls are built while the joint model is packed, calibrated and fitted.</p></li>
+</ul>
+<p>When parts run at the same time, the program divides the CPU allowance between the main process and those parts. External tools can start additional input/output threads. A part starts only if the main process keeps at least one, and the main process runs the stages of any part that did not start. The parts that build control reads get a quarter of the allowance, or 12 CPUs if that is more, but no more than half of it, and the fits beside them get the rest. Each part saves its stage results as usual. When the analysis reaches that part, it finds them and goes on; if a part failed, the analysis runs the failed stage itself and reports any error there. The results are the same as when everything runs one stage at a time. Set the environment variable <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_SERIAL=1</span></code> to run one stage at a time. A direct call of the analysis from Python, outside a request, also runs one stage at a time.</p>
+</section>
+<section id="restarting-an-interrupted-run">
+<h2>Restarting an interrupted run<a class="headerlink" href="#restarting-an-interrupted-run" title="Link to this heading">¶</a></h2>
+<p>Run the same command with the same configuration and storage locations. Evidence measurement divides each pollen or leaf-control alignment file into ranges of 2,048 consecutive molecules and saves every finished range, with a checksum, on the configured work volume. A restarted stage reads the alignment files’ molecule names again, reuses every saved range that matches, and measures only the others, even with a different CPU allowance. A change to the relevant inputs, settings or producing code invalidates the saved ranges. Final output tables keep the original read order. Allow work space for the saved ranges, about the size of the stage’s compressed tables, until the stage publishes its results.</p>
+<p>Older installations saved whole alignment files, or recorded progress only at stage boundaries. Their saved ranges or files do not carry over to this version.</p>
+</section>
+</section>
+
+
+    </article>
+    
+    <nav class="steps" aria-label="Previous and next page">
+      <a class="previous" href="tutorial.html"><span>Previous</span>Running the two synthetic examples</a>
+      <a class="next" href="storage.html"><span>Next</span>Saved results and disk space</a>
+    </nav>
+    
+  </main>
+  <aside class="here">
+    
+    <p>On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">Running an analysis</a><ul>
+<li><a class="reference internal" href="#inputs-and-tools">Inputs and tools</a></li>
+<li><a class="reference internal" href="#writing-the-configuration-file">Writing the configuration file</a></li>
+<li><a class="reference internal" href="#before-your-first-run">Before your first run</a><ul>
+<li><a class="reference internal" href="#disk-space-and-time">Disk space and time</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#running-the-stages">Running the stages</a></li>
+<li><a class="reference internal" href="#watching-a-run">Watching a run</a></li>
+<li><a class="reference internal" href="#stopped-runs">Stopped runs</a></li>
+<li><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
+<li><a class="reference internal" href="#cpus-and-memory">CPUs and memory</a></li>
+<li><a class="reference internal" href="#parts-that-run-at-the-same-time">Parts that run at the same time</a></li>
+<li><a class="reference internal" href="#restarting-an-interrupted-run">Restarting an interrupted run</a></li>
+</ul>
+</li>
+</ul>
+
+    
+  </aside>
+</div>
+
+  </body>
+</html>
