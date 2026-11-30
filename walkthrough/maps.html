@@ -13,9 +13,11 @@
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Calculations" href="../method/index.html" />
+    <link rel="next" title="Statistical and computational methods" href="../method/index.html" />
     <link rel="prev" title="Validation and confidence labels" href="checking.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
@@ -54,24 +56,118 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="recombination-maps">
 <h1>Recombination maps<a class="headerlink" href="#recombination-maps" title="Link to this heading">¶</a></h1>
-<section id="expected-crossover-counts">
-<h2>Expected crossover counts<a class="headerlink" href="#expected-crossover-counts" title="Link to this heading">¶</a></h2>
-<p>Counting only the reads above a probability threshold would treat a read with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.51 like one with 0.99 and would ignore all the others. A map instead adds probabilities. Four reads with probabilities of 0.95, 0.80, 0.50 and 0.15 contribute 2.40 expected crossovers, and the example read adds 0.84 to the window that contains its most probable breakpoint. Every read whose label is not withheld contributes, whatever its probability. A read scored 0.05 therefore counts, while a read scored 0.97 whose label is withheld does not.</p>
+<p>Distortopia3 estimates the genomic distribution of meiotic recombination by combining the posterior crossover probabilities of individual pollen reads with information about the amount of sequence in which crossovers could have been detected.</p>
+<p>This approach accounts for uncertainty in individual crossover calls and variation in the opportunity to detect crossovers across the genome.</p>
+<section id="estimating-crossover-counts">
+<h2>Estimating crossover counts<a class="headerlink" href="#estimating-crossover-counts" title="Link to this heading">¶</a></h2>
+<p>Individual pollen reads differ in the strength of evidence they provide for meiotic recombination. A read with a posterior crossover probability of 0.99 provides considerably stronger evidence than one with a probability of 0.51. Counting both reads as confirmed crossovers would disregard this difference, while applying a more stringent probability threshold would discard evidence from reads falling below that threshold.</p>
+<p>Distortopia3 instead estimates the expected number of crossovers by summing the posterior crossover probabilities of eligible reads.</p>
+<p>For example, consider four reads with the following crossover probabilities:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Read</p></th>
+<th class="head text-right"><p>Crossover probability</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td class="text-right"><p>0.95</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td class="text-right"><p>0.80</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td class="text-right"><p>0.50</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td class="text-right"><p>0.15</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Expected crossover count</strong></p></td>
+<td class="text-right"><p><strong>2.40</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>Although the actual number of crossovers among these four reads is unknown, their probabilities imply an expected count of 2.40 under the fitted model.</p>
+<p>Each read contributes its crossover probability to the genomic window containing its most probable breakpoint. The example read introduced in the preceding sections would therefore contribute 0.84 to the expected crossover count of the corresponding window, provided that it satisfies the criteria for inclusion.</p>
+<p>All reads assigned a confidence label contribute to rate estimation, including those classified as <code class="docutils literal notranslate"><span class="pre">low</span></code>. Reads whose confidence labels have been withheld are excluded.</p>
+<p>Consequently, a read with a crossover probability of 0.05 contributes 0.05 to the expected crossover count if its confidence label has been assigned, whereas a read with a probability of 0.97 contributes nothing if its confidence label has been withheld.</p>
 </section>
 <section id="marker-spanned-exposure">
 <h2>Marker-spanned exposure<a class="headerlink" href="#marker-spanned-exposure" title="Link to this heading">¶</a></h2>
-<p>The number of crossovers found in a region depends both on its recombination rate and on how much DNA from it was examined. A region sequenced ten times as deeply yields about ten times as many crossovers at the same rate. The program measures the DNA examined as <strong>exposure</strong>. Each read contributes the intervals between its markers in which a crossover could be placed, and these lengths are summed over reads, with sampled reads weighted by the number of reads they represent. Sequence before a read’s first marker or after its last contributes nothing, so a region with very sparse markers can have little exposure despite deep sequencing.</p>
-<p>Some crossovers within exposed sequence are still missed, because their reads carry too little evidence or their labels are withheld. Across the whole plant, the fitted rates predict an expected number of crossover-spanning reads. The program compares this expectation with the sum of probabilities for reads whose labels are not withheld. Their ratio is the plant-wide <strong>recovery factor</strong>. Multiplying each window’s exposure by that factor gives its <strong>effective exposure</strong>. The same factor applies everywhere, so it cannot correct differences in recovery between regions.</p>
+<p>The expected number of crossovers detected within a genomic region depends on both its underlying recombination rate and the amount of sequence sampled from that region.</p>
+<p>For example, if two regions have identical recombination rates but one is sequenced ten times as deeply as the other, approximately ten times as many crossover-spanning reads would be expected from the more extensively sampled region, assuming comparable read lengths and marker availability.</p>
+<p>Comparing crossover counts alone would therefore confound differences in recombination rate with differences in sequencing coverage.</p>
+<p>However, sequencing coverage is not itself a sufficient measure of the opportunity to detect crossovers. As described in the preceding sections, a crossover can be detected only when a read spans its breakpoint and contains informative markers on both sides.</p>
+<p>Distortopia3 accounts for these requirements using a measure of <strong>marker-spanned exposure</strong>.</p>
+<section id="calculating-exposure">
+<h3>Calculating exposure<a class="headerlink" href="#calculating-exposure" title="Link to this heading">¶</a></h3>
+<p>Each read contributes the lengths of the intervals between informative markers within which a crossover breakpoint could be localized. These contributions are summed across reads to estimate the total amount of sequence available for crossover detection within each genomic window.</p>
+<p>When exposure is estimated from a subset of reads, each sampled read is weighted according to the number of reads it represents.</p>
+<p>Sequence preceding the first informative marker or following the last informative marker within a read does not contribute to marker-spanned exposure because a crossover occurring within these terminal regions would lack informative markers on one side of its breakpoint.</p>
+<p>Consequently, a genomic region can have high sequencing coverage but relatively little marker-spanned exposure if the two haplotypes contain few informative sequence differences.</p>
+<p>Marker-spanned exposure therefore accounts for variation in sequencing depth, read length and the distribution of informative markers when estimating the opportunity to detect crossovers.</p>
 </section>
-<section id="recombination-rates">
-<h2>Recombination rates<a class="headerlink" href="#recombination-rates" title="Link to this heading">¶</a></h2>
-<p>The rate in a window is its summed probability divided by its effective exposure, expressed in <strong>centimorgans per megabase</strong> (cM/Mb). One centimorgan corresponds to an expected 0.01 changes of ancestry between two points on a chromosome passed to a gamete, and a megabase is one million bases. The <a class="reference internal" href="../method/rates-and-maps.html#conversion-to-cm-mb"><span class="std std-ref">conversion to cM/Mb</span></a> follows from these definitions.</p>
+<section id="accounting-for-incomplete-crossover-recovery">
+<h3>Accounting for incomplete crossover recovery<a class="headerlink" href="#accounting-for-incomplete-crossover-recovery" title="Link to this heading">¶</a></h3>
+<p>Not every crossover occurring within marker-spanned sequence will be successfully detected and included in the recombination map. Some reads may contain insufficient evidence to distinguish a crossover from alternative explanations, while others may be excluded because their confidence labels have been withheld.</p>
+<p>Distortopia3 estimates the overall extent of this incomplete recovery using the fitted model.</p>
+<p>The fitted crossover rates predict an expected number of crossover-spanning reads across the genome. The sum of posterior crossover probabilities among reads with assigned confidence labels provides an estimate of the number recovered for inclusion in the map.</p>
+<p>The <strong>plant-wide recovery factor</strong> is calculated as the ratio of these quantities:</p>
+<div class="math notranslate nohighlight">
+\[\text{Recovery factor}
+=
+\frac{\text{Expected crossover count among included reads}}
+{\text{Expected crossover count predicted by the fitted model}}.\]</div>
+<p>The marker-spanned exposure of each genomic window is then multiplied by this factor to obtain its <strong>effective exposure</strong>:</p>
+<div class="math notranslate nohighlight">
+\[\text{Effective exposure}
+=
+\text{Marker-spanned exposure}
+\times
+\text{Recovery factor}.\]</div>
+<p>This adjustment accounts for incomplete crossover recovery across the genome as a whole.</p>
+<p>Because the same recovery factor is applied to every genomic window, however, it cannot account for local variation in crossover recovery. Crossovers may remain more difficult to detect in some genomic regions than in others, even after differences in marker-spanned exposure have been taken into account.</p>
 </section>
-<section id="interpreting-a-map">
-<h2>Interpreting a map<a class="headerlink" href="#interpreting-a-map" title="Link to this heading">¶</a></h2>
+</section>
+<section id="estimating-recombination-rates">
+<h2>Estimating recombination rates<a class="headerlink" href="#estimating-recombination-rates" title="Link to this heading">¶</a></h2>
+<p>The recombination rate within a genomic window is estimated by dividing its expected crossover count by its effective exposure.</p>
+<p>When effective exposure is measured in base pairs, this gives the expected number of crossover breakpoints per base pair of sampled gametic DNA.</p>
+<p>Distortopia3 expresses recombination rates in centimorgans per megabase (cM/Mb). One centimorgan corresponds to an expected 0.01 crossover events along a chromosome transmitted to a gamete, and one megabase corresponds to one million base pairs.</p>
+<p>The conversion is therefore:</p>
+<div class="math notranslate nohighlight">
+\[\text{Recombination rate (cM/Mb)}
+=
+\frac{\text{Expected crossover count}}
+{\text{Effective exposure (bp)}}
+\times 10^8.\]</div>
+<p>For example, suppose a genomic window has an expected crossover count of 2.40 and an effective exposure of 120 million base pairs, summed across all contributing reads. Its estimated recombination rate is:</p>
+<div class="math notranslate nohighlight">
+\[\frac{2.40}{120{,}000{,}000}
+\times 10^8
+=
+2.0\ \text{cM/Mb}.\]</div>
+<p>Windows with insufficient effective exposure do not support reliable rate estimation and are displayed without a rate estimate.</p>
+<p>See <a class="reference internal" href="../method/rates-and-maps.html#conversion-to-centimorgans-per-megabase"><span class="std std-ref">Conversion to cM/Mb</span></a> for the formal calculation.</p>
+</section>
+<section id="interpreting-recombination-maps">
+<h2>Interpreting recombination maps<a class="headerlink" href="#interpreting-recombination-maps" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 generates chromosome-level maps showing the genomic positions of individual crossover calls alongside estimates of local recombination rates.</p>
 <p><img alt="A one-ruler map of one plant with sixteen chromosomes, rate strips below each and ticks marking labelled crossovers." src="../_images/example-map.png" /></p>
-<p><em>A map of one plant from a real analysis, drawn with the program’s plotting code. Ticks mark reads labelled high or moderate, and each strip shows the rate in 5-Mb bins, left blank where effective exposure is too low. This result predates the saved leaf marker assessment and has no marker track.</em></p>
-<p>On Chr5, ticks cluster between about 30 and 39 Mb, where the rate strip is bright, whereas the stretch from about 15 to 30 Mb is dark and has no ticks. The first stretch therefore holds much more crossover probability per unit of effective exposure than the second. This contrast does not by itself establish that recombination is suppressed in the dark stretch. Low exposure, poor recovery in that kind of sequence, withheld labels and sparse markers can each produce the same appearance, and <a class="reference internal" href="../method/rates-and-maps.html#interpreting-maps"><span class="std std-ref">distinguishing them</span></a> requires the quantities in the program’s tables. The blank bins on Chr8 and Chr12 had too little effective exposure to show a rate.</p>
+<p><em>Recombination map of an individual plant with 16 chromosomes, generated from an empirical dataset. Vertical ticks indicate crossover calls classified as high or moderate confidence. The coloured strips show estimated recombination rates in 5-Mb windows, with blank regions indicating insufficient effective exposure for rate estimation. This analysis predates the implementation of the saved leaf marker assessment and therefore does not include a marker track.</em></p>
+<p>The positions of individual crossover calls provide a visual representation of the distribution of detected recombination events. The rate strips additionally account for variation in effective exposure, allowing comparisons among genomic regions that differ in sequencing coverage and marker availability.</p>
+<p>For example, crossover calls on chromosome 5 are concentrated between approximately 30 and 39 Mb, where the rate strip indicates relatively high recombination rates. In contrast, the region between approximately 15 and 30 Mb contains no displayed crossover calls and has substantially lower estimated rates.</p>
+<p>This pattern is consistent with spatial variation in meiotic recombination, but its biological interpretation depends on the reliability of crossover detection within the respective regions.</p>
+<section id="distinguishing-low-recombination-from-poor-crossover-detectability">
+<h3>Distinguishing low recombination from poor crossover detectability<a class="headerlink" href="#distinguishing-low-recombination-from-poor-crossover-detectability" title="Link to this heading">¶</a></h3>
+<p>A low estimated recombination rate may reflect genuinely infrequent meiotic recombination or reduced recovery of crossover-spanning reads.</p>
+<p>Although marker-spanned exposure accounts for differences in the amount of informative sequence sampled, it does not capture every source of variation in crossover detectability. Complex genomic regions, unreliable markers, ambiguous alignments and the exclusion of reads with withheld confidence labels may reduce local crossover recovery.</p>
+<p>Low effective exposure also increases uncertainty in the estimated rate. In regions with very little effective exposure, the absence of detected crossovers provides limited evidence that recombination is infrequent.</p>
+<p>Distortopia3 therefore distinguishes regions with low estimated recombination rates from regions where insufficient effective exposure prevents rate estimation. The blank windows on chromosomes 8 and 12 illustrate the latter situation.</p>
+<p>Interpreting apparent recombination hotspots, coldspots or extended regions of suppressed recombination requires examining the estimated rates alongside marker availability, effective exposure, confidence classifications and the recovery of synthetic recombinants.</p>
+<p>These complementary measurements are available in the exported analysis tables.</p>
+<p>See <a class="reference internal" href="../method/rates-and-maps.html#interpreting-spatial-variation-in-recombination"><span class="std std-ref">Interpreting maps</span></a> for further guidance on distinguishing biological variation in recombination from variation in crossover detectability.</p>
+</section>
 </section>
 </section>
 
@@ -80,7 +176,7 @@
     
     <nav class="steps" aria-label="Previous and next page">
       <a class="previous" href="checking.html"><span>Previous</span>Validation and confidence labels</a>
-      <a class="next" href="../method/index.html"><span>Next</span>Calculations</a>
+      <a class="next" href="../method/index.html"><span>Next</span>Statistical and computational methods</a>
     </nav>
     
   </main>
@@ -89,10 +185,17 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Recombination maps</a><ul>
-<li><a class="reference internal" href="#expected-crossover-counts">Expected crossover counts</a></li>
-<li><a class="reference internal" href="#marker-spanned-exposure">Marker-spanned exposure</a></li>
-<li><a class="reference internal" href="#recombination-rates">Recombination rates</a></li>
-<li><a class="reference internal" href="#interpreting-a-map">Interpreting a map</a></li>
+<li><a class="reference internal" href="#estimating-crossover-counts">Estimating crossover counts</a></li>
+<li><a class="reference internal" href="#marker-spanned-exposure">Marker-spanned exposure</a><ul>
+<li><a class="reference internal" href="#calculating-exposure">Calculating exposure</a></li>
+<li><a class="reference internal" href="#accounting-for-incomplete-crossover-recovery">Accounting for incomplete crossover recovery</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#estimating-recombination-rates">Estimating recombination rates</a></li>
+<li><a class="reference internal" href="#interpreting-recombination-maps">Interpreting recombination maps</a><ul>
+<li><a class="reference internal" href="#distinguishing-low-recombination-from-poor-crossover-detectability">Distinguishing low recombination from poor crossover detectability</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

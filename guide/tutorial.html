@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Running the two synthetic examples &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Running the synthetic examples &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -16,7 +16,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Running an analysis" href="running.html" />
-    <link rel="prev" title="The pipeline" href="stages.html" /> 
+    <link rel="prev" title="The analysis pipeline" href="stages.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -49,82 +49,218 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="running-the-two-synthetic-examples">
-<h1>Running the two synthetic examples<a class="headerlink" href="#running-the-two-synthetic-examples" title="Link to this heading">¶</a></h1>
-<p>Two small invented data sets show what an analysis produces. One starts from <strong>saved results</strong>, three made-up reads of which two have scores, and shows how to read the outputs. The other starts from <strong>reads</strong>, runs the real steps on a tiny synthetic genome and stops at a check that this much data cannot pass.</p>
-<section id="setting-up">
-<h2>Setting up<a class="headerlink" href="#setting-up" title="Link to this heading">¶</a></h2>
-<p>Use a Linux shell, or a Linux distribution under WSL2. From a checkout, install the software with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'.[bam,fast]'</span></code>. The examples also run without the extras, but a full analysis from reads needs <code class="docutils literal notranslate"><span class="pre">bam</span></code> (pysam). Then copy the examples into a new folder.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>example<span class="w"> </span>tutorial
+  <section class="tex2jax_ignore mathjax_ignore" id="running-the-synthetic-examples">
+<h1>Running the synthetic examples<a class="headerlink" href="#running-the-synthetic-examples" title="Link to this heading">¶</a></h1>
+<p>Distortopia3 includes two synthetic datasets that demonstrate different aspects of the crossover analysis workflow.</p>
+<ul class="simple">
+<li><p><strong>Saved-results example:</strong> Introduces the crossover catalogue, estimated probabilities, confidence labels, chromosome maps and regional summaries using a small set of predefined results.</p></li>
+<li><p><strong>Sequencing-read example:</strong> Demonstrates how Distortopia3 processes sequencing reads, identifies haplotype-specific markers, extracts read-level evidence and assesses whether the data support reliable crossover detection.</p></li>
+</ul>
+<p>The first example allows you to explore the outputs of a completed analysis without performing computationally intensive calculations. The second executes the analytical pipeline on a small synthetic genome, terminating at a validation assessment that the dataset contains too little sequence to pass.</p>
+<section id="installation-and-setup">
+<h2>Installation and setup<a class="headerlink" href="#installation-and-setup" title="Link to this heading">¶</a></h2>
+<p>The examples can be run on Linux or Windows Subsystem for Linux (WSL2).</p>
+<p>To install Distortopia3 from a local checkout, including the optional dependencies recommended for analyses of sequencing reads, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;.[bam,fast]&#39;</span>
 </pre></div>
 </div>
-<p>The saved-results example needs only the Python package. The from-reads example also needs minimap2 and SeqKit, and was exercised with minimap2 2.30-r1287 and SeqKit 2.14.0.</p>
+<p>Both examples can run without these optional dependencies, although a full analysis of sequencing reads requires the <code class="docutils literal notranslate"><span class="pre">bam</span></code> extra, which installs <code class="docutils literal notranslate"><span class="pre">pysam</span></code>.</p>
+<p>To create a directory containing the two example datasets and their configuration files, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>example<span class="w"> </span>tutorial
+</pre></div>
+</div>
+<p>The saved-results example requires only the Distortopia3 Python package. The sequencing-read example additionally requires <code class="docutils literal notranslate"><span class="pre">minimap2</span></code> and SeqKit. It has been tested with minimap2 2.30-r1287 and SeqKit 2.14.0.</p>
 </section>
-<section id="reading-results-from-the-saved-results-example">
-<h2>Reading results from the saved-results example<a class="headerlink" href="#reading-results-from-the-saved-results-example" title="Link to this heading">¶</a></h2>
-<p>The saved-results example contains three invented catalogue entries. Their scores and labels were supplied with the example; they were not estimated from sequencing reads. Check the files, inspect the planned stages and import the saved results:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_saved_results/config.toml
+<section id="example-1-interpreting-crossover-results">
+<h2>Example 1: Interpreting crossover results<a class="headerlink" href="#example-1-interpreting-crossover-results" title="Link to this heading">¶</a></h2>
+<p>The saved-results example contains a synthetic catalogue of three reads. The probabilities and confidence labels are predefined for demonstration purposes rather than estimated from sequencing data.</p>
+<p>Begin by checking the configuration, examining the execution plan and importing the catalogue:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_saved_results/config.toml
 distortopia3<span class="w"> </span>plan<span class="w"> </span>tutorial/from_saved_results/config.toml
 distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_saved_results/config.toml
 </pre></div>
 </div>
-<p>Inspect the three entries:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>movieX/17
+<section id="crossover-probabilities-and-confidence-labels">
+<h3>Crossover probabilities and confidence labels<a class="headerlink" href="#crossover-probabilities-and-confidence-labels" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 distinguishes between the estimated probability that a read contains a crossover (<code class="docutils literal notranslate"><span class="pre">p_co</span></code>) and the confidence label assigned to that read.</p>
+<p>A high estimated probability is necessary for a high-confidence classification, but it is not sufficient. The inferred crossover must also satisfy the placement criteria, and the relevant validation results must support the classification.</p>
+<p>The three reads in the example illustrate these distinctions. Examine each using <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>movieX/17
+
 distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>movieX/28
+
 distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>movieX/44
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">movieX/17</span></code> has a stored <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.96 and a <strong>high</strong> label. <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code> also has a score above the 0.9 threshold, at 0.92, but its label is withheld. In an analysis from reads, a high score is required for a high label, but the read must also satisfy the placement rule and the relevant control tests must support the label.</p>
-<p>For <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code>, look under <code class="docutils literal notranslate"><span class="pre">confidence_label.reasons</span></code>. The supplied catalogue records “unverified placement stratum.” This is a reason included in the invented example; it does not identify a particular placement check that was run and failed. In results produced from reads, the reasons can name a failed control, and a saved placement trace can identify a failed placement check.</p>
-<p><code class="docutils literal notranslate"><span class="pre">movieX/44</span></code> has no <code class="docutils literal notranslate"><span class="pre">p_co</span></code> and is reported as unscored. It therefore differs from a low-scoring read, which has a probability below 0.5.</p>
-<p>Query the second 1-Mb window of chromosome <code class="docutils literal notranslate"><span class="pre">alpha</span></code>:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>region<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>alpha<span class="w"> </span><span class="m">1000000</span><span class="w"> </span><span class="m">2000000</span>
-</pre></div>
-</div>
-<p>This window has no callable exposure in the example, so a recombination rate cannot be estimated for it.</p>
-<p>The following commands draw the two map views and export the window data:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>paired<span class="w"> </span>--output<span class="w"> </span>paired.png
-distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
-distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--table<span class="w"> </span>rates<span class="w"> </span>--output<span class="w"> </span>rates.tsv
-</pre></div>
-</div>
-<p>The exported <code class="docutils literal notranslate"><span class="pre">rates</span></code> table contains the probability sums and exposure needed to calculate rates; it does not contain a rate column.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Read</p></th>
+<th class="head text-right"><p>Crossover probability (<code class="docutils literal notranslate"><span class="pre">p_co</span></code>)</p></th>
+<th class="head"><p>Classification</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">movieX/17</span></code></p></td>
+<td class="text-right"><p>0.96</p></td>
+<td><p>High confidence</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">movieX/28</span></code></p></td>
+<td class="text-right"><p>0.92</p></td>
+<td><p>Confidence label withheld</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">movieX/44</span></code></p></td>
+<td class="text-right"><p>Not estimated</p></td>
+<td><p>Unscored</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both <code class="docutils literal notranslate"><span class="pre">movieX/17</span></code> and <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code> exceed the probability threshold of 0.9 required for a high-confidence classification. However, only the first read receives a high-confidence label.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">movieX/28</span></code>, examine the <code class="docutils literal notranslate"><span class="pre">confidence_label.reasons</span></code> field. The example records the reason as <code class="docutils literal notranslate"><span class="pre">unverified</span> <span class="pre">placement</span> <span class="pre">stratum</span></code>. This reason was supplied as part of the synthetic catalogue and does not correspond to a placement assessment performed during the tutorial.</p>
+<p>In an analysis of sequencing reads, this field can identify validation criteria that were not satisfied. A recorded placement trace can provide additional information about the specific placement assessment that failed.</p>
+<p>The third read, <code class="docutils literal notranslate"><span class="pre">movieX/44</span></code>, illustrates the distinction between an unscored read and a read with a low estimated crossover probability. No probability has been assigned to this read, whereas a low-scoring read has an estimated probability below 0.5.</p>
 </section>
-<section id="running-the-example-from-reads">
-<h2>Running the example from reads<a class="headerlink" href="#running-the-example-from-reads" title="Link to this heading">¶</a></h2>
-<p>This example <strong>stops before making calls</strong>, at the check of false crossovers in leaf reads. Even with no false crossover at all, that check needs enough eligible sequence to bring the one-sided 95% upper limit down to 0.5 cM/Mb (<a class="reference internal" href="../method/validation-and-labels.html#leaf-checks"><span class="std std-ref">why</span></a>), and this small data set has far less. The stop is expected. The saved evidence still supports looking at individual reads.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_reads/config.toml
+<section id="examining-a-genomic-interval">
+<h3>Examining a genomic interval<a class="headerlink" href="#examining-a-genomic-interval" title="Link to this heading">¶</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">region</span></code> command retrieves crossover calls and existing window-level summaries for a specified genomic interval.</p>
+<p>To examine the second 1-Mb window of chromosome <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>region<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>alpha<span class="w"> </span><span class="m">1000000</span><span class="w"> </span><span class="m">2000000</span>
+</pre></div>
+</div>
+<p>This interval has no callable exposure in the synthetic dataset. In other words, it contains no sequence exposure that contributes to the estimation of crossover rates.</p>
+<p>Consequently, a recombination rate cannot be estimated for this interval. An interval without callable exposure should not be interpreted as having a recombination rate of zero.</p>
+</section>
+<section id="generating-chromosome-maps">
+<h3>Generating chromosome maps<a class="headerlink" href="#generating-chromosome-maps" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 provides two complementary views of crossover distributions. The <code class="docutils literal notranslate"><span class="pre">paired</span></code> view displays both haplotypes, whereas the <code class="docutils literal notranslate"><span class="pre">one-ruler</span></code> view presents results on a single coordinate axis.</p>
+<p>Generate both views using:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>paired<span class="w"> </span>--output<span class="w"> </span>paired.png
+
+distortopia3<span class="w"> </span>plot<span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
+</pre></div>
+</div>
+<p>To export the underlying window-level data:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>tutorial/from_saved_results/config.toml<span class="w"> </span>--table<span class="w"> </span>rates<span class="w"> </span>--output<span class="w"> </span>rates.tsv
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">rates</span></code> table contains the sums of crossover probabilities and the corresponding exposure measurements required to calculate recombination rates. It does not contain a calculated rate column.</p>
+<p>See <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">Rates and maps</span></a> for details of rate estimation and visualization.</p>
+</section>
+</section>
+<section id="example-2-analysing-synthetic-sequencing-reads">
+<h2>Example 2: Analysing synthetic sequencing reads<a class="headerlink" href="#example-2-analysing-synthetic-sequencing-reads" title="Link to this heading">¶</a></h2>
+<p>The second example contains two synthetic haplotypes, each 46 kb in length, and 421 pollen molecules. Unlike the saved-results example, it begins with sequencing reads and executes the corresponding computational stages of the pipeline.</p>
+<p>The first pollen read contains an introduced change in haplotype identity 2,900 bases from the beginning of the read. Its position is recorded in a truth file generated before the analysis. Two independently constructed sets of leaf-read segments provide negative controls for assessing false crossover detection.</p>
+<section id="running-the-analysis">
+<h3>Running the analysis<a class="headerlink" href="#running-the-analysis" title="Link to this heading">¶</a></h3>
+<p>Check the configuration and execute the pipeline:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>tutorial/from_reads/config.toml
 distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
-distortopia3<span class="w"> </span>summary<span class="w"> </span>tutorial/from_reads/config.toml
-distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>pollenMovie/switch-1
-distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
-distortopia3<span class="w"> </span>storage<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--show-reclaimable
+</pre></div>
+</div>
+<p>Examine the analysis outcome:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>summary<span class="w"> </span>tutorial/from_reads/config.toml
+</pre></div>
+</div>
+</section>
+<section id="understanding-the-expected-validation-failure">
+<h3>Understanding the expected validation failure<a class="headerlink" href="#understanding-the-expected-validation-failure" title="Link to this heading">¶</a></h3>
+<p>This example is designed to demonstrate the early stages of the pipeline. It does not produce a crossover catalogue.</p>
+<p>The analysis stops at an assessment of the frequency of false crossover detections in leaf reads. Because these reads cannot contain crossovers arising from the meioses sampled in the pollen library, they provide a means of estimating the frequency with which the analytical procedure incorrectly identifies changes in haplotype identity as meiotic crossovers.</p>
+<p>To pass this assessment, the one-sided 95% upper confidence limit on the false crossover rate must not exceed 0.5 cM/Mb.</p>
+<p>Even when no false crossovers are observed, the upper confidence limit depends on the amount of eligible sequence examined. The synthetic dataset contains insufficient sequence to satisfy this criterion.</p>
+<p>The termination of the analysis is therefore expected. It reflects insufficient evidence to establish the required level of reliability rather than a computational failure.</p>
+<p>See <a class="reference internal" href="../method/validation-and-labels.html#leaf-based-assessments"><span class="std std-ref">Leaf checks</span></a> for the statistical basis of this requirement.</p>
+</section>
+<section id="examining-read-level-evidence">
+<h3>Examining read-level evidence<a class="headerlink" href="#examining-read-level-evidence" title="Link to this heading">¶</a></h3>
+<p>Although the analysis stops before crossover probabilities are estimated, the intermediate results contain the sequence evidence extracted from individual reads.</p>
+<p>To examine the pollen read containing the introduced haplotype switch:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--library<span class="w"> </span>pollen-prep<span class="w"> </span>pollenMovie/switch-1
+</pre></div>
+</div>
+<p>The retained evidence allows you to investigate the marker observations associated with the known switch, even though the analysis has not produced a validated crossover call.</p>
+</section>
+<section id="reusing-completed-stages">
+<h3>Reusing completed stages<a class="headerlink" href="#reusing-completed-stages" title="Link to this heading">¶</a></h3>
+<p>Run the analysis a second time:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
+</pre></div>
+</div>
+<p>Distortopia3 verifies and reuses the saved results of completed stages rather than repeating their computations.</p>
+<p>Each saved stage result has an identifier, reported as <code class="docutils literal notranslate"><span class="pre">result</span></code> in configuration schema 3 and as <code class="docutils literal notranslate"><span class="pre">generation</span></code> in earlier schemas. An execution attempt represents an individual attempt to produce that result.</p>
+<p>To examine the recorded execution attempts and their outcomes:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>status<span class="w"> </span>tutorial/from_reads/config.toml
+</pre></div>
+</div>
+<p>A completed analysis that fails a statistical assessment returns a successful exit status, with the assessment outcome recorded in the JSON output. A computational failure returns a nonzero exit status.</p>
+</section>
+<section id="examining-storage-requirements">
+<h3>Examining storage requirements<a class="headerlink" href="#examining-storage-requirements" title="Link to this heading">¶</a></h3>
+<p>The following commands report potentially reclaimable disk space and preview file removal:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--show-reclaimable
+
 distortopia3<span class="w"> </span>clean<span class="w"> </span>tutorial/from_reads/config.toml<span class="w"> </span>--preview
 </pre></div>
 </div>
-<p>The data are two 46-kb synthetic haplotypes and 421 pollen molecules. The first pollen read changes haplotype 2,900 bases from its start, and a truth file records that position before the analysis. Two independent sets of leaf pieces supply the false-call checks.</p>
-<p>The second <code class="docutils literal notranslate"><span class="pre">run</span></code> verifies each saved stage result before reusing it. Paths in a configuration are relative to its TOML file. In schema 3, the saved identifier of a stage result is called <code class="docutils literal notranslate"><span class="pre">result</span></code>, and earlier configurations display <code class="docutils literal notranslate"><span class="pre">generation</span></code>. An <strong>execution attempt</strong> is one try at producing a result, and <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">status</span></code> shows attempts and their outcomes. A completed statistical failure exits successfully, with the decision recorded in the JSON output, while a technical error exits with a nonzero code.</p>
+<p>These commands allow you to examine the storage requirements of the intermediate results without deleting files.</p>
+<p>See <a class="reference internal" href="storage.html"><span class="std std-doc">Managing results and disk space</span></a> for information about storage policies, compression and result retention.</p>
 </section>
-<section id="running-your-own-analysis-in-stages">
-<h2>Running your own analysis in stages<a class="headerlink" href="#running-your-own-analysis-in-stages" title="Link to this heading">¶</a></h2>
-<p>Start with the leaf data and assemblies if they arrive first. <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> save the same results that a full run uses. <code class="docutils literal notranslate"><span class="pre">check</span></code> verifies files and tools, and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> analyses the leaf reads.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>assemble<span class="w"> </span>config.toml
+</section>
+<section id="applying-the-workflow-to-your-own-data">
+<h2>Applying the workflow to your own data<a class="headerlink" href="#applying-the-workflow-to-your-own-data" title="Link to this heading">¶</a></h2>
+<p>An analysis does not need to begin with a complete set of sequencing libraries. If leaf reads are available before pollen reads, you can construct the haplotype assemblies and assess marker availability before proceeding to the full crossover analysis.</p>
+<p>First, check the configuration and perform the leaf-based analyses:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>check<span class="w"> </span>config.toml
+distortopia3<span class="w"> </span>assemble<span class="w"> </span>config.toml
 distortopia3<span class="w"> </span>check-leaf<span class="w"> </span>config.toml
-distortopia3<span class="w"> </span>check<span class="w"> </span>config.toml
-distortopia3<span class="w"> </span>plan<span class="w"> </span>config.toml
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">assemble</span></code> command constructs and assesses the haplotypes. The <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> command additionally identifies informative markers and assesses their reliability and genomic distribution.</p>
+<p>Once the pollen sequencing data become available, add the corresponding libraries to the configuration and run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>plan<span class="w"> </span>config.toml
 distortopia3<span class="w"> </span>run<span class="w"> </span>config.toml
 distortopia3<span class="w"> </span>summary<span class="w"> </span>config.toml
-distortopia3<span class="w"> </span>plot<span class="w"> </span>config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
+</pre></div>
+</div>
+<p>The full analysis reuses the results of the completed leaf-based stages.</p>
+<p>Alternatively, the <code class="docutils literal notranslate"><span class="pre">run</span></code> command can execute only the assembly or leaf-assessment portions of the pipeline:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>run<span class="w"> </span>config.toml<span class="w"> </span>--until<span class="w"> </span>assembly
+distortopia3<span class="w"> </span>run<span class="w"> </span>config.toml<span class="w"> </span>--until<span class="w"> </span>leaf
+</pre></div>
+</div>
+<p>After completing an analysis, generate chromosome maps and export the crossover catalogue and probability reliability diagnostics:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>plot<span class="w"> </span>config.toml<span class="w"> </span>--view<span class="w"> </span>one-ruler<span class="w"> </span>--output<span class="w"> </span>one-ruler.png
+
 distortopia3<span class="w"> </span>plot<span class="w"> </span>config.toml<span class="w"> </span>--view<span class="w"> </span>paired<span class="w"> </span>--output<span class="w"> </span>paired.png
+
 distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>calls<span class="w"> </span>--output<span class="w"> </span>calls.tsv
+
 distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>reliability<span class="w"> </span>--output<span class="w"> </span>reliability.tsv
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">assembly</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span> <span class="pre">leaf</span></code> stop at the same points. To examine the evidence behind a warning, use <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code>. Declare the matching leaf and pollen libraries for each plant, and each plant runs independently. The developer benchmark group and the historical prefixed command forms remain available.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code> to investigate warnings and analytical assessments:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>diagnostics<span class="w"> </span>config.toml
+</pre></div>
+</div>
+<p>When analysing multiple plants, explicitly associate each plant with its corresponding assemblies, leaf libraries and pollen libraries in the configuration. Each plant is analysed independently.</p>
+<p>All input paths in the configuration are interpreted relative to the location of the TOML file.</p>
+<p>See <a class="reference internal" href="running.html"><span class="std std-doc">Running an analysis</span></a> for detailed instructions on configuring an analysis, estimating computational requirements and examining results.</p>
 </section>
-<section id="external-tools">
-<h2>External tools<a class="headerlink" href="#external-tools" title="Link to this heading">¶</a></h2>
-<p>The external tool environment also installs hifiasm for assembling leaf reads and KMC 3.2.4 for counting 21-mers in large genomes. The small tutorial normally counts k-mers with NumPy. Set <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_WORD_COUNTER=kmc</span></code> before running the from-reads analysis to compare KMC’s counts and marker placements with the NumPy run. Different mapper builds can be chosen for sorting contigs, aligning haplotypes and aligning reads. <a class="reference download internal" download="" href="../_downloads/54a27ed84180cb7c96a05ecd28aa4243/bioinformatics.yml"><code class="xref download docutils literal notranslate"><span class="pre">Single-prefix</span> <span class="pre">environment</span></code></a> · <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">Stage-specific</span> <span class="pre">tool</span> <span class="pre">selection</span> <span class="pre">and</span> <span class="pre">historical</span> <span class="pre">locks</span></code></a></p>
+<section id="alternative-external-tools">
+<h2>Alternative external tools<a class="headerlink" href="#alternative-external-tools" title="Link to this heading">¶</a></h2>
+<p>The external software environment includes <code class="docutils literal notranslate"><span class="pre">hifiasm</span></code> for constructing assemblies from leaf reads and KMC 3.2.4 for counting 21-mers in large genomes.</p>
+<p>The synthetic sequencing-read example uses NumPy for k-mer counting by default. To execute the same analysis using KMC instead, set the <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_WORD_COUNTER</span></code> environment variable:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">DISTORTOPIA3_WORD_COUNTER</span><span class="o">=</span>kmc<span class="w"> </span>distortopia3<span class="w"> </span>run<span class="w"> </span>tutorial/from_reads/config.toml
+</pre></div>
+</div>
+<p>This provides a means of comparing k-mer counts and marker placements obtained using the two implementations.</p>
+<p>Distortopia3 also supports stage-specific versions of alignment software for assigning contigs to parental haplotypes, aligning haplotype assemblies and mapping sequencing reads.</p>
+<p>The following resources describe the external software environment and its configuration:</p>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/54a27ed84180cb7c96a05ecd28aa4243/bioinformatics.yml"><code class="xref download docutils literal notranslate"><span class="pre">Single-prefix</span> <span class="pre">environment</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">Stage-specific</span> <span class="pre">tool</span> <span class="pre">selection</span> <span class="pre">and</span> <span class="pre">historical</span> <span class="pre">locks</span></code></a></p></li>
+</ul>
+<p>Developer benchmarks and historical prefixed command forms remain available.</p>
 </section>
 </section>
 
@@ -132,7 +268,7 @@ distortopia3<span class="w"> </span><span class="nb">export</span><span class="w
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="stages.html"><span>Previous</span>The pipeline</a>
+      <a class="previous" href="stages.html"><span>Previous</span>The analysis pipeline</a>
       <a class="next" href="running.html"><span>Next</span>Running an analysis</a>
     </nav>
     
@@ -141,12 +277,24 @@ distortopia3<span class="w"> </span><span class="nb">export</span><span class="w
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Running the two synthetic examples</a><ul>
-<li><a class="reference internal" href="#setting-up">Setting up</a></li>
-<li><a class="reference internal" href="#reading-results-from-the-saved-results-example">Reading results from the saved-results example</a></li>
-<li><a class="reference internal" href="#running-the-example-from-reads">Running the example from reads</a></li>
-<li><a class="reference internal" href="#running-your-own-analysis-in-stages">Running your own analysis in stages</a></li>
-<li><a class="reference internal" href="#external-tools">External tools</a></li>
+<li><a class="reference internal" href="#">Running the synthetic examples</a><ul>
+<li><a class="reference internal" href="#installation-and-setup">Installation and setup</a></li>
+<li><a class="reference internal" href="#example-1-interpreting-crossover-results">Example 1: Interpreting crossover results</a><ul>
+<li><a class="reference internal" href="#crossover-probabilities-and-confidence-labels">Crossover probabilities and confidence labels</a></li>
+<li><a class="reference internal" href="#examining-a-genomic-interval">Examining a genomic interval</a></li>
+<li><a class="reference internal" href="#generating-chromosome-maps">Generating chromosome maps</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#example-2-analysing-synthetic-sequencing-reads">Example 2: Analysing synthetic sequencing reads</a><ul>
+<li><a class="reference internal" href="#running-the-analysis">Running the analysis</a></li>
+<li><a class="reference internal" href="#understanding-the-expected-validation-failure">Understanding the expected validation failure</a></li>
+<li><a class="reference internal" href="#examining-read-level-evidence">Examining read-level evidence</a></li>
+<li><a class="reference internal" href="#reusing-completed-stages">Reusing completed stages</a></li>
+<li><a class="reference internal" href="#examining-storage-requirements">Examining storage requirements</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#applying-the-workflow-to-your-own-data">Applying the workflow to your own data</a></li>
+<li><a class="reference internal" href="#alternative-external-tools">Alternative external tools</a></li>
 </ul>
 </li>
 </ul>

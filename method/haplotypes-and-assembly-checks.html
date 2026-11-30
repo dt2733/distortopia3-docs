@@ -13,12 +13,10 @@
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Markers and read evidence" href="markers-and-read-evidence.html" />
-    <link rel="prev" title="Calculations" href="index.html" /> 
+    <link rel="next" title="Markers and read-level evidence" href="markers-and-read-evidence.html" />
+    <link rel="prev" title="Statistical and computational methods" href="index.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -38,12 +36,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
-<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -56,10 +54,13 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="haplotype-assemblies-and-misjoins">
 <h1>Haplotype assemblies and misjoins<a class="headerlink" href="#haplotype-assemblies-and-misjoins" title="Link to this heading">¶</a></h1>
-<p>Tracing a pollen read to a haplotype requires the sequences of both. Reference genomes of the parental species come from other individuals, so variation within each species, structural differences and differences between assemblies would appear in pollen reads as errors or ambiguous ancestry. The program therefore works from the pollen donor’s own haplotypes. Apart from errors in their reconstruction, every difference between them is one that the plant carries.</p>
+<p>Reliable inference of haplotype ancestry requires reference sequences that accurately represent the two haplotypes of the pollen donor. Reference genomes from the parental species are generally derived from other individuals and may therefore differ from the chromosomes inherited by the donor. Intraspecific sequence variation, structural variation and differences in assembly quality can introduce discrepancies that complicate the identification of informative markers and the assignment of haplotype ancestry.</p>
+<p>Distortopia3 therefore uses haplotype assemblies of the pollen donor itself. Parental reference genomes, when required, are used to assign parental ancestry to assembled contigs and establish their genomic coordinates rather than directly represent the donor’s haplotype sequences.</p>
+<p>The accuracy of crossover detection consequently depends on the completeness and correctness of the donor’s haplotype assemblies.</p>
 <section id="sources-of-haplotype-assemblies">
 <h2>Sources of haplotype assemblies<a class="headerlink" href="#sources-of-haplotype-assemblies" title="Link to this heading">¶</a></h2>
-<p><strong>Genome assembly</strong> reconstructs long sequences from overlapping reads, producing continuous reconstructed pieces called <strong>contigs</strong>. Because leaf DNA is diploid, the assembler has to distinguish real differences between the haplotypes from sequencing errors, and the result may be incomplete or fail to keep the two haplotypes separate in places. An analysis can start at three stages.</p>
+<p>Genome assembly reconstructs genomic sequences from overlapping sequencing reads, producing contiguous sequences known as <strong>contigs</strong>. Assembly of a diploid genome requires distinguishing sequence differences between homologous chromosomes from sequencing errors. This process can produce incomplete assemblies or contigs that incorrectly combine sequences from the two haplotypes.</p>
+<p>Distortopia3 supports three starting points, depending on the genomic resources available for the pollen donor.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Starting point</p></th>
@@ -67,65 +68,124 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Two haplotypes you supply, with a contig map, chromosome lengths and parental alignment blocks</p></td>
-<td><p>Used as supplied</p></td>
+<tr class="row-even"><td><p>Two existing haplotype assemblies</p></td>
+<td><p>Uses the supplied assemblies together with their contig map, chromosome lengths and parental alignment blocks.</p></td>
 </tr>
-<tr class="row-odd"><td><p>A primary assembly of the plant that you supply</p></td>
-<td><p>Contigs assigned to a parent</p></td>
+<tr class="row-odd"><td><p>An existing primary assembly of the pollen donor</p></td>
+<td><p>Assigns contigs to parental haplotypes using alignments to two parental reference genomes.</p></td>
 </tr>
-<tr class="row-even"><td><p>Leaf reads only</p></td>
-<td><p>Assembly with hifiasm (default settings, every contig of the primary contig graph <code class="docutils literal notranslate"><span class="pre">bp.p_ctg</span></code>, no phased output), then assignment of contigs to a parent</p></td>
+<tr class="row-even"><td><p>Leaf sequencing reads</p></td>
+<td><p>Constructs a primary assembly using <code class="docutils literal notranslate"><span class="pre">hifiasm</span></code> and subsequently assigns contigs to parental haplotypes.</p></td>
 </tr>
 </tbody>
 </table>
+<p>When constructing an assembly from leaf reads, Distortopia3 runs <code class="docutils literal notranslate"><span class="pre">hifiasm</span></code> with its default settings and retains all contigs from the primary contig graph (<code class="docutils literal notranslate"><span class="pre">bp.p_ctg</span></code>). It does not use the phased assembly outputs.</p>
 </section>
-<section id="assigning-contigs-to-haplotypes">
-<h2>Assigning contigs to haplotypes<a class="headerlink" href="#assigning-contigs-to-haplotypes" title="Link to this heading">¶</a></h2>
-<p>Each contig is assigned to a parent by <strong>alignment</strong> to two parental reference genomes, which finds where the contig’s sequence matches each of them. A contig is assigned to haplotype A or B when that parent holds at least 95% of its aligned bases. Other contigs are labelled <code class="docutils literal notranslate"><span class="pre">mixed</span></code>, or <code class="docutils literal notranslate"><span class="pre">unaligned</span></code> when nothing aligns, and are written to <code class="docutils literal notranslate"><span class="pre">excluded.fa</span></code>. Excluded contigs remain among the sequences to which pollen reads are aligned, so a read from one of them can still be placed there. They provide no markers, and reads placed on them receive no SNP evidence.</p>
-<p>“Haplotype A” therefore refers to the set of contigs assigned to parent A. The references also supply chromosome names, map coordinates, transferred block by block through the alignment, and chromosome ends. A contig’s parent and its position on a chromosome are determined separately.</p>
+<section id="assigning-contigs-to-parental-haplotypes">
+<h2>Assigning contigs to parental haplotypes<a class="headerlink" href="#assigning-contigs-to-parental-haplotypes" title="Link to this heading">¶</a></h2>
+<p>When separate haplotype assemblies are not supplied, Distortopia3 assigns contigs from the primary assembly to parental haplotypes by aligning them against two parental reference genomes.</p>
+<p>A contig is assigned to haplotype A or B when at least 95% of its aligned bases are associated with the corresponding parental reference. Contigs that do not satisfy this criterion are classified as <code class="docutils literal notranslate"><span class="pre">mixed</span></code>, while contigs with no alignments to either parental reference are classified as <code class="docutils literal notranslate"><span class="pre">unaligned</span></code>.</p>
+<p>Both categories are excluded from the haplotype assemblies and written to <code class="docutils literal notranslate"><span class="pre">excluded.fa</span></code>.</p>
+<p>Excluded contigs are nevertheless retained in the reference used for competitive read alignment. This allows reads originating from excluded genomic regions to align to their corresponding sequences rather than potentially being assigned to an incorrect haplotype. Excluded contigs do not contribute informative markers, and reads placed on them receive no SNP evidence.</p>
+<p>Under this procedure, haplotype A comprises the contigs assigned to parent A, and haplotype B comprises those assigned to parent B.</p>
+<section id="establishing-genomic-coordinates">
+<h3>Establishing genomic coordinates<a class="headerlink" href="#establishing-genomic-coordinates" title="Link to this heading">¶</a></h3>
+<p>The parental reference genomes also provide chromosome identities, genomic coordinates and chromosome boundaries.</p>
+<p>Coordinates are transferred from the parental references to the donor’s assembled contigs through individual alignment blocks. Assignment of parental ancestry and determination of chromosomal placement are separate operations: identifying the parental origin of a contig does not, by itself, establish its genomic position.</p>
 <p><img alt="Leaf reads assembled into contigs that are sorted by parent, and two candidate joins, one not judged an error and one judged a misjoin." src="../_images/assembly.png" /></p>
-<p><em>Assignment of contigs to haplotypes (left) and the leaf-read test of a change of parent within a contig (right).</em></p>
+<p><em>Assignment of assembled contigs to parental haplotypes using parental reference genomes (left), and assessment of changes in parental ancestry within individual contigs using leaf-read alignments (right).</em></p>
+</section>
 </section>
 <section id="detecting-potential-assembly-misjoins">
 <h2>Detecting potential assembly misjoins<a class="headerlink" href="#detecting-potential-assembly-misjoins" title="Link to this heading">¶</a></h2>
-<p>An assembly <strong>misjoin</strong> connects sequences that are not contiguous in the plant, for example a stretch of one haplotype to a stretch of the other. Pollen reads aligned near a misjoin can then appear to change ancestry although no molecule in the plant does. The program examines one kind of candidate, a position at which a contig changes parent between two runs of at least 100 kb. Joins within the sequence of one parent and shorter changes are not examined.</p>
-<p>Leaf reads can test such a position. If the assembly is correct there, some reads should extend continuously across it. Across a misjoin, reads instead align separately to one side or the other. When the analysis starts from leaf reads, however, these are the same reads that built the contig, not an independent check on the assembly.</p>
-<p>The absence of a spanning read is informative only if reads would be expected to span the interval. That expectation depends on local depth, read lengths and the length to be spanned. Reads rarely span a long interval, so a long uncovered interval is unremarkable. A short uncovered interval at ample depth can instead make the join suspect. The test uses the following five steps to find and evaluate the shortest uncovered interval around the position.</p>
+<p>An assembly <strong>misjoin</strong> occurs when an assembled sequence incorrectly connects genomic regions that are not contiguous in the individual being sequenced.</p>
+<p>Of particular concern for crossover detection are misjoins that connect sequences originating from different parental haplotypes. A read aligned against an incorrectly assembled haplotype may exhibit an apparent change in ancestry even when the original DNA molecule contains no meiotic crossover.</p>
+<p>Distortopia3 identifies candidate misjoins at transitions between consecutive regions of a contig assigned to different parental origins, provided that both regions extend for at least 100 kb.</p>
+<p>This procedure targets inter-haplotype assembly misjoins. It does not systematically detect misjoins between sequences assigned to the same parental haplotype or ancestry transitions involving shorter regions.</p>
+<section id="evidence-from-leaf-read-alignments">
+<h3>Evidence from leaf-read alignments<a class="headerlink" href="#evidence-from-leaf-read-alignments" title="Link to this heading">¶</a></h3>
+<p>Leaf sequencing reads provide evidence about whether the genomic sequences on either side of a candidate join are contiguous in the pollen donor.</p>
+<p>If the assembly correctly represents the underlying chromosome sequence, some leaf reads should align continuously across the candidate join. If the assembly incorrectly connects non-contiguous sequences, reads originating from either side may instead terminate near the join or align only partially.</p>
+<p>The absence of spanning alignments is informative only when the local sequencing depth and distribution of read lengths indicate that spanning reads should have been observed.</p>
+<p>For example, an interval that is long relative to the available read lengths may lack spanning alignments even when the assembly is correct. Conversely, the absence of spanning alignments across a short interval with substantial sequencing coverage provides stronger evidence of a potential assembly error.</p>
+<p>When the haplotypes are assembled directly from the leaf sequencing reads, the same reads are subsequently used to assess candidate misjoins. This assessment therefore evaluates the consistency of the assembly with its underlying sequencing data rather than providing an independent validation of assembly accuracy.</p>
+</section>
+<section id="assessment-procedure">
+<h3>Assessment procedure<a class="headerlink" href="#assessment-procedure" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 evaluates each candidate misjoin using the following procedure.</p>
 <ol class="arabic simple">
-<li><p>Align the leaf reads to the unsplit contigs. When the program sorts the contigs itself, whether it assembled them from the leaf reads or you supplied a primary assembly, this is the leaf reads’ competitive alignment to all the contigs, which the analysis needs anyway. If a join is then cut, the leaf reads are aligned again to the repaired contigs.</p></li>
-<li><p>Find the shortest interval near the change of parent that no single alignment spans.</p></li>
-<li><p>From the local read depth and read lengths, calculate the number of reads <span class="math notranslate nohighlight">\(E\)</span> expected to span that interval.</p></li>
-<li><p>Because repeated sequence can mislead alignment, repeat the calculation including <strong>secondary alignments</strong>, the other places where a read could also fit.</p></li>
-<li><p>Count the reads whose alignments are <strong>clipped</strong> at the interval, meaning that only part of the read could be aligned there. A pile-up of clipped reads at one point is characteristic of a misjoin.</p></li>
+<li><p><strong>Align leaf reads to the unsplit assembly.</strong> When Distortopia3 performs contig assignment, either from a supplied primary assembly or from an assembly generated using leaf reads, it uses the competitive alignment of leaf reads against all contigs. These alignments are also required by subsequent stages of the analysis.</p></li>
+<li><p><strong>Identify the shortest unspanned interval.</strong> Determine the shortest interval near the transition in parental ancestry that is not spanned by any individual alignment.</p></li>
+<li><p><strong>Estimate the expected number of spanning reads.</strong> Calculate the number of reads expected to span this interval given the local sequencing depth, read-length distribution and interval length.</p></li>
+<li><p><strong>Account for alternative alignments.</strong> Repeat the calculation after including secondary alignments, which represent alternative genomic placements of individual reads. This provides an assessment of whether repetitive sequence or ambiguous alignment contributes to the apparent absence of spanning reads.</p></li>
+<li><p><strong>Quantify clipped alignments.</strong> Count reads whose alignments are clipped near the unspanned interval. A concentration of clipped alignments indicates that multiple reads terminate at approximately the same position, providing additional evidence of a potential misjoin.</p></li>
 </ol>
+<p>If a contig is subsequently split to repair a confirmed misjoin, the leaf reads are realigned against the repaired assembly.</p>
+</section>
+<section id="classification-of-candidate-misjoins">
+<h3>Classification of candidate misjoins<a class="headerlink" href="#classification-of-candidate-misjoins" title="Link to this heading">¶</a></h3>
+<p>Each candidate join is assigned one of three classifications according to the expected number of spanning reads, the distribution of clipped alignments and local mapping quality.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Decision</p></th>
-<th class="head"><p>Meaning</p></th>
-<th class="head"><p>Conditions</p></th>
+<tr class="row-odd"><th class="head"><p>Classification</p></th>
+<th class="head"><p>Interpretation</p></th>
+<th class="head"><p>Criteria</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">confirmed</span></code></p></td>
-<td><p>judged a misjoin</p></td>
-<td><p><span class="math notranslate nohighlight">\(E \ge 10\)</span> in both calculations, and at least <code class="docutils literal notranslate"><span class="pre">max(5,</span> <span class="pre">10%</span> <span class="pre">of</span> <span class="pre">expected</span> <span class="pre">depth)</span></code> reads clipped at the interval</p></td>
+<td><p>The available evidence supports an assembly misjoin.</p></td>
+<td><p>At least 10 expected spanning reads in both calculations, together with at least <code class="docutils literal notranslate"><span class="pre">max(5,</span> <span class="pre">10%</span> <span class="pre">of</span> <span class="pre">expected</span> <span class="pre">depth)</span></code> reads clipped at the interval.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">supported</span></code></p></td>
-<td><p>not judged a misjoin</p></td>
-<td><p><span class="math notranslate nohighlight">\(E &lt; 10\)</span>, no such pile-up, and median <strong>mapping quality</strong> (the aligner’s confidence that a read is correctly placed) of at least 20 over the position</p></td>
+<td><p>The available evidence does not support classification as a misjoin.</p></td>
+<td><p>Fewer than 10 expected spanning reads in the calculation from primary alignments, absence of the specified concentration of clipped alignments, and median mapping quality of at least 20 across the candidate position.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inconclusive</span></code></p></td>
-<td><p>not decided</p></td>
-<td><p>everything else, including missing leaf reads</p></td>
+<td><p>The available evidence is insufficient to assign either classification.</p></td>
+<td><p>All remaining cases, including those for which leaf-read data are unavailable.</p></td>
 </tr>
 </tbody>
 </table>
-<p>The decision does not count the reads that do span the position. A position can be <code class="docutils literal notranslate"><span class="pre">supported</span></code> where coverage is so low that few spanning reads would be expected, so <code class="docutils literal notranslate"><span class="pre">supported</span></code> indicates a lack of evidence against the join rather than a demonstration that it is correct.</p>
+<p>Mapping quality is an alignment-derived measure of confidence in the genomic placement of a read.</p>
+<p>The classification procedure does not explicitly use the number of reads observed to span the candidate position. Consequently, a join may be classified as <code class="docutils literal notranslate"><span class="pre">supported</span></code> in a region where sequencing coverage is insufficient to expect many spanning reads.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">supported</span></code> classification should therefore be interpreted as an absence of sufficient evidence for a misjoin rather than positive confirmation that the assembly is correct.</p>
+</section>
 </section>
 <section id="optional-repair-of-confirmed-misjoins">
 <h2>Optional repair of confirmed misjoins<a class="headerlink" href="#optional-repair-of-confirmed-misjoins" title="Link to this heading">¶</a></h2>
-<p><strong>By default no contig is split</strong>, and a confirmed misjoin is recorded as <code class="docutils literal notranslate"><span class="pre">review_only</span></code>. Splitting requires <code class="docutils literal notranslate"><span class="pre">repair_joins</span> <span class="pre">=</span> <span class="pre">true</span></code> and acceptable behaviour of the same test at control positions chosen at random, where it should mostly find correctly assembled sequence. The controls require at least 100 positions. Each is tested with intervals of several widths, and among those up to 30 kb wide at most 2.5% of tests may be judged <code class="docutils literal notranslate"><span class="pre">confirmed</span></code> and at least 80% must be <code class="docutils literal notranslate"><span class="pre">supported</span></code>. If a misjoin is confirmed, repair was requested and the controls fail, the analysis stops.</p>
-<p>Assigning contigs to parents catches only some misjoins. A contig with more than 5% of its aligned bases from the other parent is excluded whatever the test decides, but a smaller misplaced block, which can be hundreds of kilobases in a large contig, stays in its haplotype unless the contig is split. For supplied haplotypes the test only reports unless <code class="docutils literal notranslate"><span class="pre">repair_joins</span> <span class="pre">=</span> <span class="pre">true</span></code>, in which case a successful repair replaces your haplotype files, contig map and alignment blocks within the analysis.</p>
+<p>By default, Distortopia3 does not modify the haplotype assemblies in response to confirmed misjoins. Confirmed candidates are instead recorded with the action <code class="docutils literal notranslate"><span class="pre">review_only</span></code>.</p>
+<p>Automatic repair can be enabled by setting:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">repair_joins</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</pre></div>
+</div>
+<p>Before splitting a confirmed misjoin, Distortopia3 evaluates the behaviour of the misjoin detection procedure at randomly selected control positions. These positions provide a reference against which the frequency of misjoin classifications can be assessed in genomic regions not selected on the basis of ancestry transitions.</p>
+<p>At least 100 control positions are required. Each position is evaluated using intervals of several widths. Among tests involving intervals no greater than 30 kb, the following criteria must be satisfied:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Control assessment</p></th>
+<th class="head text-right"><p>Required outcome</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Proportion of tests classified as <code class="docutils literal notranslate"><span class="pre">confirmed</span></code></p></td>
+<td class="text-right"><p>No greater than 2.5%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Proportion of tests classified as <code class="docutils literal notranslate"><span class="pre">supported</span></code></p></td>
+<td class="text-right"><p>At least 80%</p></td>
+</tr>
+</tbody>
+</table>
+<p>These criteria assess whether the misjoin detection procedure produces an acceptable distribution of classifications at randomly selected genomic positions.</p>
+<p>If a candidate misjoin is confirmed, automatic repair has been requested, and the control assessments fail, Distortopia3 stops the analysis rather than modifying the assembly.</p>
+<section id="relationship-between-contig-assignment-and-misjoin-repair">
+<h3>Relationship between contig assignment and misjoin repair<a class="headerlink" href="#relationship-between-contig-assignment-and-misjoin-repair" title="Link to this heading">¶</a></h3>
+<p>Assignment of contigs to parental haplotypes provides a preliminary safeguard against inter-haplotype assembly misjoins.</p>
+<p>A contig containing more than 5% of its aligned sequence from the alternative parent is excluded from the haplotype assemblies, regardless of the outcome of the misjoin assessment.</p>
+<p>However, a contig that satisfies the 95% parental assignment criterion may still contain a substantial segment originating from the alternative haplotype. In a sufficiently long contig, such a segment may extend for hundreds of kilobases without preventing assignment to the predominant parental haplotype.</p>
+<p>Misjoin detection and repair therefore provide an additional means of identifying and removing incorrectly joined segments that would otherwise remain within the haplotype assemblies.</p>
+<p>When existing haplotype assemblies are supplied, Distortopia3 reports candidate misjoins without modifying the assemblies unless automatic repair is enabled. Successful repair produces updated haplotype assemblies, contig maps and parental alignment blocks for use in subsequent analysis stages. The original input files remain unchanged.</p>
+</section>
 </section>
 </section>
 
@@ -133,8 +193,8 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="index.html"><span>Previous</span>Calculations</a>
-      <a class="next" href="markers-and-read-evidence.html"><span>Next</span>Markers and read evidence</a>
+      <a class="previous" href="index.html"><span>Previous</span>Statistical and computational methods</a>
+      <a class="next" href="markers-and-read-evidence.html"><span>Next</span>Markers and read-level evidence</a>
     </nav>
     
   </main>
@@ -144,9 +204,20 @@
     <ul>
 <li><a class="reference internal" href="#">Haplotype assemblies and misjoins</a><ul>
 <li><a class="reference internal" href="#sources-of-haplotype-assemblies">Sources of haplotype assemblies</a></li>
-<li><a class="reference internal" href="#assigning-contigs-to-haplotypes">Assigning contigs to haplotypes</a></li>
-<li><a class="reference internal" href="#detecting-potential-assembly-misjoins">Detecting potential assembly misjoins</a></li>
-<li><a class="reference internal" href="#optional-repair-of-confirmed-misjoins">Optional repair of confirmed misjoins</a></li>
+<li><a class="reference internal" href="#assigning-contigs-to-parental-haplotypes">Assigning contigs to parental haplotypes</a><ul>
+<li><a class="reference internal" href="#establishing-genomic-coordinates">Establishing genomic coordinates</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#detecting-potential-assembly-misjoins">Detecting potential assembly misjoins</a><ul>
+<li><a class="reference internal" href="#evidence-from-leaf-read-alignments">Evidence from leaf-read alignments</a></li>
+<li><a class="reference internal" href="#assessment-procedure">Assessment procedure</a></li>
+<li><a class="reference internal" href="#classification-of-candidate-misjoins">Classification of candidate misjoins</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#optional-repair-of-confirmed-misjoins">Optional repair of confirmed misjoins</a><ul>
+<li><a class="reference internal" href="#relationship-between-contig-assignment-and-misjoin-repair">Relationship between contig assignment and misjoin repair</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

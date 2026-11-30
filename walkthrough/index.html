@@ -16,7 +16,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Biological basis and data requirements" href="problem.html" />
-    <link rel="prev" title="Saved results and disk space" href="../guide/storage.html" /> 
+    <link rel="prev" title="Managing results and disk space" href="../guide/storage.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -54,15 +54,16 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="how-it-works">
 <h1>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h1>
-<p>These pages follow one invented pollen read from a possible crossover to a recombination map. They introduce the calculations with worked numbers; the calculation pages give the full rules. Read the pages in order.</p>
+<p>This walkthrough introduces the biological principles and statistical methods underlying crossover detection in Distortopia3. Using a synthetic pollen sequencing read as a worked example, it illustrates how haplotype-specific sequence variation provides evidence of meiotic recombination, how the model distinguishes genuine crossovers from technical artifacts, and how individual read probabilities are used to estimate recombination rates along chromosomes.</p>
+<p>The seven sections follow the analytical workflow, introducing the statistical concepts through numerical examples. A formal description of the model, its assumptions and validation criteria is provided in the <a class="reference internal" href="../method/index.html"><span class="std std-doc">Statistical methods</span></a> section.</p>
 <ol class="arabic simple cards">
-<li><p><a class="reference internal" href="problem.html"><span class="std std-doc">Biological basis and data requirements</span></a> Why a change of haplotype within a read can reveal a crossover.</p></li>
-<li><p><a class="reference internal" href="meiosis.html"><span class="std std-doc">Sampling meiotic crossovers in pollen</span></a> How crossovers arise in meiosis and why pollen samples them.</p></li>
-<li><p><a class="reference internal" href="reading-ancestry.html"><span class="std std-doc">Inferring haplotype ancestry</span></a> Reading which haplotype each part of a read came from.</p></li>
-<li><p><a class="reference internal" href="other-explanations.html"><span class="std std-doc">Sources of false crossover evidence</span></a> What else can make a read change haplotype.</p></li>
-<li><p><a class="reference internal" href="weighing.html"><span class="std std-doc">Probabilistic inference of crossovers</span></a> How the competing explanations are weighed.</p></li>
-<li><p><a class="reference internal" href="checking.html"><span class="std std-doc">Validation and confidence labels</span></a> Testing the model on constructed controls.</p></li>
-<li><p><a class="reference internal" href="maps.html"><span class="std std-doc">Recombination maps</span></a> Turning read probabilities into rates along chromosomes.</p></li>
+<li><p><a class="reference internal" href="problem.html"><span class="std std-doc">Biological basis and data requirements</span></a> The principles of crossover detection from long-read sequencing and the data required to distinguish parental haplotypes.</p></li>
+<li><p><a class="reference internal" href="meiosis.html"><span class="std std-doc">Sampling meiotic crossovers in pollen</span></a> The formation of recombinant chromosomes during meiosis and their representation in pooled pollen sequencing data.</p></li>
+<li><p><a class="reference internal" href="reading-ancestry.html"><span class="std std-doc">Inferring haplotype ancestry</span></a> Using SNPs and haplotype-specific k-mers to infer the parental ancestry of sequence segments within individual reads.</p></li>
+<li><p><a class="reference internal" href="other-explanations.html"><span class="std std-doc">Sources of false crossover evidence</span></a> How assembly errors, sequencing errors, ambiguous alignments and chimeric molecules can produce apparent changes in haplotype ancestry.</p></li>
+<li><p><a class="reference internal" href="weighing.html"><span class="std std-doc">Probabilistic inference of crossovers</span></a> Integrating sequence evidence and evaluating alternative explanations to estimate the probability that a read contains a genuine crossover.</p></li>
+<li><p><a class="reference internal" href="checking.html"><span class="std std-doc">Validation and confidence labels</span></a> Evaluating model performance using control reads and establishing criteria for confidence classification.</p></li>
+<li><p><a class="reference internal" href="maps.html"><span class="std std-doc">Recombination maps</span></a> Combining crossover probabilities, breakpoint positions and callable sequence exposure to estimate the genomic distribution of recombination.</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 </div>
@@ -72,7 +73,7 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="../guide/storage.html"><span>Previous</span>Saved results and disk space</a>
+      <a class="previous" href="../guide/storage.html"><span>Previous</span>Managing results and disk space</a>
       <a class="next" href="problem.html"><span>Next</span>Biological basis and data requirements</a>
     </nav>
     

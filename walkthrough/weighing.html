@@ -56,89 +56,179 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="probabilistic-inference-of-crossovers">
 <h1>Probabilistic inference of crossovers<a class="headerlink" href="#probabilistic-inference-of-crossovers" title="Link to this heading">¶</a></h1>
-<p>Choosing among the explanations requires two quantities for each of them. The <strong>prior</strong> probability is how probable an explanation is before the read’s markers and positions are considered, and it reflects how often that kind of event occurs. The <strong>likelihood</strong> is the probability of observing this read’s evidence if the explanation were true. A rare explanation can fit a read well and still be less probable than a common explanation that fits it less well.</p>
+<p>A change in haplotype ancestry within a pollen read may result from meiotic recombination or from several alternative processes. Determining which explanation is most probable requires information about both the frequency of each process and its ability to account for the observed sequence evidence.</p>
+<p>Distortopia3 combines these two sources of information using Bayesian inference. For each competing explanation, the <strong>prior probability</strong> describes how probable that explanation is before considering the marker observations and genomic placement of the read. The <strong>likelihood</strong> describes how probable the observed evidence would be if that explanation were true.</p>
+<p>Combining the prior probability and likelihood yields the <strong>posterior probability</strong> of each explanation. An explanation that accounts well for the observed evidence may nevertheless receive a low posterior probability if the process responsible for that evidence occurs sufficiently infrequently.</p>
 <section id="prior-probabilities">
 <h2>Prior probabilities<a class="headerlink" href="#prior-probabilities" title="Link to this heading">¶</a></h2>
-<p>Crossovers are rare, so the prior probability of a crossover on any particular read is small. It increases with the length of sequence between the read’s first and last markers, because a longer stretch offers more opportunity for an exchange. With an invented crossover rate, the prior for the example read is about 3 in 10,000. Every other explanation has its own rate, and the no-event explanation takes nearly all of the remaining probability.</p>
-<p>Priors can be stated as <strong>weights</strong> relative to a weight of 1 for the no-event explanation. The weights need not add to 1, because the last step of the calculation divides by their total.</p>
+<p>The probability that a randomly sampled pollen read spans a meiotic crossover is small. However, this probability increases with the length of sequence between the first and last informative markers, because a longer interval provides more opportunity for a crossover to occur.</p>
+<p>For the example read, suppose that the underlying crossover rate gives a prior probability of approximately three in 10,000. The alternative explanations have their own prior probabilities, determined by the frequencies of the processes they represent. Because most sequencing reads contain neither a crossover nor another event that produces a change in haplotype ancestry, the no-event explanation receives the largest prior probability.</p>
+<p>For computational convenience, the prior probabilities can be expressed as relative weights, assigning a weight of 1 to the no-event explanation. These weights do not need to sum to 1 because the posterior probabilities are normalized during the final calculation.</p>
 </section>
-<section id="likelihood-of-the-marker-pattern">
-<h2>Likelihood of the marker pattern<a class="headerlink" href="#likelihood-of-the-marker-pattern" title="Link to this heading">¶</a></h2>
-<p>Suppose that each marker reports the wrong haplotype with probability 0.01, independently of the others. Two particular markers are then both wrong with probability 0.01 × 0.01 = 0.0001, and the probability of a whole pattern is the product of the probabilities for its markers. If no event occurred and the read came from haplotype A, the first four markers are correct and the last three wrong, which gives</p>
+<section id="likelihood-of-the-marker-observations">
+<h2>Likelihood of the marker observations<a class="headerlink" href="#likelihood-of-the-marker-observations" title="Link to this heading">¶</a></h2>
+<p>The likelihood of a particular sequence of marker observations depends on the ancestry expected under each explanation and the probability that individual markers report the incorrect haplotype.</p>
+<p>Recall that the example read contains seven markers with the following pattern:</p>
+<p><strong>A A A A B B B</strong></p>
+<p>For this illustrative calculation, assume that each marker reports the incorrect haplotype with probability 0.01 and that marker errors occur independently. The probability of observing a correct marker is therefore 0.99.</p>
+<p>Under these assumptions, the probability of observing a particular sequence of markers is the product of the probabilities of the individual observations.</p>
+<section id="no-event-explanation">
+<h3>No-event explanation<a class="headerlink" href="#no-event-explanation" title="Link to this heading">¶</a></h3>
+<p>Under the no-event explanation, the entire read originates from a single haplotype.</p>
+<p>If the read originates from haplotype A, the first four markers are correct and the final three are erroneous. The likelihood of observing this pattern is therefore:</p>
 <div class="math notranslate nohighlight">
-\[0.99^4 \times 0.01^3 \approx 0.000001.\]</div>
-<p>If the read came from haplotype B, four markers are wrong, which gives about 0.00000001. The haplotype of origin is unknown and either is equally probable beforehand, so the likelihood of the no-event explanation is the average, about 0.0000005.</p>
-<p>A crossover between the fourth and fifth markers accounts for all seven markers as correct,</p>
+\[0.99^4 \times 0.01^3
+\approx 9.61 \times 10^{-7}.\]</div>
+<p>Alternatively, if the read originates from haplotype B, the first four markers are erroneous and the final three are correct:</p>
 <div class="math notranslate nohighlight">
-\[0.99^7 \approx 0.93.\]</div>
-<p>The breakpoint could instead lie in any other interval between neighbouring markers, and the read could begin on either haplotype. The likelihood of a crossover therefore averages over these possibilities. Assuming one crossover rate along the read, the 450-base interval receives weight 450/12,900, or about 0.035, of the span between the first and last markers. Starting on A has weight 0.5, so this interval contributes approximately 0.035 × 0.5 × 0.93 = 0.0163. Adding the other intervals and the possibility of starting on B gives about 0.018. Conditional on a crossover, the 450-base interval holds about 90% of the probability for the <a class="reference internal" href="../method/model-and-fitting.html#breakpoint-intervals"><span class="std std-ref">breakpoint position</span></a>.</p>
+\[0.01^4 \times 0.99^3
+\approx 9.70 \times 10^{-9}.\]</div>
+<p>Because the haplotype of origin is unknown, and assuming that either haplotype is equally probable, the likelihood of the no-event explanation is the average of these two probabilities:</p>
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{no\ event}}
+=
+\frac{0.99^4 \times 0.01^3
++0.01^4 \times 0.99^3}{2}
+\approx 4.85 \times 10^{-7}.\]</div>
+<p>The observed marker pattern is therefore highly improbable under the no-event explanation when marker errors occur independently.</p>
 </section>
-<section id="likelihood-of-the-positions">
-<h2>Likelihood of the positions<a class="headerlink" href="#likelihood-of-the-positions" title="Link to this heading">¶</a></h2>
-<p>The position of the far side contributes a second likelihood, the probability of that placement under each explanation. It is high under a crossover when the far side lies at the predicted position, and low under a library chimera, which joins molecules without regard to homology. The no-event and error-stretch explanations share one value, because under both the whole molecule comes from one haplotype. The program estimates these probabilities from control reads and leaf reads, and the values used here are invented.</p>
+<section id="crossover-explanation">
+<h3>Crossover explanation<a class="headerlink" href="#crossover-explanation" title="Link to this heading">¶</a></h3>
+<p>A crossover occurring between the fourth and fifth markers would produce the observed change from haplotype A to haplotype B without requiring any marker errors.</p>
+<p>For a crossover in this interval, with the read beginning on haplotype A, the probability of observing all seven markers correctly is:</p>
+<div class="math notranslate nohighlight">
+\[0.99^7 \approx 0.932.\]</div>
+<p>However, before examining the marker observations, the crossover could have occurred in any interval between consecutive markers, and the read could have begun on either haplotype. The likelihood of the crossover explanation must therefore account for all these possibilities rather than considering only the breakpoint interval that best fits the observations.</p>
+<p>Assuming a constant crossover rate along the marker-spanned portion of the read, the probability that a crossover occurs within a particular interval is proportional to its length.</p>
+<p>The first and last markers span 12,900 bp. The interval between the fourth and fifth markers is 450 bp long, giving it a conditional probability of:</p>
+<div class="math notranslate nohighlight">
+\[\frac{450}{12{,}900}\approx 0.0349.\]</div>
+<p>Assuming that the read is equally likely to begin on either haplotype, the contribution of a crossover in this interval, beginning on haplotype A, to the overall marker likelihood is:</p>
+<div class="math notranslate nohighlight">
+\[\frac{450}{12{,}900}
+\times 0.5
+\times 0.99^7
+\approx 0.0163.\]</div>
+<p>Crossovers in other intervals can also produce the observed marker pattern, although they require one or more erroneous marker observations. Their contributions are therefore smaller.</p>
+<p>Summing the contributions from all possible breakpoint intervals and both starting haplotypes gives an overall marker likelihood of approximately:</p>
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{crossover}}\approx 0.018.\]</div>
 </section>
-<section id="posterior-probability">
-<h2>Posterior probability<a class="headerlink" href="#posterior-probability" title="Link to this heading">¶</a></h2>
-<p>The <strong>posterior probability</strong> of an explanation combines its prior with its likelihoods. Each prior weight is multiplied by the marker and position likelihoods, and each product is divided by the sum of all the products.</p>
+<section id="estimating-the-breakpoint-position">
+<h3>Estimating the breakpoint position<a class="headerlink" href="#estimating-the-breakpoint-position" title="Link to this heading">¶</a></h3>
+<p>The relative contributions of the individual breakpoint intervals also provide information about the location of the crossover.</p>
+<p>Conditional on a crossover having occurred, the probability that its breakpoint lies within the 450-bp interval between the fourth and fifth markers is approximately:</p>
+<div class="math notranslate nohighlight">
+\[\frac{0.0163}{0.018}\approx 0.90.\]</div>
+<p>Thus, if the read contains a crossover, approximately 90% of the probability associated with its breakpoint location falls within this interval.</p>
+<p>This is distinct from the probability that the read contains a crossover in the first place. The former describes uncertainty about the location of a crossover, conditional on its occurrence; the latter describes uncertainty about whether a crossover occurred at all.</p>
+<p>See <a class="reference internal" href="../method/model-and-fitting.html#breakpoint-intervals"><span class="std std-ref">Breakpoint intervals</span></a> for the formal calculation.</p>
+</section>
+</section>
+<section id="likelihood-of-genomic-placement">
+<h2>Likelihood of genomic placement<a class="headerlink" href="#likelihood-of-genomic-placement" title="Link to this heading">¶</a></h2>
+<p>Marker observations provide evidence of changes in haplotype ancestry, but they do not establish whether the corresponding read segments originate from homologous genomic positions.</p>
+<p>Distortopia3 therefore incorporates a second component of the likelihood based on the observed placement of the far side of the read relative to its predicted position.</p>
+<p>Under the crossover explanation, close correspondence between the predicted and observed positions is expected because meiotic recombination exchanges homologous chromosome segments.</p>
+<p>Under the library chimera explanation, the joined DNA fragments need not originate from corresponding genomic regions. Close positional correspondence is therefore generally less probable.</p>
+<p>The no-event and error-stretch explanations share the same placement likelihood because both assume that the underlying DNA molecule originates from a single haplotype.</p>
+<p>Distortopia3 estimates the placement probabilities associated with these explanations using leaf and control reads. The numerical values used in the following example are illustrative rather than empirically estimated.</p>
+</section>
+<section id="calculating-posterior-probabilities">
+<h2>Calculating posterior probabilities<a class="headerlink" href="#calculating-posterior-probabilities" title="Link to this heading">¶</a></h2>
+<p>The posterior probability of an explanation depends on its prior weight, the likelihood of the observed marker pattern and the likelihood of the observed genomic placement.</p>
+<p>For each explanation <span class="math notranslate nohighlight">\(H_i\)</span>, Distortopia3 calculates an unnormalized probability by multiplying these three quantities:</p>
+<div class="math notranslate nohighlight">
+\[w_i L_{\mathrm{markers},i}L_{\mathrm{placement},i},\]</div>
+<p>where <span class="math notranslate nohighlight">\(w_i\)</span> is the prior weight of explanation <span class="math notranslate nohighlight">\(H_i\)</span>.</p>
+<p>The posterior probability is obtained by dividing this product by the sum of the corresponding products across all competing explanations:</p>
+<div class="math notranslate nohighlight">
+\[P(H_i\mid D)=
+\frac{
+w_i L_{\mathrm{markers},i}L_{\mathrm{placement},i}
+}{
+\displaystyle\sum_j
+w_j L_{\mathrm{markers},j}L_{\mathrm{placement},j}
+},\]</div>
+<p>where <span class="math notranslate nohighlight">\(D\)</span> represents the observed evidence.</p>
+<p>The following table illustrates this calculation for the example read.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Explanation</p></th>
-<th class="head"><p>Prior weight</p></th>
-<th class="head"><p>Markers</p></th>
-<th class="head"><p>Positions</p></th>
-<th class="head"><p>Product</p></th>
-<th class="head"><p>Posterior</p></th>
+<th class="head text-right"><p>Prior weight</p></th>
+<th class="head text-right"><p>Marker likelihood</p></th>
+<th class="head text-right"><p>Placement likelihood</p></th>
+<th class="head text-right"><p>Unnormalized probability</p></th>
+<th class="head text-right"><p>Posterior probability</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Crossover</p></td>
-<td><p>0.0003</p></td>
-<td><p>0.018</p></td>
-<td><p>0.9</p></td>
-<td><p>0.0000049</p></td>
-<td><p><strong>0.84</strong></p></td>
+<td class="text-right"><p>0.0003</p></td>
+<td class="text-right"><p>0.018</p></td>
+<td class="text-right"><p>0.90</p></td>
+<td class="text-right"><p>4.86 × 10⁻⁶</p></td>
+<td class="text-right"><p><strong>0.84</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p>Leaf-like switch</p></td>
-<td><p>0.00003</p></td>
-<td><p>0.018</p></td>
-<td><p>0.9</p></td>
-<td><p>0.00000049</p></td>
-<td><p>0.08</p></td>
+<td class="text-right"><p>0.00003</p></td>
+<td class="text-right"><p>0.018</p></td>
+<td class="text-right"><p>0.90</p></td>
+<td class="text-right"><p>4.86 × 10⁻⁷</p></td>
+<td class="text-right"><p>0.08</p></td>
 </tr>
 <tr class="row-even"><td><p>Library chimera</p></td>
-<td><p>0.0002</p></td>
-<td><p>0.018</p></td>
-<td><p>0.02</p></td>
-<td><p>0.00000007</p></td>
-<td><p>0.01</p></td>
+<td class="text-right"><p>0.0002</p></td>
+<td class="text-right"><p>0.018</p></td>
+<td class="text-right"><p>0.02</p></td>
+<td class="text-right"><p>7.20 × 10⁻⁸</p></td>
+<td class="text-right"><p>0.01</p></td>
 </tr>
 <tr class="row-odd"><td><p>Error stretch</p></td>
-<td><p>0.0005</p></td>
-<td><p>0.003</p></td>
-<td><p>0.2</p></td>
-<td><p>0.0000003</p></td>
-<td><p>0.05</p></td>
+<td class="text-right"><p>0.0005</p></td>
+<td class="text-right"><p>0.003</p></td>
+<td class="text-right"><p>0.20</p></td>
+<td class="text-right"><p>3.00 × 10⁻⁷</p></td>
+<td class="text-right"><p>0.05</p></td>
 </tr>
 <tr class="row-even"><td><p>No event</p></td>
-<td><p>1</p></td>
-<td><p>0.0000005</p></td>
-<td><p>0.2</p></td>
-<td><p>0.0000001</p></td>
-<td><p>0.02</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>0.0000005</p></td>
+<td class="text-right"><p>0.20</p></td>
+<td class="text-right"><p>1.00 × 10⁻⁷</p></td>
+<td class="text-right"><p>0.02</p></td>
 </tr>
 </tbody>
 </table>
-<p>The short tract and unresolved explanations contribute negligibly to this read and are omitted. The error stretch has a far higher marker likelihood than the no-event explanation because errors within a stretch occur together, which makes three consecutive wrong markers much more probable than three independent errors.</p>
-<p>The crossover’s posterior, <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, is 0.84. If the model and its estimated rates are correct, about 84 of every 100 reads with this evidence contain a crossover.</p>
+<p>The short-tract and unresolved explanations make negligible contributions in this example and are omitted.</p>
+<p>The marker likelihood of the error-stretch explanation is substantially greater than that of the no-event explanation. Unlike independent marker errors, errors within a stretch are correlated. Three consecutive incorrect markers are therefore more probable under an error stretch than under the no-event explanation.</p>
+<p>The posterior probability of the crossover explanation, reported by Distortopia3 as <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, is approximately 0.84.</p>
+<p>If the model adequately describes the processes generating the observed evidence and their frequencies are correctly estimated, approximately 84% of reads assigned this probability would be expected to contain genuine meiotic crossovers.</p>
 </section>
 <section id="influence-of-event-frequencies">
 <h2>Influence of event frequencies<a class="headerlink" href="#influence-of-event-frequencies" title="Link to this heading">¶</a></h2>
-<p>The no-event explanation has by far the largest prior, yet three wrong markers are so improbable under it that its posterior is small. Most of the probability therefore falls to explanations that can produce a change. A leaf-like switch predicts the same markers and positions as a crossover, so nothing on the read separates the two, and their posteriors stay in the ratio of their priors, 10 to 1. Of the probability they share, the crossover receives 10/11.</p>
-<p>The frequency of an artefact in a particular library also changes the result. If this library produced chimeras ten times as often, the chimera’s prior weight would be 0.002 instead of 0.0002, and <code class="docutils literal notranslate"><span class="pre">p_co</span></code> would fall to 0.75. Chimera frequencies are estimated separately for each library for this reason.</p>
+<p>The posterior probabilities illustrate how the observed evidence modifies the prior probabilities of the competing explanations.</p>
+<p>Although the no-event explanation has a much larger prior weight than any alternative, three consecutive incorrect markers are highly improbable under its assumption of independent marker errors. Consequently, it receives only a small proportion of the posterior probability.</p>
+<p>The crossover and leaf-like switch explanations, by contrast, have identical marker and placement likelihoods. The observed evidence cannot distinguish them, so the relative probabilities assigned to these explanations depend entirely on their prior weights.</p>
+<p>In this example, the prior weight of the crossover explanation is ten times that of the leaf-like switch. Consequently, the crossover explanation receives 10/11 of the posterior probability assigned collectively to these two explanations.</p>
+<section id="influence-of-library-specific-chimera-frequencies">
+<h3>Influence of library-specific chimera frequencies<a class="headerlink" href="#influence-of-library-specific-chimera-frequencies" title="Link to this heading">¶</a></h3>
+<p>The same pattern of sequence evidence may provide different levels of support for a crossover in different sequencing libraries.</p>
+<p>Suppose that the example read originated from a library in which chimeric molecules occurred ten times more frequently. Increasing the prior weight of the library chimera explanation from 0.0002 to 0.002, while leaving the other quantities unchanged, would reduce the posterior crossover probability from approximately 0.84 to 0.75.</p>
+<p>The marker observations and genomic placement have not changed. Instead, the increased frequency of chimeric molecules makes the chimera explanation more probable relative to the crossover explanation.</p>
+<p>Distortopia3 therefore estimates chimera frequencies separately for each pollen sequencing library.</p>
 </section>
-<section id="estimation-of-event-frequencies">
-<h2>Estimation of event frequencies<a class="headerlink" href="#estimation-of-event-frequencies" title="Link to this heading">¶</a></h2>
-<p>The priors depend on frequencies, such as the crossover rate per base, that are not known in advance. They can be estimated without classifying any individual read. Each explanation predicts how often each kind of evidence should appear, and the program chooses the rates under which the whole collection of pollen reads is most probable. A collection with many crossover-like reads supports a higher crossover rate than one with few, as the <a class="reference internal" href="../method/model-and-fitting.html#estimating-rates"><span class="std std-ref">fitting procedure</span></a> sets out. Leaf and control reads supply other rates and error patterns.</p>
+</section>
+<section id="estimating-event-frequencies">
+<h2>Estimating event frequencies<a class="headerlink" href="#estimating-event-frequencies" title="Link to this heading">¶</a></h2>
+<p>The preceding calculations assume that the frequencies of crossovers and alternative events are known. In practice, several of these quantities, including the underlying crossover rate per base, must be estimated from the sequencing data.</p>
+<p>These frequencies can be estimated without first assigning individual reads to particular explanations.</p>
+<p>Each explanation predicts a distribution of possible marker observations and genomic placements. The relative frequencies of the explanations determine how these distributions are combined to describe the evidence observed across the entire collection of reads.</p>
+<p>Distortopia3 estimates the event frequencies by identifying the parameter values under which the observed collection of pollen reads has the greatest likelihood.</p>
+<p>For example, all else being equal, a collection containing many reads with the marker patterns and positional correspondence expected of crossovers will support a higher estimated crossover rate than a collection containing few such reads.</p>
+<p>Leaf and control sequencing data provide additional information about marker error rates, placement likelihoods and the frequencies of alternative events. These data help constrain the model so that an abundance of crossover-like reads is not necessarily attributed to meiotic recombination.</p>
+<p>Once the model parameters have been estimated, Distortopia3 uses them to calculate the posterior probabilities of the competing explanations for individual pollen reads.</p>
+<p>See <a class="reference internal" href="../method/model-and-fitting.html#estimation-of-crossover-rates-and-pollen-specific-parameters"><span class="std std-ref">Estimating rates</span></a> for a formal description of the fitting procedure.</p>
 </section>
 </section>
 
@@ -157,11 +247,19 @@
     <ul>
 <li><a class="reference internal" href="#">Probabilistic inference of crossovers</a><ul>
 <li><a class="reference internal" href="#prior-probabilities">Prior probabilities</a></li>
-<li><a class="reference internal" href="#likelihood-of-the-marker-pattern">Likelihood of the marker pattern</a></li>
-<li><a class="reference internal" href="#likelihood-of-the-positions">Likelihood of the positions</a></li>
-<li><a class="reference internal" href="#posterior-probability">Posterior probability</a></li>
-<li><a class="reference internal" href="#influence-of-event-frequencies">Influence of event frequencies</a></li>
-<li><a class="reference internal" href="#estimation-of-event-frequencies">Estimation of event frequencies</a></li>
+<li><a class="reference internal" href="#likelihood-of-the-marker-observations">Likelihood of the marker observations</a><ul>
+<li><a class="reference internal" href="#no-event-explanation">No-event explanation</a></li>
+<li><a class="reference internal" href="#crossover-explanation">Crossover explanation</a></li>
+<li><a class="reference internal" href="#estimating-the-breakpoint-position">Estimating the breakpoint position</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#likelihood-of-genomic-placement">Likelihood of genomic placement</a></li>
+<li><a class="reference internal" href="#calculating-posterior-probabilities">Calculating posterior probabilities</a></li>
+<li><a class="reference internal" href="#influence-of-event-frequencies">Influence of event frequencies</a><ul>
+<li><a class="reference internal" href="#influence-of-library-specific-chimera-frequencies">Influence of library-specific chimera frequencies</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#estimating-event-frequencies">Estimating event frequencies</a></li>
 </ul>
 </li>
 </ul>

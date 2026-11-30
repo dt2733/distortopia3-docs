@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Validation and labels &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Validation and confidence labels &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -17,8 +17,8 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Rates and maps" href="rates-and-maps.html" />
-    <link rel="prev" title="Probabilities and uncertainty" href="probabilities-and-uncertainty.html" /> 
+    <link rel="next" title="Recombination rate estimation and mapping" href="rates-and-maps.html" />
+    <link rel="prev" title="Posterior probabilities and uncertainty" href="probabilities-and-uncertainty.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -38,12 +38,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Validation and labels</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -54,148 +54,512 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="validation-and-labels">
-<h1>Validation and labels<a class="headerlink" href="#validation-and-labels" title="Link to this heading">¶</a></h1>
-<p>A posterior probability is the model’s estimate for a read, whereas a confidence label additionally depends on whether the model has been validated for reads of that kind. Leaf checks test, before the model is relied on, whether leaf reads behave as negative controls, and control-read tests evaluate the fitted model on reads of known origin.</p>
-<section id="leaf-checks">
-<h2>Leaf checks<a class="headerlink" href="#leaf-checks" title="Link to this heading">¶</a></h2>
-<p>Leaf DNA did not pass through the meiosis that produced the sampled pollen. A crossover call from that meiosis on a leaf read is therefore false. The first check tests leaf reads with a simpler caller, which declares a crossover when fixed rules on SNP counts are met. Its false calls are counted per <strong>eligible base</strong>, a base at which those rules could be met. In each of the two <a class="reference internal" href="control-reads.html#chromosome-roles"><span class="std std-ref">leaf sets</span></a>, the one-sided 95% upper limit on false crossover calls per eligible base must not exceed 0.5 cM/Mb. Meeting this limit requires a large data set even without false calls. With no calls observed, the upper limit on the expected number is about 3.0 (the expected number under which observing none has probability 0.05), and <span class="math notranslate nohighlight">\(3.0 / (5 \times 10^{-9}\ \text{per bp})\)</span> is about 600 Mb of eligible sequence in each set.</p>
-<p>The second check applies a comparison model, which uses only marker k-mers, to leaf negative controls that it was not fitted to. It fails if more of these controls score 0.5 or higher than the comparison model’s probabilities allow (Poisson probability below 0.01).</p>
-<p>The third check asks whether changes of ancestry in leaf resemble exchanges, using leaf reads with one change and at least two markers on the far side. If leaf changes arise from errors rather than exchange, their far-side markers should rarely lie where a crossover would put them. The comparison model takes that share to be 1%.</p>
-<p>The check fails only when the one-sided 95% lower confidence bound (Clopper-Pearson) on the measured share exceeds 1%. This bound allows for sampling error: with only a few hundred reads, comparing the measured share itself with 1% would stop about half of analyses whose true share is near 1%.</p>
-<p>As a software consistency check, the analysis also stops if rebuilding the comparison model’s reference reads does not reproduce its saved reference. Any failed check stops the analysis with a report.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="validation-and-confidence-labels">
+<h1>Validation and confidence labels<a class="headerlink" href="#validation-and-confidence-labels" title="Link to this heading">¶</a></h1>
+<p>Posterior crossover probabilities depend on the assumptions of the statistical model and the accuracy of its parameter estimates. Distortopia3 performs several assessments to determine whether the available sequence evidence and fitted model support reliable crossover detection.</p>
+<p>Initial assessments use leaf sequencing reads to characterize false crossover evidence independently of the meiotic events under investigation. Subsequent validation tests evaluate the performance of the fitted model using constructed control reads.</p>
+<p>The results of these assessments, together with read-specific placement criteria, determine whether confidence labels can be assigned to individual crossover candidates.</p>
+<section id="leaf-based-assessments">
+<h2>Leaf-based assessments<a class="headerlink" href="#leaf-based-assessments" title="Link to this heading">¶</a></h2>
+<p>Leaf sequencing reads cannot contain crossovers arising from the meioses sampled in the pollen libraries. Apparent crossover events detected in these reads therefore provide information about sources of false crossover evidence.</p>
+<p>Distortopia3 performs three leaf-based assessments before relying on the joint model for crossover detection.</p>
+<section id="leaf-check-1-frequency-of-false-crossover-calls">
+<h3>Leaf check 1: Frequency of false crossover calls<a class="headerlink" href="#leaf-check-1-frequency-of-false-crossover-calls" title="Link to this heading">¶</a></h3>
+<p>The first assessment evaluates the frequency of false crossover detection using a rule-based caller that identifies ancestry switches according to fixed criteria concerning the number and arrangement of SNP observations.</p>
+<p>False crossover calls are expressed relative to the amount of eligible sequence examined. An eligible base is a position at which the marker observations could satisfy the requirements of the rule-based caller.</p>
+<p>For each of the two <a class="reference internal" href="control-reads.html#chromosome-roles"><span class="std std-ref">leaf datasets</span></a>, the one-sided 95% upper confidence limit on the false crossover rate must not exceed 0.5 cM/Mb.</p>
+<p>This requirement imposes a minimum amount of eligible sequence, even when no false crossover calls are observed.</p>
+<p>Under a Poisson model, the probability of observing zero events when the expected number is <span class="math notranslate nohighlight">\(\lambda\)</span> is:</p>
+<div class="math notranslate nohighlight">
+\[P(N=0\mid\lambda)=e^{-\lambda}.\]</div>
+<p>The one-sided 95% upper confidence limit when no events are observed is therefore:</p>
+<div class="math notranslate nohighlight">
+\[\lambda_{\mathrm{upper}}
+=
+-\log(0.05)
+\approx 3.0.\]</div>
+<p>The maximum permitted false crossover rate of 0.5 cM/Mb corresponds to:</p>
+<div class="math notranslate nohighlight">
+\[5\times10^{-9}\]</div>
+<p>events per eligible base pair.</p>
+<p>Consequently, even in the absence of observed false calls, each leaf dataset must contain approximately:</p>
+<div class="math notranslate nohighlight">
+\[\frac{3.0}{5\times10^{-9}}
+=
+6\times10^8\ \mathrm{bp}\]</div>
+<p>of eligible sequence.</p>
+<p>Thus, approximately 600 Mb of eligible sequence is required in each dataset to establish that the false crossover rate satisfies the specified limit.</p>
+<p>Failure to meet this requirement may reflect insufficient sequence exposure rather than an elevated observed frequency of false crossover calls.</p>
+</section>
+<section id="leaf-check-2-false-crossover-evidence-under-the-comparison-model">
+<h3>Leaf check 2: False crossover evidence under the comparison model<a class="headerlink" href="#leaf-check-2-false-crossover-evidence-under-the-comparison-model" title="Link to this heading">¶</a></h3>
+<p>The second assessment evaluates a comparison model that uses only haplotype-specific k-mer evidence.</p>
+<p>The comparison model is applied to leaf negative controls that were not used in its fitting. Controls receiving a crossover probability of at least 0.5 are classified as false crossover calls.</p>
+<p>The assessment compares the observed number of false calls with the number expected from the probabilities assigned by the comparison model.</p>
+<p>The assessment fails when the upper-tail Poisson probability associated with the observed count is below 0.01.</p>
+</section>
+<section id="leaf-check-3-positional-correspondence-of-ancestry-switches">
+<h3>Leaf check 3: Positional correspondence of ancestry switches<a class="headerlink" href="#leaf-check-3-positional-correspondence-of-ancestry-switches" title="Link to this heading">¶</a></h3>
+<p>The third assessment examines whether apparent ancestry switches in leaf reads exhibit the genomic placement expected of meiotic crossovers.</p>
+<p>The assessment includes leaf reads containing a single change in haplotype ancestry and at least two informative markers on the far side of the switch.</p>
+<p>If these ancestry switches result predominantly from marker errors rather than exchanges between corresponding chromosome segments, their far-side markers should infrequently occur at the genomic positions predicted under the crossover explanation.</p>
+<p>The comparison model assumes that the proportion of such switches exhibiting the expected positional correspondence is 1%.</p>
+<p>Distortopia3 calculates a one-sided 95% Clopper–Pearson lower confidence bound for the observed proportion. The assessment fails only when this lower confidence bound exceeds 1%.</p>
+<p>Using a confidence bound rather than the observed proportion directly accounts for sampling variation. A measured proportion slightly above 1% does not necessarily establish that the underlying frequency exceeds the assumed value, particularly when relatively few reads are available.</p>
+</section>
+<section id="reference-consistency">
+<h3>Reference consistency<a class="headerlink" href="#reference-consistency" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 also performs a computational consistency check by reconstructing the reference reads used by the comparison model and verifying that the reconstructed reference matches the saved version.</p>
+<p>Failure to reproduce the saved reference terminates the analysis.</p>
+<p>Failure of any of the leaf-based assessments also prevents the analysis from proceeding. The corresponding report records the assessment outcome and reason for termination.</p>
+</section>
 </section>
 <section id="classification-outcomes-and-performance-measures">
 <h2>Classification outcomes and performance measures<a class="headerlink" href="#classification-outcomes-and-performance-measures" title="Link to this heading">¶</a></h2>
+<p>Evaluating crossover detection requires distinguishing correct classifications from false detections and missed events.</p>
+<p>For a set of reads whose crossover status is known, classification outcomes can be represented as follows:</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p></p></th>
-<th class="head"><p>Called a crossover</p></th>
-<th class="head"><p>Not called</p></th>
+<tr class="row-odd"><th class="head"><p>Actual status</p></th>
+<th class="head"><p>Classified as a crossover</p></th>
+<th class="head"><p>Not classified as a crossover</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>Has a crossover</strong></p></td>
-<td><p>true positive</p></td>
-<td><p>false negative</p></td>
+<tr class="row-even"><td><p>Contains a crossover</p></td>
+<td><p>True positive (TP)</p></td>
+<td><p>False negative (FN)</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Has no crossover</strong></p></td>
-<td><p>false positive</p></td>
-<td><p>true negative</p></td>
+<tr class="row-odd"><td><p>Does not contain a crossover</p></td>
+<td><p>False positive (FP)</p></td>
+<td><p>True negative (TN)</p></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Sensitivity</strong> is the share of real crossovers that are called, the <strong>false-positive rate</strong> the share of non-crossovers that are called, and <strong>precision</strong> the share of calls that are real. Precision depends on how common crossovers are as well as on the other two. The control-read tests, G1, G2 and G3 below, address false calls and sensitivity. All control reads are scored with the same fitted model as pollen reads, and a control that is not eligible for scoring counts as 0.</p>
-<p><img alt="Control read scores in three tests, with the observed and expected numbers of false calls and the share of synthetic recombinants recovered." src="../_images/validation.png" /></p>
-<p><em>Invented scores. Two tests count false calls among reads without a crossover, and one measures how many synthetic recombinants are recovered.</em></p>
-</section>
-<section id="false-calls-on-negative-controls">
-<h2>False calls on negative controls<a class="headerlink" href="#false-calls-on-negative-controls" title="Link to this heading">¶</a></h2>
-<p>Neither leaf negative controls nor synthetic chimeras contain a crossover, so any that scores 0.5 or higher is a false call. A well-calibrated model still makes some, because a read scored 0.9 is expected to lack a crossover one time in ten. The test therefore asks whether false calls exceed the number that the scores imply.</p>
-<p>In real data it is not known which reads contain a crossover, and the number of false reads expected among high scores depends on how many true crossovers are mixed with the rest. The expectation is therefore computed on the negative controls mixed with synthetic recombinants, <strong>down-weighted</strong> so that together they represent the number of real crossovers expected. For leaf negative controls that number comes from the fitted rates over their sequence, and for synthetic chimeras from the expected ratio of crossovers to chimeras. If scores are calibrated, each read in this mixture scored <span class="math notranslate nohighlight">\(p\)</span> lacks a crossover with probability <span class="math notranslate nohighlight">\(1-p\)</span>. The reads in the mixture that lack a crossover are exactly the negative controls, so the expected number of negative controls in a score bin (0.5 to 0.9, or 0.9 to 1) is the weighted sum over every read in that bin,</p>
+<p>Three commonly used measures describe different aspects of classification performance.</p>
+<p><strong>Sensitivity</strong> is the proportion of genuine crossovers that are detected:</p>
 <div class="math notranslate nohighlight">
-\[E = \sum_{\text{negative controls}} (1 - p) \; + \sum_{\text{synthetic recombinants}} w\,(1 - p),\]</div>
-<p>where <span class="math notranslate nohighlight">\(p\)</span> is a read’s score and <span class="math notranslate nohighlight">\(w\)</span> the weight of a synthetic recombinant. In an invented example, one bin holds 5 leaf controls scored 0.7 and 160 synthetic recombinants scored 0.8, each with weight 0.05. The leaf controls contribute <span class="math notranslate nohighlight">\(5 \times 0.3 = 1.5\)</span> and the synthetic recombinants <span class="math notranslate nohighlight">\(160 \times 0.05 \times 0.2 = 1.6\)</span>, so <span class="math notranslate nohighlight">\(E = 3.1\)</span>. The observed number of false calls <span class="math notranslate nohighlight">\(n\)</span> is 5, the leaf controls in the bin, which are the only reads known to lack a crossover.</p>
-<p>Even when 3.1 false calls are expected, one set of controls will not contain exactly that number. It might contain none, or five or more. A <strong>Poisson distribution</strong> describes this variation of counts around an expected value, and the test asks whether the observed count is unusually large under it. It fails if, in either bin, the probability of <span class="math notranslate nohighlight">\(n\)</span> or more under a Poisson distribution with mean <span class="math notranslate nohighlight">\(E\)</span> is below 0.01. With <span class="math notranslate nohighlight">\(E = 3.1\)</span>, five or more has probability about 0.20 and eight or more 0.014, both of which pass, whereas nine or more (0.0047) would fail.</p>
+\[\mathrm{Sensitivity}
+=
+\frac{\mathrm{TP}}
+{\mathrm{TP}+\mathrm{FN}}.\]</div>
+<p>The <strong>false-positive rate</strong> is the proportion of non-recombinant observations incorrectly classified as crossovers:</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{False\ positive\ rate}
+=
+\frac{\mathrm{FP}}
+{\mathrm{FP}+\mathrm{TN}}.\]</div>
+<p><strong>Precision</strong>, also referred to as positive predictive value, is the proportion of positive classifications that represent genuine crossovers:</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{Precision}
+=
+\frac{\mathrm{TP}}
+{\mathrm{TP}+\mathrm{FP}}.\]</div>
+<p>Precision depends on the prevalence of genuine crossovers as well as the sensitivity and false-positive rate of the classifier.</p>
+<p>Because crossover-spanning reads are rare in pollen sequencing datasets, even a low false-positive rate can produce substantial numbers of incorrect crossover classifications.</p>
+<p>Distortopia3 evaluates false crossover detection and recombinant recovery using three control-based validation tests, designated G1, G2 and G3.</p>
+<p>All controls are evaluated using the same fitted model applied to pollen reads. Controls that do not satisfy the requirements for crossover scoring are assigned a score of zero for these assessments.</p>
+<p><img alt="Control read scores in three tests, with the observed and expected numbers of false calls and the share of synthetic recombinants recovered." src="../_images/validation.png" /></p>
+<p><em>Evaluation of control reads in the three validation tests. G1 and G2 assess false crossover detection, whereas G3 assesses recovery of synthetic recombinants. Numerical values are illustrative.</em></p>
+</section>
+<section id="false-crossover-detection-on-negative-controls">
+<h2>False crossover detection on negative controls<a class="headerlink" href="#false-crossover-detection-on-negative-controls" title="Link to this heading">¶</a></h2>
+<p>The G1 and G2 validation tests assess whether the fitted model assigns excessive crossover probability to leaf negative controls and synthetic chimeras, respectively.</p>
+<p>For these assessments, leaf negative controls and the introduced junctions of synthetic chimeras are treated as negative observations. A negative control receiving a crossover probability of at least 0.5 is counted as a false crossover call.</p>
+<p>A probabilistically calibrated model is not expected to eliminate every false call. For example, among a representative collection of reads assigned a crossover probability of 0.9, approximately 10% would be expected not to contain crossovers.</p>
+<p>The validation tests therefore assess whether the observed number of false calls exceeds the number implied by the model’s estimated probabilities.</p>
+<section id="construction-of-weighted-control-mixtures">
+<h3>Construction of weighted control mixtures<a class="headerlink" href="#construction-of-weighted-control-mixtures" title="Link to this heading">¶</a></h3>
+<p>The expected number of false calls within a probability range depends on the relative abundance of genuine crossovers and alternative events.</p>
+<p>A dataset consisting exclusively of negative controls cannot reproduce this relationship because every observation is negative regardless of the probability assigned to it.</p>
+<p>Distortopia3 therefore combines each class of negative control with synthetic recombinants. The synthetic recombinants receive weights that adjust their representation to the expected frequency of genuine crossovers relative to the corresponding negative controls.</p>
+<p>For G1, which evaluates leaf negative controls, the expected number of genuine crossovers is calculated from the fitted crossover rates and the sequence represented by the controls.</p>
+<p>For G2, which evaluates synthetic chimeras, the weights are determined from the expected ratio of genuine crossovers to chimeric molecules.</p>
+<p>The resulting mixtures are intended to approximate the relative frequencies of positive and negative observations relevant to each validation test.</p>
+</section>
+<section id="expected-number-of-false-calls">
+<h3>Expected number of false calls<a class="headerlink" href="#expected-number-of-false-calls" title="Link to this heading">¶</a></h3>
+<p>The tests evaluate two crossover probability ranges separately:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Probability range</p></th>
+<th class="head"><p>Classification range</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(0.5\leq p_{\mathrm{co}}&lt;0.9\)</span></p></td>
+<td><p>Moderate</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(0.9\leq p_{\mathrm{co}}\leq1\)</span></p></td>
+<td><p>High</p></td>
+</tr>
+</tbody>
+</table>
+<p>If a read has a crossover probability <span class="math notranslate nohighlight">\(p\)</span>, its predicted probability of not containing a crossover is <span class="math notranslate nohighlight">\(1-p\)</span>.</p>
+<p>The expected number of negative observations within a probability range is therefore calculated by summing these probabilities across the weighted control mixture:</p>
+<div class="math notranslate nohighlight">
+\[E=
+\sum_{i\in\mathcal{N}}(1-p_i)
++
+\sum_{j\in\mathcal{R}}w_j(1-p_j),\]</div>
+<p>where:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symbol</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(E\)</span></p></td>
+<td><p>Expected number of negative observations within the probability range.</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathcal{N}\)</span></p></td>
+<td><p>Negative controls within the probability range.</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathcal{R}\)</span></p></td>
+<td><p>Synthetic recombinants within the probability range.</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_i,p_j\)</span></p></td>
+<td><p>Estimated crossover probabilities.</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(w_j\)</span></p></td>
+<td><p>Weight assigned to synthetic recombinant <span class="math notranslate nohighlight">\(j\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The observed number of negative observations, <span class="math notranslate nohighlight">\(n\)</span>, is the number of negative controls within the corresponding probability range.</p>
+</section>
+<section id="worked-example">
+<h3>Worked example<a class="headerlink" href="#worked-example" title="Link to this heading">¶</a></h3>
+<p>Suppose that the moderate-probability range contains five leaf negative controls, each assigned a crossover probability of 0.7, and 160 synthetic recombinants, each assigned a probability of 0.8 and a weight of 0.05.</p>
+<p>The contribution of the leaf negative controls to the expected number of false calls is:</p>
+<div class="math notranslate nohighlight">
+\[5(1-0.7)=1.5.\]</div>
+<p>The contribution of the weighted synthetic recombinants is:</p>
+<div class="math notranslate nohighlight">
+\[160(0.05)(1-0.8)=1.6.\]</div>
+<p>The total expected number of false calls is therefore:</p>
+<div class="math notranslate nohighlight">
+\[E=1.5+1.6=3.1.\]</div>
+<p>The observed number of false calls is five, corresponding to the five leaf negative controls within the probability range.</p>
+<p>Although the observed count exceeds the expected count, this difference does not necessarily indicate inadequate probability calibration. Variation in the observed number of false calls is expected among finite control datasets.</p>
+</section>
+<section id="statistical-assessment-of-excess-false-calls">
+<h3>Statistical assessment of excess false calls<a class="headerlink" href="#statistical-assessment-of-excess-false-calls" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 uses a Poisson distribution to assess whether the observed number of false calls is unusually large relative to the expected number.</p>
+<p>For an observed count <span class="math notranslate nohighlight">\(n\)</span> and expected count <span class="math notranslate nohighlight">\(E\)</span>, the upper-tail probability is:</p>
+<div class="math notranslate nohighlight">
+\[P(N\geq n\mid E)
+=
+\sum_{k=n}^{\infty}
+\frac{e^{-E}E^k}{k!}.\]</div>
+<p>The validation test fails if this probability is below 0.01 in either probability range.</p>
+<p>For the illustrative expected count of 3.1, the approximate upper-tail probabilities are:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>Observed false calls</p></th>
+<th class="head text-right"><p>Upper-tail probability</p></th>
+<th class="head"><p>Assessment</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>5</p></td>
+<td class="text-right"><p>0.202</p></td>
+<td><p>Pass</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>8</p></td>
+<td class="text-right"><p>0.014</p></td>
+<td><p>Pass</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>9</p></td>
+<td class="text-right"><p>0.005</p></td>
+<td><p>Fail</p></td>
+</tr>
+</tbody>
+</table>
 <p><img alt="Poisson probabilities with mean 3.1, with the observed count of 5 marked and counts of 9 or more shaded as failing." src="../_images/poisson.png" /></p>
-<p><em>Counts of false calls expected around a mean of 3.1.</em></p>
-<p>The test on leaf negative controls is <strong>G1</strong> and on synthetic chimeras <strong>G2</strong>. No correction is made for testing several bins. Passing means that no excess of false calls was detected. A small control set can miss a real excess, and passing does not show that every probability is accurate.</p>
+<p><em>Poisson distribution with an expected count of 3.1. The observed count of five falls within the range permitted by the validation criterion, whereas counts of nine or more result in failure.</em></p>
+</section>
+<section id="g1-and-g2-validation-criteria">
+<h3>G1 and G2 validation criteria<a class="headerlink" href="#g1-and-g2-validation-criteria" title="Link to this heading">¶</a></h3>
+<p>The same statistical framework is applied separately to the two negative-control classes.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>Negative controls</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>G1</p></td>
+<td><p>Leaf negative controls</p></td>
+<td><p>Assess excess crossover probability assigned to ancestry changes arising independently of the sampled meioses.</p></td>
+</tr>
+<tr class="row-odd"><td><p>G2</p></td>
+<td><p>Synthetic chimeras</p></td>
+<td><p>Assess excess crossover probability assigned to artificially joined DNA fragments.</p></td>
+</tr>
+</tbody>
+</table>
+<p>No multiple-testing correction is applied across the probability ranges.</p>
+<p>Passing either test indicates that the assessment did not detect an excess of false crossover calls under the specified statistical criterion.</p>
+<p>It does not establish that the estimated probabilities are accurately calibrated across all reads. In particular, small control datasets may provide insufficient statistical power to detect departures from the expected false-call frequency.</p>
+</section>
 </section>
 <section id="recovery-of-synthetic-recombinants">
 <h2>Recovery of synthetic recombinants<a class="headerlink" href="#recovery-of-synthetic-recombinants" title="Link to this heading">¶</a></h2>
-<p>A low false-positive rate does not establish effective detection, because a conservative model can also miss genuine recombinant molecules. <strong>G3</strong> asks what share of synthetic recombinants reach 0.5 and compares it with the marker-only comparison model on the same reads. G3 fails for a kind of sequence if the comparison model recovers more than 3 percentage points more.</p>
-<p>The criterion is relative, so if both models recovered only 20% of synthetic recombinants, G3 would pass although most were missed. Only one-to-one and lined-up sequence are judged, and <strong>poorly matching sequence is reported but can never fail</strong>. The recovery percentages on the maps and in the tables therefore need to be read alongside the pass or fail result.</p>
+<p>A model that assigns low crossover probabilities to most reads may produce few false crossover calls while also failing to detect genuine recombination events.</p>
+<p>Distortopia3 therefore evaluates crossover recovery in addition to false crossover detection.</p>
+<p>The G3 validation test compares the recovery of synthetic recombinants by the joint model with their recovery by the comparison model, which uses only haplotype-specific k-mer evidence.</p>
+<p>A synthetic recombinant is considered recovered when its estimated crossover probability is at least 0.5.</p>
+<p>For each evaluated sequence class, recovery is calculated as the proportion of synthetic recombinants satisfying this criterion.</p>
+<p>Let <span class="math notranslate nohighlight">\(R_{\mathrm{joint}}\)</span> and <span class="math notranslate nohighlight">\(R_{\mathrm{comparison}}\)</span> denote the recovery proportions obtained using the joint and comparison models, respectively.</p>
+<p>G3 fails when:</p>
+<div class="math notranslate nohighlight">
+\[R_{\mathrm{comparison}}
+-
+R_{\mathrm{joint}}
+&gt;
+0.03.\]</div>
+<p>Thus, the joint model must recover synthetic recombinants at a frequency no more than three percentage points below that of the comparison model.</p>
+<section id="sequence-specific-recovery-assessments">
+<h3>Sequence-specific recovery assessments<a class="headerlink" href="#sequence-specific-recovery-assessments" title="Link to this heading">¶</a></h3>
+<p>G3 is evaluated separately for the <a class="reference internal" href="model-and-fitting.html#sequence-correspondence-classes"><span class="std std-ref">sequence correspondence classes</span></a> defined during model fitting.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Sequence class</p></th>
+<th class="head"><p>G3 assessment</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>One-to-one</p></td>
+<td><p>Subject to the recovery criterion.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lined-up</p></td>
+<td><p>Subject to the recovery criterion.</p></td>
+</tr>
+<tr class="row-even"><td><p>Poorly matching</p></td>
+<td><p>Recovery is reported but cannot cause G3 failure.</p></td>
+</tr>
+</tbody>
+</table>
+<p>This assessment establishes whether incorporating SNP and additional placement evidence into the joint model substantially reduces crossover recovery relative to the simpler comparison model.</p>
+<p>It does not establish a minimum absolute recovery rate. For example, if both models recover only 20% of synthetic recombinants, G3 can pass despite most controls remaining undetected.</p>
+<p>Absolute recovery proportions should therefore be examined alongside the validation outcome. Distortopia3 reports these proportions in the analysis tables and recombination maps.</p>
+</section>
 </section>
 <section id="preliminary-and-final-validation">
 <h2>Preliminary and final validation<a class="headerlink" href="#preliminary-and-final-validation" title="Link to this heading">¶</a></h2>
-<p>Preliminary validation must pass G1, G2 and G3. The G2 that counts is restricted to reads that satisfy the placement rule below. If preliminary validation fails, the final controls are not measured and no catalogue is produced, although scores are kept. If it passes, the final controls are measured and their result determines the labels. A failed final validation does not stop the run, and the results are published with labels withheld.</p>
+<p>Distortopia3 performs control-based validation in two phases.</p>
+<section id="preliminary-validation">
+<h3>Preliminary validation<a class="headerlink" href="#preliminary-validation" title="Link to this heading">¶</a></h3>
+<p>The fitted model must pass G1, G2 and G3 during preliminary validation before the analysis proceeds to final validation.</p>
+<p>For G2, the decision is based on the restricted assessment containing only reads that satisfy the placement rule described below.</p>
+<p>If preliminary validation fails, the additional controls designated for final validation are not measured, and the crossover catalogue is not published.</p>
+<p>The scores obtained before termination remain available for diagnostic examination.</p>
 </section>
-<section id="confidence-labels">
-<h2>Confidence labels<a class="headerlink" href="#confidence-labels" title="Link to this heading">¶</a></h2>
+<section id="final-validation">
+<h3>Final validation<a class="headerlink" href="#final-validation" title="Link to this heading">¶</a></h3>
+<p>If preliminary validation passes, Distortopia3 measures and scores the additional controls designated for final validation.</p>
+<p>The results determine which confidence labels can be assigned to individual pollen reads.</p>
+<p>Unlike preliminary validation, failure of final validation does not terminate the analysis before publication. The crossover catalogue is published, but confidence labels are withheld according to the failed validation criteria.</p>
+</section>
+</section>
+<section id="confidence-classification">
+<h2>Confidence classification<a class="headerlink" href="#confidence-classification" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 distinguishes the posterior crossover probability assigned by the fitted model from the confidence label supported by validation and genomic placement.</p>
+<p>Three probability ranges define eligibility for confidence classification.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Label</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></th>
+<tr class="row-odd"><th class="head"><p>Posterior crossover probability</p></th>
+<th class="head"><p>Potential label</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">high</span></code></p></td>
-<td><p>at least 0.9</p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p_{\mathrm{co}}\geq0.9\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">high</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">moderate</span></code></p></td>
-<td><p>0.5 to below 0.9</p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(0.5\leq p_{\mathrm{co}}&lt;0.9\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moderate</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">low</span></code></p></td>
-<td><p>below 0.5</p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p_{\mathrm{co}}&lt;0.5\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">low</span></code></p></td>
 </tr>
 </tbody>
 </table>
-<p>A read is labelled only if none of the conditions below applies, so a read can score 0.97 and carry no label. Such reads are <code class="docutils literal notranslate"><span class="pre">outside_validated_scope</span></code>, or <code class="docutils literal notranslate"><span class="pre">unscored</span></code> when they have no probability, and <code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code> records why.</p>
+<p>A read receives its corresponding confidence label only when none of the applicable withholding conditions is satisfied.</p>
+<p>Consequently, a read may have a posterior crossover probability of 0.97 without receiving a high-confidence label.</p>
+<p>Scored reads whose confidence labels are withheld are classified as <code class="docutils literal notranslate"><span class="pre">outside_validated_scope</span></code>. Reads for which no posterior probability has been calculated are classified as <code class="docutils literal notranslate"><span class="pre">unscored</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code> field records the reasons for withholding confidence labels.</p>
+<section id="conditions-for-withholding-confidence-labels">
+<h3>Conditions for withholding confidence labels<a class="headerlink" href="#conditions-for-withholding-confidence-labels" title="Link to this heading">¶</a></h3>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Reason</p></th>
-<th class="head"><p>Reads withheld</p></th>
+<tr class="row-odd"><th class="head"><p>Condition</p></th>
+<th class="head"><p>Reads affected</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G1</span></code> failed</p></td>
-<td><p>all reads</p></td>
+<tr class="row-even"><td><p>G1 fails</p></td>
+<td><p>All reads.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G2</span></code> failed</p></td>
-<td><p>all reads, when the restricted test fails</p></td>
+<tr class="row-odd"><td><p>Restricted G2 fails</p></td>
+<td><p>All reads.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">S22</span></code>, the placement rule</p></td>
-<td><p>any read that does not satisfy it, even if every test passed</p></td>
+<tr class="row-even"><td><p>Placement rule S22 is not satisfied</p></td>
+<td><p>Individual reads that fail the placement rule, regardless of the validation outcomes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G3</span></code> failed for a kind of sequence</p></td>
-<td><p>reads in that kind, and reads with no assigned kind</p></td>
+<tr class="row-odd"><td><p>G3 fails for a sequence class</p></td>
+<td><p>Reads assigned to that sequence class and reads without an assigned sequence class.</p></td>
 </tr>
 </tbody>
 </table>
+<p>The validation outcomes therefore determine the scope within which confidence classifications are permitted, while the placement rule determines whether individual reads satisfy the required genomic correspondence criteria.</p>
 </section>
-<section id="the-placement-rule">
-<h2>The placement rule<a class="headerlink" href="#the-placement-rule" title="Link to this heading">¶</a></h2>
-<p>The placement rule, <strong>S22</strong>, determines whether a read’s placement permits a confidence label. It was fixed in advance and uses the placement class given by marker k-mers. A read with no k-mer placement observation (O0) satisfies it, whatever its SNP alignments show. Reads of class O3, O4 or O5 do not.</p>
-<p>A read of class O1 or O2 is checked for correspondence in both directions. The program predicts the position of the far side from the near side, and the position of the near side from the far side. Each predicted position must lie on the same contig as the observed side and within 20 kb of it.</p>
-<p>The program also checks one far-side marker, the one nearest the change of ancestry on the contig that holds most of the far-side markers. This representative marker must also be of class O1 or O2.</p>
+</section>
+<section id="placement-rule-s22">
+<h2>Placement rule S22<a class="headerlink" href="#placement-rule-s22" title="Link to this heading">¶</a></h2>
+<p>The placement rule, designated S22, determines whether the genomic placement of an individual read permits confidence classification.</p>
+<p>The rule was specified in advance and uses the <a class="reference internal" href="markers-and-read-evidence.html#placement-classes"><span class="std std-ref">placement classes</span></a> derived from haplotype-specific k-mer evidence.</p>
+<section id="initial-placement-classification">
+<h3>Initial placement classification<a class="headerlink" href="#initial-placement-classification" title="Link to this heading">¶</a></h3>
+<p>The initial decision depends on the k-mer placement class assigned to the read.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Placement class</p></th>
+<th class="head"><p>Decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O0</span></code></p></td>
+<td><p>Satisfies the placement rule without further placement assessment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">O1</span></code> or <code class="docutils literal notranslate"><span class="pre">O2</span></code></p></td>
+<td><p>Requires additional reciprocal placement assessments.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O3</span></code>, <code class="docutils literal notranslate"><span class="pre">O4</span></code> or <code class="docutils literal notranslate"><span class="pre">O5</span></code></p></td>
+<td><p>Fails the placement rule.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A read classified as <code class="docutils literal notranslate"><span class="pre">O0</span></code> has no k-mer placement observation. Such reads satisfy S22 regardless of the placement information obtained from SNP alignments.</p>
+<p>Reads assigned to classes <code class="docutils literal notranslate"><span class="pre">O1</span></code> or <code class="docutils literal notranslate"><span class="pre">O2</span></code> must satisfy the additional criteria described below.</p>
+</section>
+<section id="reciprocal-positional-correspondence">
+<h3>Reciprocal positional correspondence<a class="headerlink" href="#reciprocal-positional-correspondence" title="Link to this heading">¶</a></h3>
+<p>For reads classified as <code class="docutils literal notranslate"><span class="pre">O1</span></code> or <code class="docutils literal notranslate"><span class="pre">O2</span></code>, Distortopia3 evaluates positional correspondence in both directions:</p>
+<ol class="arabic simple">
+<li><p>Predict the genomic position of the far side using the observed position of the near side.</p></li>
+<li><p>Predict the genomic position of the near side using the observed position of the far side.</p></li>
+</ol>
+<p>In both directions, the predicted position must occur on the same contig as the corresponding observed position and within 20 kb of it.</p>
+<p>This reciprocal assessment requires the placement of each segment to be consistent with the position predicted from the other segment.</p>
+</section>
+<section id="representative-far-side-marker">
+<h3>Representative far-side marker<a class="headerlink" href="#representative-far-side-marker" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 additionally evaluates the placement of an individual representative far-side marker.</p>
+<p>The representative marker is selected from the contig containing the majority of far-side markers. Among markers on that contig, the marker nearest the inferred change in haplotype ancestry is selected.</p>
+<p>This marker must independently receive placement classification <code class="docutils literal notranslate"><span class="pre">O1</span></code> or <code class="docutils literal notranslate"><span class="pre">O2</span></code>.</p>
+<p>A read initially classified as <code class="docutils literal notranslate"><span class="pre">O1</span></code> or <code class="docutils literal notranslate"><span class="pre">O2</span></code> satisfies S22 only when both reciprocal placement assessments and the representative-marker assessment pass.</p>
 <p><img alt="Decision diagram of the placement rule, from the k-mer placement class to whether a label can be given." src="../_images/placement-rule.png" /></p>
-<p><em>The placement rule applies in addition to the validation tests.</em></p>
-<p>The <code class="docutils literal notranslate"><span class="pre">calls</span></code> table and the label counts include only reads with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of at least 0.1, plus reads called by any of the earlier rule-based or single-system methods, so most low-scoring reads are not listed.</p>
+<p><em>Decision procedure for placement rule S22. Reads without a k-mer placement observation satisfy the rule, whereas reads with incompatible or unavailable positional correspondence are excluded. Reads with initially compatible placement undergo reciprocal coordinate and representative-marker assessments.</em></p>
+<p>The placement rule applies independently of the validation outcomes. Passing all three validation tests does not permit confidence classification of a read that fails S22.</p>
+</section>
+<section id="inclusion-in-the-crossover-catalogue">
+<h3>Inclusion in the crossover catalogue<a class="headerlink" href="#inclusion-in-the-crossover-catalogue" title="Link to this heading">¶</a></h3>
+<p>The crossover catalogue and reported confidence-label counts include reads with posterior crossover probabilities of at least 0.1, together with reads identified by any of the earlier rule-based or single-evidence-channel methods.</p>
+<p>Consequently, most reads assigned low crossover probabilities are not included in the published catalogue.</p>
+<p>The catalogue inclusion criterion is distinct from the probability thresholds used for confidence classification.</p>
+</section>
 </section>
 <section id="post-validation-diagnostics">
 <h2>Post-validation diagnostics<a class="headerlink" href="#post-validation-diagnostics" title="Link to this heading">¶</a></h2>
-<p>Two reports are written after final validation and change no label. One is the <a class="reference internal" href="probabilities-and-uncertainty.html#interpretation-and-calibration-of-posterior-probabilities"><span class="std std-ref">reliability table</span></a>. The other asks how labels would change had the chimera rate been estimated differently, and flags the plant if more than 2% of high and moderate labels would change or a false-call allowance would move by more than 25%.</p>
+<p>Distortopia3 generates additional diagnostic reports following final validation. These reports provide information about model reliability and sensitivity to alternative parameter estimates without modifying posterior probabilities or confidence labels.</p>
+<section id="probability-reliability">
+<h3>Probability reliability<a class="headerlink" href="#probability-reliability" title="Link to this heading">¶</a></h3>
+<p>The reliability table compares estimated crossover probabilities with the weighted proportions of synthetic recombinants across probability ranges.</p>
+<p>The weighting procedure and limitations of this diagnostic are described in <a class="reference internal" href="probabilities-and-uncertainty.html#probability-reliability-diagnostics"><span class="std std-ref">Posterior probabilities and uncertainty</span></a>.</p>
 </section>
-<section id="recurrent-sites">
-<h2>Recurrent sites<a class="headerlink" href="#recurrent-sites" title="Link to this heading">¶</a></h2>
-<p>A site where many pollen reads change ancestry could reflect an error in the assembly that every molecule from the site shares. The catalogue therefore groups high and moderate calls on the same contig of haplotype A, joining each call to the next when they lie within 1 kb, so that a group can span more than 1 kb. For each group, new or recorded earlier, it examines whole leaf reads and the leaf pieces cut from them at the group’s mean position. A view is tested when it keeps at least two markers within 5 kb on each side, and the check records how many tested views switch majority ancestry across the site. Cuttings of the same read keep their shared source and half.</p>
+<section id="sensitivity-to-chimera-rate-estimation">
+<h3>Sensitivity to chimera rate estimation<a class="headerlink" href="#sensitivity-to-chimera-rate-estimation" title="Link to this heading">¶</a></h3>
+<p>The estimated frequency of library chimeras influences the posterior probabilities assigned to the crossover and chimera explanations.</p>
+<p>Distortopia3 evaluates how confidence classifications would change under an alternative estimate of the chimera rate.</p>
+<p>The analysis flags a plant when either of the following conditions is satisfied:</p>
+<ul class="simple">
+<li><p>More than 2% of high and moderate confidence labels would change.</p></li>
+<li><p>A false-call allowance would change by more than 25%.</p></li>
+</ul>
+<p>This diagnostic identifies analyses whose validation outcomes or confidence classifications are sensitive to the method used to estimate library chimera rates.</p>
+<p>The alternative estimates do not replace the rates used in the published analysis, and the diagnostic does not modify confidence labels.</p>
+</section>
+</section>
+<section id="assessment-of-recurrent-crossover-sites">
+<h2>Assessment of recurrent crossover sites<a class="headerlink" href="#assessment-of-recurrent-crossover-sites" title="Link to this heading">¶</a></h2>
+<p>Multiple pollen reads exhibiting ancestry switches at approximately the same genomic position may reflect recurrent meiotic recombination. However, such patterns can also arise from systematic assembly errors or other site-specific sources of false crossover evidence.</p>
+<p>Distortopia3 therefore examines recurrent crossover sites using matched leaf sequencing reads after final validation.</p>
+<section id="grouping-recurrent-calls">
+<h3>Grouping recurrent calls<a class="headerlink" href="#grouping-recurrent-calls" title="Link to this heading">¶</a></h3>
+<p>High- and moderate-confidence crossover calls are grouped according to their positions on individual haplotype-A contigs.</p>
+<p>Calls are ordered by genomic position, and consecutive calls are assigned to the same group when their positions are separated by no more than 1 kb.</p>
+<p>Because grouping is based on the distance between consecutive calls, a group may span more than 1 kb in total.</p>
+<p>The mean position of each group defines the site evaluated using leaf sequencing evidence.</p>
+</section>
+<section id="evaluating-leaf-read-evidence">
+<h3>Evaluating leaf-read evidence<a class="headerlink" href="#evaluating-leaf-read-evidence" title="Link to this heading">¶</a></h3>
+<p>For each newly identified or previously recorded group, Distortopia3 examines both complete leaf reads and the leaf-control segments derived from them.</p>
+<p>A leaf-read observation is eligible for assessment when it contains at least two informative markers within 5 kb on each side of the site.</p>
+<p>For each eligible observation, Distortopia3 determines whether the majority haplotype ancestry differs between the two sides of the site.</p>
+<p>Segments originating from the same source read retain their shared source identifier and control-half assignment. Consequently, multiple observations derived from one original molecule remain identifiable as related observations.</p>
+</section>
+<section id="classification-of-recurrent-sites">
+<h3>Classification of recurrent sites<a class="headerlink" href="#classification-of-recurrent-sites" title="Link to this heading">¶</a></h3>
+<p>The outcome of the assessment depends on the number of eligible leaf-read observations and the frequency of ancestry switches across the site.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Tested views</p></th>
-<th class="head"><p>Switches across the site</p></th>
-<th class="head"><p>Verdict</p></th>
+<tr class="row-odd"><th class="head"><p>Eligible observations</p></th>
+<th class="head"><p>Observed ancestry switches</p></th>
+<th class="head"><p>Classification</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>fewer than 50</p></td>
-<td><p>any</p></td>
-<td><p>untestable</p></td>
+<tr class="row-even"><td><p>Fewer than 50</p></td>
+<td><p>Any number</p></td>
+<td><p>Untestable</p></td>
 </tr>
-<tr class="row-odd"><td><p>at least 50</p></td>
-<td><p>two or more, and at least 2% of views</p></td>
-<td><p>artefact of the site</p></td>
+<tr class="row-odd"><td><p>At least 50</p></td>
+<td><p>At least two switches, representing at least 2% of observations</p></td>
+<td><p>Site-associated artifact</p></td>
 </tr>
-<tr class="row-even"><td><p>at least 50</p></td>
-<td><p>none or one</p></td>
-<td><p>no sign of an assembly error</p></td>
+<tr class="row-even"><td><p>At least 50</p></td>
+<td><p>Zero or one switch</p></td>
+<td><p>No evidence of an assembly error</p></td>
 </tr>
-<tr class="row-odd"><td><p>at least 50</p></td>
-<td><p>other counts</p></td>
-<td><p>ambiguous</p></td>
+<tr class="row-odd"><td><p>At least 50</p></td>
+<td><p>All other outcomes</p></td>
+<td><p>Ambiguous</p></td>
 </tr>
 </tbody>
 </table>
-<p>The check changes no probability or label. The result saves the tested sites and counts in <code class="docutils literal notranslate"><span class="pre">catalogue-audits.json</span></code> and the source of each view in <code class="docutils literal notranslate"><span class="pre">leaf-site-observations.tsv.gz</span></code>.</p>
+<p>A classification indicating a site-associated artifact identifies recurrent ancestry switches in leaf sequencing data at the corresponding genomic position. It does not establish the precise mechanism responsible for those switches.</p>
+<p>Similarly, the absence of recurrent ancestry switches in leaf reads does not establish that the assembly is correct or that the pollen crossover calls are genuine.</p>
+<p>The assessment is diagnostic and does not modify posterior crossover probabilities or confidence labels.</p>
+<p>The results are recorded in:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output file</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">catalogue-audits.json</span></code></p></td>
+<td><p>Evaluated genomic sites, observation counts and assessment outcomes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-site-observations.tsv.gz</span></code></p></td>
+<td><p>Individual leaf-read observations and their source identifiers.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 </section>
 
@@ -203,8 +567,8 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="probabilities-and-uncertainty.html"><span>Previous</span>Probabilities and uncertainty</a>
-      <a class="next" href="rates-and-maps.html"><span>Next</span>Rates and maps</a>
+      <a class="previous" href="probabilities-and-uncertainty.html"><span>Previous</span>Posterior probabilities and uncertainty</a>
+      <a class="next" href="rates-and-maps.html"><span>Next</span>Recombination rate estimation and mapping</a>
     </nav>
     
   </main>
@@ -212,16 +576,54 @@
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Validation and labels</a><ul>
-<li><a class="reference internal" href="#leaf-checks">Leaf checks</a></li>
+<li><a class="reference internal" href="#">Validation and confidence labels</a><ul>
+<li><a class="reference internal" href="#leaf-based-assessments">Leaf-based assessments</a><ul>
+<li><a class="reference internal" href="#leaf-check-1-frequency-of-false-crossover-calls">Leaf check 1: Frequency of false crossover calls</a></li>
+<li><a class="reference internal" href="#leaf-check-2-false-crossover-evidence-under-the-comparison-model">Leaf check 2: False crossover evidence under the comparison model</a></li>
+<li><a class="reference internal" href="#leaf-check-3-positional-correspondence-of-ancestry-switches">Leaf check 3: Positional correspondence of ancestry switches</a></li>
+<li><a class="reference internal" href="#reference-consistency">Reference consistency</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#classification-outcomes-and-performance-measures">Classification outcomes and performance measures</a></li>
-<li><a class="reference internal" href="#false-calls-on-negative-controls">False calls on negative controls</a></li>
-<li><a class="reference internal" href="#recovery-of-synthetic-recombinants">Recovery of synthetic recombinants</a></li>
-<li><a class="reference internal" href="#preliminary-and-final-validation">Preliminary and final validation</a></li>
-<li><a class="reference internal" href="#confidence-labels">Confidence labels</a></li>
-<li><a class="reference internal" href="#the-placement-rule">The placement rule</a></li>
-<li><a class="reference internal" href="#post-validation-diagnostics">Post-validation diagnostics</a></li>
-<li><a class="reference internal" href="#recurrent-sites">Recurrent sites</a></li>
+<li><a class="reference internal" href="#false-crossover-detection-on-negative-controls">False crossover detection on negative controls</a><ul>
+<li><a class="reference internal" href="#construction-of-weighted-control-mixtures">Construction of weighted control mixtures</a></li>
+<li><a class="reference internal" href="#expected-number-of-false-calls">Expected number of false calls</a></li>
+<li><a class="reference internal" href="#worked-example">Worked example</a></li>
+<li><a class="reference internal" href="#statistical-assessment-of-excess-false-calls">Statistical assessment of excess false calls</a></li>
+<li><a class="reference internal" href="#g1-and-g2-validation-criteria">G1 and G2 validation criteria</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#recovery-of-synthetic-recombinants">Recovery of synthetic recombinants</a><ul>
+<li><a class="reference internal" href="#sequence-specific-recovery-assessments">Sequence-specific recovery assessments</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#preliminary-and-final-validation">Preliminary and final validation</a><ul>
+<li><a class="reference internal" href="#preliminary-validation">Preliminary validation</a></li>
+<li><a class="reference internal" href="#final-validation">Final validation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#confidence-classification">Confidence classification</a><ul>
+<li><a class="reference internal" href="#conditions-for-withholding-confidence-labels">Conditions for withholding confidence labels</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#placement-rule-s22">Placement rule S22</a><ul>
+<li><a class="reference internal" href="#initial-placement-classification">Initial placement classification</a></li>
+<li><a class="reference internal" href="#reciprocal-positional-correspondence">Reciprocal positional correspondence</a></li>
+<li><a class="reference internal" href="#representative-far-side-marker">Representative far-side marker</a></li>
+<li><a class="reference internal" href="#inclusion-in-the-crossover-catalogue">Inclusion in the crossover catalogue</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#post-validation-diagnostics">Post-validation diagnostics</a><ul>
+<li><a class="reference internal" href="#probability-reliability">Probability reliability</a></li>
+<li><a class="reference internal" href="#sensitivity-to-chimera-rate-estimation">Sensitivity to chimera rate estimation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#assessment-of-recurrent-crossover-sites">Assessment of recurrent crossover sites</a><ul>
+<li><a class="reference internal" href="#grouping-recurrent-calls">Grouping recurrent calls</a></li>
+<li><a class="reference internal" href="#evaluating-leaf-read-evidence">Evaluating leaf-read evidence</a></li>
+<li><a class="reference internal" href="#classification-of-recurrent-sites">Classification of recurrent sites</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

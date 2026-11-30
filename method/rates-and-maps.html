@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Rates and maps &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Recombination rate estimation and mapping &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -18,7 +18,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Reference" href="../reference/index.html" />
-    <link rel="prev" title="Validation and labels" href="validation-and-labels.html" /> 
+    <link rel="prev" title="Validation and confidence labels" href="validation-and-labels.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -38,12 +38,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
-<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and confidence labels</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -54,113 +54,319 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="rates-and-maps">
-<h1>Rates and maps<a class="headerlink" href="#rates-and-maps" title="Link to this heading">¶</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="recombination-rate-estimation-and-mapping">
+<h1>Recombination rate estimation and mapping<a class="headerlink" href="#recombination-rate-estimation-and-mapping" title="Link to this heading">¶</a></h1>
+<p>Distortopia3 estimates recombination rates by relating the expected number of meiotic crossovers within a genomic region to the amount of sequence available for crossover detection. The calculation accounts for uncertainty in individual crossover calls, variation in sequencing coverage and marker availability, and incomplete recovery of crossover-spanning reads.</p>
 <section id="expected-crossover-counts">
 <h2>Expected crossover counts<a class="headerlink" href="#expected-crossover-counts" title="Link to this heading">¶</a></h2>
-<p>The numerator of a rate is the <strong>sum of crossover probabilities</strong> over reads in a window rather than a count of reads that were called, so low probabilities add their small shares. Only reads <strong>in scope</strong>, meaning that nothing withholds their label, contribute, whatever their probability. Each read’s probability is placed at the middle of its most probable breakpoint interval, and the column <code class="docutils literal notranslate"><span class="pre">sum_p_co_in_scope</span></code> holds the sum for each window.</p>
+<p>Rather than treating individual crossover candidates as either recombinant or non-recombinant, Distortopia3 estimates the expected number of crossovers by summing their posterior crossover probabilities.</p>
+<p>Only reads within the validated scope of the analysis contribute to this calculation. A read is considered within scope when none of the validation or placement criteria requires its confidence label to be withheld. All such reads contribute their posterior crossover probabilities, irrespective of their confidence classification.</p>
+<p>Consequently, reads with low crossover probabilities contribute proportionally less to the expected crossover count, whereas reads outside the validated scope contribute nothing, even if their estimated probabilities are high.</p>
+<p>Each read’s crossover probability is assigned to the genomic window containing the midpoint of its most probable breakpoint interval.</p>
+<p>The expected crossover count within window <span class="math notranslate nohighlight">\(j\)</span> is therefore:</p>
+<div class="math notranslate nohighlight">
+\[S_j=\sum_{i\in\mathcal{I}_j}p_{\mathrm{co},i},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathcal{I}_j\)</span> denotes the set of in-scope reads whose estimated breakpoint midpoints occur within that window.</p>
+<p>These sums are recorded in the <code class="docutils literal notranslate"><span class="pre">sum_p_co_in_scope</span></code> column of the rates table.</p>
 </section>
 <section id="marker-spanned-exposure">
 <h2>Marker-spanned exposure<a class="headerlink" href="#marker-spanned-exposure" title="Link to this heading">¶</a></h2>
-<p>A count of expected crossovers can be interpreted only against the amount of DNA examined for them, which depends on both the number of molecules and the ancestry information they carry. The program measures the DNA in which the model can place a crossover as <strong>exposure</strong> (column <code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code>), and corrects separately for crossovers that are not recovered. For each read it takes the intervals between neighbouring markers that have a rate class and sums their lengths over reads, weighting sampled reads by the number they represent. One kilobase covered by 100 molecules therefore contributes 100,000 bp. A read contributes nothing before its first marker or after its last, so a 1-Mb window can hold hundreds of megabases of exposure, and a window whose markers are so sparse that reads carry few of them holds less than its read depth suggests.</p>
-</section>
-<section id="effective-exposure">
-<h2>Effective exposure<a class="headerlink" href="#effective-exposure" title="Link to this heading">¶</a></h2>
-<p>Some crossovers within exposed sequence are not recovered, either because their reads carry too little evidence or because they are out of scope. The program estimates the recovered share from the whole plant. If <span class="math notranslate nohighlight">\(N_{\mathrm{fit}}\)</span> is the number of crossovers that the fitted rates predict over all exposure and <span class="math notranslate nohighlight">\(S\)</span> is the sum of in-scope probabilities, the <strong>recovery factor</strong> is</p>
+<p>The expected number of crossovers detected within a genomic region depends on both its underlying recombination rate and the amount of informative sequence sampled from that region.</p>
+<p>Sequencing coverage alone does not adequately describe the opportunity to detect crossovers. A read must span a crossover breakpoint and contain informative markers on both sides for a change in haplotype ancestry to be detected.</p>
+<p>Distortopia3 therefore measures the amount of sequence available for crossover inference using <strong>marker-spanned exposure</strong>.</p>
+<p>For each read, the calculation includes intervals between consecutive informative markers that have been assigned a crossover rate class. The lengths of these intervals are summed across reads, with sampled reads weighted according to the number of reads they represent.</p>
+<p>For a genomic window <span class="math notranslate nohighlight">\(j\)</span>, exposure can be expressed as:</p>
 <div class="math notranslate nohighlight">
-\[f = \frac{S}{N_{\mathrm{fit}}},\]</div>
-<p>and the <strong>effective exposure</strong> of a window with exposure <span class="math notranslate nohighlight">\(L\)</span> is <span class="math notranslate nohighlight">\(L_{\mathrm{eff}} = f L\)</span> (column <code class="docutils literal notranslate"><span class="pre">effective_exposure_in_scope_bp</span></code>), with the same factor for every window.</p>
+\[L_j=\sum_i\omega_i\ell_{ij},\]</div>
+<p>where:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symbol</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L_j\)</span></p></td>
+<td><p>Total marker-spanned exposure within window <span class="math notranslate nohighlight">\(j\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\ell_{ij}\)</span></p></td>
+<td><p>Length of eligible marker-spanned sequence contributed by read <span class="math notranslate nohighlight">\(i\)</span> to window <span class="math notranslate nohighlight">\(j\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\omega_i\)</span></p></td>
+<td><p>Sampling weight associated with read <span class="math notranslate nohighlight">\(i\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exposure is measured in base pairs and recorded in the <code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code> column.</p>
+<p>Because exposure is summed across individual DNA molecules, it can substantially exceed the physical length of a genomic window. For example, a 1-kb region covered by 100 informative molecules contributes 100,000 bp of exposure.</p>
+<p>Sequence preceding the first informative marker or following the last informative marker within a read contributes no exposure. Consequently, a region with sparse ancestry markers may have considerably less exposure than its sequencing depth would suggest.</p>
+<p>Marker-spanned exposure accounts for variation in the amount of informative sequence examined but does not establish that every crossover occurring within that sequence will be recovered.</p>
 </section>
-<section id="conversion-to-cm-mb">
-<span id="conversion-to-cmmb"></span><h2>Conversion to cM/Mb<a class="headerlink" href="#conversion-to-cm-mb" title="Link to this heading">¶</a></h2>
+<section id="effective-exposure-and-crossover-recovery">
+<h2>Effective exposure and crossover recovery<a class="headerlink" href="#effective-exposure-and-crossover-recovery" title="Link to this heading">¶</a></h2>
+<p>Some crossovers occurring within marker-spanned sequence remain undetected because the corresponding reads contain insufficient evidence for reliable crossover inference or fall outside the validated scope of the analysis.</p>
+<p>Distortopia3 accounts for incomplete recovery using a plant-wide correction derived from the fitted model.</p>
+<p>Let <span class="math notranslate nohighlight">\(N_{\mathrm{fit}}\)</span> denote the expected number of crossovers predicted by the fitted crossover rates across all marker-spanned exposure. Let <span class="math notranslate nohighlight">\(S\)</span> denote the sum of posterior crossover probabilities across all in-scope reads.</p>
+<p>The plant-wide <strong>recovery factor</strong> is:</p>
 <div class="math notranslate nohighlight">
-\[\text{rate (cM/Mb)} = 10^8 \times \frac{\sum p_{\mathrm{co}} \text{ (in scope)}}{L_{\mathrm{eff}}}\]</div>
-<p>Summed probability divided by exposure estimates the expected number of changes of ancestry per base of one chromosome passed to a gamete. Multiplying by <span class="math notranslate nohighlight">\(10^6\)</span> converts per base to per megabase, and one expected change per gametic chromosome is one Morgan, or 100 centimorgans, which together give <span class="math notranslate nohighlight">\(10^8\)</span>. No factor of two enters because the quantity is already expressed per gametic chromosome. A count of exchanges per meiotic cell would differ, since in the simple case where each crossover involves two of four chromatids, the number of exchanges per meiosis is twice the expected number of changes per gamete.</p>
+\[f=\frac{S}{N_{\mathrm{fit}}}.\]</div>
+<p>The effective exposure of genomic window <span class="math notranslate nohighlight">\(j\)</span> is then:</p>
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{eff},j}=fL_j.\]</div>
+<p>Effective exposure is recorded in the <code class="docutils literal notranslate"><span class="pre">effective_exposure_in_scope_bp</span></code> column of the rates table.</p>
+<p>This correction reduces the exposure denominator when the expected number of recovered crossovers is smaller than the number predicted by the fitted model. It thereby adjusts the estimated recombination rates for incomplete recovery across the plant as a whole.</p>
+<p>The same recovery factor is applied to every genomic window.</p>
+</section>
+<section id="conversion-to-centimorgans-per-megabase">
+<h2>Conversion to centimorgans per megabase<a class="headerlink" href="#conversion-to-centimorgans-per-megabase" title="Link to this heading">¶</a></h2>
+<p>The recombination rate within a genomic window is estimated by dividing its expected crossover count by its effective exposure.</p>
+<p>When exposure is expressed in base pairs, this ratio estimates the expected number of crossover breakpoints per base pair of sampled gametic chromosome sequence.</p>
+<p>Distortopia3 reports recombination rates in centimorgans per megabase (cM/Mb):</p>
+<div class="math notranslate nohighlight">
+\[R_j=
+10^8
+\frac{S_j}{L_{\mathrm{eff},j}}.\]</div>
+<p>The conversion factor of <span class="math notranslate nohighlight">\(10^8\)</span> arises from two unit conversions:</p>
+<ul class="simple">
+<li><p>Multiplication by <span class="math notranslate nohighlight">\(10^6\)</span> converts a rate per base pair to a rate per megabase.</p></li>
+<li><p>Multiplication by 100 converts Morgans to centimorgans.</p></li>
+</ul>
+<p>No additional factor of two is required because the estimated crossover frequency is already expressed per chromosome transmitted to a gamete.</p>
+<p>This differs from the number of crossover exchanges occurring within a meiotic cell. A crossover involves two of the four chromatids of a homologous chromosome pair and therefore contributes, on average, one-half of a crossover breakpoint per meiotic product.</p>
 <p><img alt="Reads across a window, each with a probability, and the rate computed as summed probability over effective exposure times one hundred million." src="../_images/rate.png" /></p>
-<p><em>Invented numbers.</em></p>
-<p>In an invented example with a single rate class, a plant has 10,000 Mb of exposure and a fitted rate of <span class="math notranslate nohighlight">\(2 \times 10^{-8}\)</span> per bp, so <span class="math notranslate nohighlight">\(N_{\mathrm{fit}} = 200\)</span>. The in-scope probabilities add to <span class="math notranslate nohighlight">\(S = 150\)</span>, giving <span class="math notranslate nohighlight">\(f = 0.75\)</span>. A window with 200 Mb of exposure then has 150 Mb of effective exposure, and if its reads add to 4.5,</p>
+<p><em>Estimation of recombination rates from posterior crossover probabilities and effective exposure within a genomic window. Numerical values are illustrative.</em></p>
+<section id="worked-example">
+<h3>Worked example<a class="headerlink" href="#worked-example" title="Link to this heading">¶</a></h3>
+<p>Consider a simplified analysis with a single crossover rate class and a total marker-spanned exposure of 10,000 Mb.</p>
+<p>Suppose the fitted crossover rate is:</p>
 <div class="math notranslate nohighlight">
-\[\text{rate} = 10^8 \times \frac{4.5}{150{,}000{,}000} = 3.0 \text{ cM/Mb}.\]</div>
+\[r=2\times10^{-8}\ \mathrm{bp}^{-1}.\]</div>
+<p>The expected number of crossovers under the fitted model is:</p>
+<div class="math notranslate nohighlight">
+\[N_{\mathrm{fit}}
+=
+2\times10^{-8}\times10^{10}
+=
+200.\]</div>
+<p>If the posterior probabilities of all in-scope reads sum to 150, the plant-wide recovery factor is:</p>
+<div class="math notranslate nohighlight">
+\[f=\frac{150}{200}=0.75.\]</div>
+<p>A genomic window containing 200 Mb of marker-spanned exposure therefore has an effective exposure of:</p>
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{eff}}
+=
+0.75\times200
+=
+150\ \mathrm{Mb}.\]</div>
+<p>If the posterior crossover probabilities assigned to this window sum to 4.5, its estimated recombination rate is:</p>
+<div class="math notranslate nohighlight">
+\[R=
+10^8
+\frac{4.5}{150{,}000{,}000}
+=
+3.0\ \mathrm{cM/Mb}.\]</div>
 </section>
-<section id="limitations-of-plant-wide-exposure-adjustment">
-<h2>Limitations of plant-wide exposure adjustment<a class="headerlink" href="#limitations-of-plant-wide-exposure-adjustment" title="Link to this heading">¶</a></h2>
-<p>Because one factor applies everywhere, the average over the whole plant equals the average fitted rate, with the window sums giving the map its shape and the fit its overall level. The factor cannot correct differences in recovery between places. Suppose two windows with equal exposure each have 100 expected crossovers, of which the method recovers 90 in one and 30 in the other. Taken together, <span class="math notranslate nohighlight">\(f = 120/200 = 0.6\)</span>, and the map shows 150 and 50 where each window has 100.</p>
+</section>
+<section id="limitations-of-the-plant-wide-recovery-correction">
+<h2>Limitations of the plant-wide recovery correction<a class="headerlink" href="#limitations-of-the-plant-wide-recovery-correction" title="Link to this heading">¶</a></h2>
+<section id="overall-recombination-rate-and-spatial-variation">
+<h3>Overall recombination rate and spatial variation<a class="headerlink" href="#overall-recombination-rate-and-spatial-variation" title="Link to this heading">¶</a></h3>
+<p>The plant-wide recovery correction constrains the overall magnitude of the recombination map to the crossover rates estimated by the fitted model.</p>
+<p>Across all sequence included in the calculation:</p>
+<div class="math notranslate nohighlight">
+\[\frac{S}{fL}
+=
+\frac{N_{\mathrm{fit}}}{L},\]</div>
+<p>where <span class="math notranslate nohighlight">\(L\)</span> denotes total marker-spanned exposure.</p>
+<p>The exposure-weighted mean recombination rate therefore corresponds to the mean rate predicted by the fitted model. The distribution of posterior crossover probabilities among genomic windows determines the spatial variation in the resulting map.</p>
+<p>However, applying a common recovery factor to all windows cannot correct spatial variation in crossover recovery.</p>
+<p>Consider two genomic windows with equal exposure and an expected count of 100 crossovers in each. Suppose differences in detectability cause the method to recover 90 crossovers in the first window but only 30 in the second.</p>
+<p>The plant-wide recovery factor is:</p>
+<div class="math notranslate nohighlight">
+\[f=\frac{90+30}{100+100}=0.6.\]</div>
+<p>After adjustment, the estimated crossover counts relative to the original exposure are equivalent to:</p>
+<div class="math notranslate nohighlight">
+\[\frac{90}{0.6}=150\]</div>
+<p>and</p>
+<div class="math notranslate nohighlight">
+\[\frac{30}{0.6}=50.\]</div>
+<p>Although the combined estimate correctly recovers the expected total of 200 crossovers, the inferred spatial distribution is incorrect. The first window appears to have three times the recombination rate of the second, despite their identical underlying rates.</p>
 <p><img alt="Two windows with equal crossover counts, unequal recovery, and the unequal rates that one plant-wide factor produces." src="../_images/recovery.png" /></p>
-<p><em>Invented numbers. A plant-wide factor preserves the average and leaves local differences in recovery in the map.</em></p>
-<p>A read whose label is withheld contributes exposure but no probability. If withholding removes a larger share of the probability from one window than from the plant as a whole, the window’s calculated rate falls relative to a calculation that includes those probabilities. A window with many withheld reads can therefore appear to have a low rate even when crossovers occur there.</p>
-<p>Withholding also lowers the summed probability used to estimate the plant-wide recovery factor. With the fitted expectation and exposure fixed, this smaller factor raises the calculated rates in windows whose probability sums are unchanged, compared with calculating the factor without withholding those reads. The calculation alone does not establish whether such a window’s rate is above its true rate.</p>
-<p><strong>No uncertainty interval is calculated for a window.</strong> Much exposure with little probability is stronger evidence for a low rate than little exposure, but it never shows that the rate is zero.</p>
-<p>Duplicate reads arise in two ways. Two reads from the same recombinant chromosome of one pollen grain count twice, as part of ordinary sampling. Copies of one molecule made during preparation or sequencing are a separate, technical form of duplication. Possible duplicates are annotated in the catalogue and not removed. A possible duplicate is a pair of catalogued reads whose primary alignments lie on the same contig and strand with both ends within 2 bp of each other, and the catalogue records the mapping quality, clipping and sequence agreement of each such pair.</p>
+<p><em>Effects of heterogeneous crossover recovery on recombination rate estimation. A common recovery factor preserves the overall expected crossover count but cannot correct differences in recovery between genomic windows. Numerical values are illustrative.</em></p>
+<p>Consequently, spatial variation in estimated recombination rates may reflect both biological variation in recombination and residual variation in crossover detectability.</p>
 </section>
-<section id="rates-for-one-library-or-collection">
-<h2>Rates for one library or collection<a class="headerlink" href="#rates-for-one-library-or-collection" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">summary</span></code>, <code class="docutils literal notranslate"><span class="pre">region</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span></code> accept <code class="docutils literal notranslate"><span class="pre">--library</span></code> or <code class="docutils literal notranslate"><span class="pre">--collection</span></code> and compute the same quantities from one subset of reads, using the plant’s fitted rates, shares of recovery and judgement. A subset’s exposure includes every interval that its reads represent, including the sampled background reads, and its numerator includes the probabilities of all its eligible reads, including reads too unlikely to be listed in the catalogue. The exposure below which windows are left blank is set within each view. Genome-wide summaries include unplaced intervals and mass. A saved catalogue on its own can filter reads by library, but grouped rates also need its <code class="docutils literal notranslate"><span class="pre">grouped_rates</span></code> table and group registry.</p>
+<section id="effects-of-withholding-confidence-labels">
+<h3>Effects of withholding confidence labels<a class="headerlink" href="#effects-of-withholding-confidence-labels" title="Link to this heading">¶</a></h3>
+<p>Reads whose confidence labels are withheld contribute to marker-spanned exposure but not to expected crossover counts.</p>
+<p>When withholding removes a disproportionately large share of crossover probability from a particular genomic window, the estimated recombination rate in that window decreases relative to a calculation that includes those probabilities.</p>
+<p>A region containing many reads outside the validated scope may therefore appear to have a low recombination rate even when meiotic crossovers occur frequently within it.</p>
+<p>Withholding confidence labels also reduces the total posterior crossover probability used to calculate the plant-wide recovery factor.</p>
+<p>If the fitted expectation and marker-spanned exposure remain unchanged, this reduction decreases the recovery factor and therefore decreases effective exposure throughout the genome. Estimated rates consequently increase in windows whose posterior probability sums remain unchanged.</p>
+<p>This redistribution affects the relative magnitudes of estimated recombination rates across the genome. It does not, by itself, establish whether the resulting rate in any particular window exceeds or falls below its true biological value.</p>
 </section>
-<section id="interpreting-maps">
-<h2>Interpreting maps<a class="headerlink" href="#interpreting-maps" title="Link to this heading">¶</a></h2>
-<p>The <strong>one-ruler</strong> map draws one bar per haplotype A chromosome. Ticks mark reads labelled <code class="docutils literal notranslate"><span class="pre">high</span></code> or <code class="docutils literal notranslate"><span class="pre">moderate</span></code>. Where available, a track above each bar gives the share of marker k-mers observed at least 3 times in leaf, and the strip below gives the rate in 5-Mb bins. Bins with little effective exposure are left blank, and all bins are hidden when a plant-wide test withheld the labels. The <strong>paired</strong> map draws both haplotypes and joins the two positions of each crossover, with the position on haplotype B either measured from the read or projected from the correspondence between haplotypes. The <a class="reference internal" href="../walkthrough/maps.html#interpreting-a-map"><span class="std std-ref">walkthrough</span></a> reads an example.</p>
-<p>Exposure, recovery and probability together determine what a region supports.</p>
+<section id="uncertainty-in-window-level-estimates">
+<h3>Uncertainty in window-level estimates<a class="headerlink" href="#uncertainty-in-window-level-estimates" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 does not calculate uncertainty intervals for individual window-level recombination rates.</p>
+<p>A small expected crossover count in a region with substantial effective exposure provides stronger evidence of infrequent recombination than the same count in a region with little exposure.</p>
+<p>Nevertheless, the absence of detected crossovers does not establish that the underlying recombination rate is zero. Interpretation also depends on local crossover recovery and the reliability of the fitted model.</p>
+</section>
+</section>
+<section id="duplicate-sequencing-reads">
+<h2>Duplicate sequencing reads<a class="headerlink" href="#duplicate-sequencing-reads" title="Link to this heading">¶</a></h2>
+<p>Multiple sequencing reads may originate from the same recombinant chromosome within an individual pollen grain. Such observations arise through ordinary sampling of pooled pollen DNA and contribute independently to the calculation of exposure and expected crossover counts.</p>
+<p>Technical duplication is a separate phenomenon in which copies of the same DNA molecule are generated during library preparation or sequencing.</p>
+<p>Distortopia3 identifies possible technical duplicates among catalogued reads using their primary alignments. Two reads are flagged as possible duplicates when their alignments:</p>
+<ul class="simple">
+<li><p>Occur on the same contig.</p></li>
+<li><p>Have the same orientation.</p></li>
+<li><p>Have corresponding start and end coordinates differing by no more than 2 bp.</p></li>
+</ul>
+<p>The catalogue records the mapping quality, alignment clipping and sequence agreement of each possible duplicate pair.</p>
+<p>These observations provide information for assessing potential technical duplication. Flagged reads are annotated but are not removed from the analysis.</p>
+</section>
+<section id="library-specific-and-collection-specific-rates">
+<h2>Library-specific and collection-specific rates<a class="headerlink" href="#library-specific-and-collection-specific-rates" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 supports recombination rate estimation for individual pollen sequencing libraries or pollen collections within an analysis.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">summary</span></code>, <code class="docutils literal notranslate"><span class="pre">region</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code> and <code class="docutils literal notranslate"><span class="pre">export</span></code> commands accept the options:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>--library<span class="w"> </span>LIBRARY
+--collection<span class="w"> </span>COLLECTION
+</pre></div>
+</div>
+<p>These options restrict the calculations to reads associated with the specified library or collection.</p>
+<p>Subset-specific calculations use the crossover rates, recovery information and validation decisions obtained from the complete plant-level analysis. The statistical model is not independently refitted for each subset.</p>
+<p>The exposure calculation includes all eligible intervals represented by reads from the selected subset, including weighted samples of background reads used during model fitting.</p>
+<p>Similarly, the expected crossover count includes the probabilities of all eligible in-scope reads from that subset, including reads whose probabilities are too low for inclusion in the published crossover catalogue.</p>
+<p>The minimum effective exposure required to display a rate is determined separately within each view.</p>
+<p>Genome-wide summaries additionally include exposure and probability contributions associated with unplaced sequence.</p>
+<section id="rates-from-imported-results">
+<h3>Rates from imported results<a class="headerlink" href="#rates-from-imported-results" title="Link to this heading">¶</a></h3>
+<p>An imported crossover catalogue can be filtered according to sequencing library.</p>
+<p>However, library-specific and collection-specific recombination rates require the corresponding grouped exposure and probability summaries. These are stored in the <code class="docutils literal notranslate"><span class="pre">grouped_rates</span></code> table and associated group registry.</p>
+<p>A crossover catalogue alone does not contain all the information required to reconstruct these rates.</p>
+</section>
+</section>
+<section id="recombination-map-visualization">
+<h2>Recombination map visualization<a class="headerlink" href="#recombination-map-visualization" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 provides two complementary representations of the genomic distribution of crossovers.</p>
+<section id="one-ruler-maps">
+<h3>One-ruler maps<a class="headerlink" href="#one-ruler-maps" title="Link to this heading">¶</a></h3>
+<p>The one-ruler view represents each chromosome of haplotype A as a horizontal bar.</p>
+<p>Vertical ticks indicate the genomic positions of crossover calls assigned high or moderate confidence labels.</p>
+<p>Where available, a marker track above each chromosome summarizes the proportion of marker k-mers observed at least three times in the leaf sequencing data. A rate strip below the chromosome displays estimated recombination rates in 5-Mb windows.</p>
+<p>Windows with insufficient effective exposure are displayed without a rate estimate.</p>
+<p>When a plant-wide validation failure requires all confidence labels to be withheld, the rate strips are suppressed.</p>
+</section>
+<section id="paired-haplotype-maps">
+<h3>Paired-haplotype maps<a class="headerlink" href="#paired-haplotype-maps" title="Link to this heading">¶</a></h3>
+<p>The paired view displays both haplotypes and connects the corresponding genomic positions of individual crossover calls.</p>
+<p>The position on haplotype B is obtained either directly from the read’s genomic placement or by projecting the corresponding position from haplotype A using the established correspondence between haplotypes.</p>
+<p>The paired representation allows crossover positions to be examined in relation to both haplotype assemblies.</p>
+<p>See <a class="reference internal" href="../walkthrough/maps.html#interpreting-recombination-maps"><span class="std std-ref">Recombination maps</span></a> in the methodological walkthrough for an example of map interpretation.</p>
+</section>
+</section>
+<section id="interpreting-spatial-variation-in-recombination">
+<h2>Interpreting spatial variation in recombination<a class="headerlink" href="#interpreting-spatial-variation-in-recombination" title="Link to this heading">¶</a></h2>
+<p>The biological interpretation of a recombination map depends on the relationship between estimated crossover counts, marker-spanned exposure and local crossover recovery.</p>
+<p>Regions with substantial exposure and reliable crossover recovery provide the strongest basis for comparing recombination rates.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exposure</p></th>
-<th class="head"><p>Recovery there</p></th>
-<th class="head"><p>Summed probability</p></th>
-<th class="head"><p>Reading</p></th>
+<th class="head"><p>Local recovery</p></th>
+<th class="head"><p>Summed crossover probability</p></th>
+<th class="head"><p>Interpretation</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>high</p></td>
-<td><p>high</p></td>
-<td><p>high</p></td>
-<td><p>A high rate</p></td>
+<tr class="row-even"><td><p>High</p></td>
+<td><p>High</p></td>
+<td><p>High</p></td>
+<td><p>Evidence of relatively frequent recombination, subject to normalization by exposure.</p></td>
 </tr>
-<tr class="row-odd"><td><p>high</p></td>
-<td><p>high</p></td>
-<td><p>low</p></td>
-<td><p>Evidence of a low rate</p></td>
+<tr class="row-odd"><td><p>High</p></td>
+<td><p>High</p></td>
+<td><p>Low</p></td>
+<td><p>Evidence of relatively infrequent recombination.</p></td>
 </tr>
-<tr class="row-even"><td><p>high</p></td>
-<td><p>low</p></td>
-<td><p>low</p></td>
-<td><p>Crossovers may be missed, so no conclusion about the rate</p></td>
+<tr class="row-even"><td><p>High</p></td>
+<td><p>Low</p></td>
+<td><p>Low</p></td>
+<td><p>Crossovers may be poorly recovered; a low biological recombination rate cannot be established.</p></td>
 </tr>
-<tr class="row-odd"><td><p>low</p></td>
-<td><p>any</p></td>
-<td><p>low</p></td>
-<td><p>Little was examined, so no conclusion</p></td>
+<tr class="row-odd"><td><p>Low</p></td>
+<td><p>Any</p></td>
+<td><p>Low</p></td>
+<td><p>Insufficient informative sequence has been examined to support a strong conclusion.</p></td>
 </tr>
 </tbody>
 </table>
-<p>A region without ticks has several possible causes, each requiring a different check.</p>
+<section id="interpreting-regions-without-crossover-calls">
+<h3>Interpreting regions without crossover calls<a class="headerlink" href="#interpreting-regions-without-crossover-calls" title="Link to this heading">¶</a></h3>
+<p>The absence of displayed crossover calls within a genomic region can arise from several different processes.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Possible cause</p></th>
-<th class="head"><p>Where to look</p></th>
+<tr class="row-odd"><th class="head"><p>Possible explanation</p></th>
+<th class="head"><p>Relevant diagnostic information</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Few crossovers occur there</p></td>
-<td><p>Large effective exposure with a small sum of probabilities</p></td>
+<tr class="row-even"><td><p>Meiotic crossovers occur infrequently.</p></td>
+<td><p>Substantial effective exposure combined with a small sum of crossover probabilities.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Little sequence was examined</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code> in the <code class="docutils literal notranslate"><span class="pre">rates</span></code> table</p></td>
+<tr class="row-odd"><td><p>Insufficient sequence has been examined.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code> and effective exposure in the rates table.</p></td>
 </tr>
-<tr class="row-even"><td><p>Crossovers are poorly recovered</p></td>
-<td><p>Recovery of synthetic recombinants in that kind of sequence</p></td>
+<tr class="row-even"><td><p>Crossovers are difficult to recover.</p></td>
+<td><p>Recovery of synthetic recombinants within the corresponding sequence class or genomic region.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Labels were withheld</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code> in the <code class="docutils literal notranslate"><span class="pre">calls</span></code> table and the note on the map</p></td>
+<tr class="row-odd"><td><p>Confidence labels have been withheld.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code> in the crossover catalogue and validation annotations on the map.</p></td>
 </tr>
-<tr class="row-even"><td><p>Markers are missing or unreliable</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code> and the marker track</p></td>
+<tr class="row-even"><td><p>Informative markers are sparse or unreliable.</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code> table and marker track.</p></td>
 </tr>
 </tbody>
 </table>
-<p>A stretch without ticks is not by itself evidence of suppressed recombination. The distinction matters most where suppression is most likely to be claimed, as around sex-determining regions, rearrangements and highly divergent sequence, because detection is also hardest there.</p>
+<p>The absence of high- or moderate-confidence crossover calls is therefore not sufficient evidence of recombination suppression.</p>
+<p>This distinction is particularly important when investigating sex-determining regions, chromosomal rearrangements and highly divergent haplotypes. These regions may exhibit genuinely reduced recombination, but their sequence characteristics can also make crossovers more difficult to detect.</p>
+<p>Biological conclusions about recombination suppression should therefore be supported by evidence that sufficient informative sequence was examined and that crossovers could be recovered reliably within the region of interest.</p>
 </section>
-<section id="tables-behind-the-maps">
-<h2>Tables behind the maps<a class="headerlink" href="#tables-behind-the-maps" title="Link to this heading">¶</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">rates</span></code> table has one row per 1-Mb window with exposure, summed probability and effective exposure, and <strong>no rate column</strong>. Compute <code class="docutils literal notranslate"><span class="pre">1e8</span> <span class="pre">*</span> <span class="pre">sum_p_co_in_scope</span> <span class="pre">/</span> <span class="pre">effective_exposure_in_scope_bp</span></code>. The <code class="docutils literal notranslate"><span class="pre">rate-display</span></code> table holds the plotted 5-Mb rates. The <a class="reference internal" href="../reference/output-fields.html"><span class="std std-doc">output field reference</span></a> defines the columns.</p>
+</section>
+<section id="tables-underlying-recombination-maps">
+<h2>Tables underlying recombination maps<a class="headerlink" href="#tables-underlying-recombination-maps" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 provides separate tables containing the quantities used to estimate recombination rates and the rates displayed in chromosome maps.</p>
+<section id="window-level-exposure-and-probability-summaries">
+<h3>Window-level exposure and probability summaries<a class="headerlink" href="#window-level-exposure-and-probability-summaries" title="Link to this heading">¶</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">rates</span></code> table contains one row per 1-Mb genomic window.</p>
+<p>The principal quantities required for rate estimation are:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exposure_bp</span></code></p></td>
+<td><p>Total marker-spanned exposure in base pairs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sum_p_co_in_scope</span></code></p></td>
+<td><p>Sum of posterior crossover probabilities assigned to the window among in-scope reads.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">effective_exposure_in_scope_bp</span></code></p></td>
+<td><p>Marker-spanned exposure adjusted using the plant-wide recovery factor.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The table does not contain a calculated recombination rate column.</p>
+<p>Rates in cM/Mb can be calculated as:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rate</span> <span class="o">=</span> <span class="mf">1e8</span> <span class="o">*</span> <span class="n">sum_p_co_in_scope</span> <span class="o">/</span> <span class="n">effective_exposure_in_scope_bp</span>
+</pre></div>
+</div>
+</section>
+<section id="displayed-recombination-rates">
+<h3>Displayed recombination rates<a class="headerlink" href="#displayed-recombination-rates" title="Link to this heading">¶</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">rate-display</span></code> table contains the recombination rates calculated for the 5-Mb windows used in chromosome maps.</p>
+<p>The <a class="reference internal" href="../reference/output-fields.html"><span class="std std-doc">output field reference</span></a> provides formal definitions of these columns and the associated diagnostic quantities.</p>
+</section>
 </section>
 </section>
 
@@ -168,7 +374,7 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="validation-and-labels.html"><span>Previous</span>Validation and labels</a>
+      <a class="previous" href="validation-and-labels.html"><span>Previous</span>Validation and confidence labels</a>
       <a class="next" href="../reference/index.html"><span>Next</span>Reference</a>
     </nav>
     
@@ -177,15 +383,39 @@
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Rates and maps</a><ul>
+<li><a class="reference internal" href="#">Recombination rate estimation and mapping</a><ul>
 <li><a class="reference internal" href="#expected-crossover-counts">Expected crossover counts</a></li>
 <li><a class="reference internal" href="#marker-spanned-exposure">Marker-spanned exposure</a></li>
-<li><a class="reference internal" href="#effective-exposure">Effective exposure</a></li>
-<li><a class="reference internal" href="#conversion-to-cm-mb">Conversion to cM/Mb</a></li>
-<li><a class="reference internal" href="#limitations-of-plant-wide-exposure-adjustment">Limitations of plant-wide exposure adjustment</a></li>
-<li><a class="reference internal" href="#rates-for-one-library-or-collection">Rates for one library or collection</a></li>
-<li><a class="reference internal" href="#interpreting-maps">Interpreting maps</a></li>
-<li><a class="reference internal" href="#tables-behind-the-maps">Tables behind the maps</a></li>
+<li><a class="reference internal" href="#effective-exposure-and-crossover-recovery">Effective exposure and crossover recovery</a></li>
+<li><a class="reference internal" href="#conversion-to-centimorgans-per-megabase">Conversion to centimorgans per megabase</a><ul>
+<li><a class="reference internal" href="#worked-example">Worked example</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations-of-the-plant-wide-recovery-correction">Limitations of the plant-wide recovery correction</a><ul>
+<li><a class="reference internal" href="#overall-recombination-rate-and-spatial-variation">Overall recombination rate and spatial variation</a></li>
+<li><a class="reference internal" href="#effects-of-withholding-confidence-labels">Effects of withholding confidence labels</a></li>
+<li><a class="reference internal" href="#uncertainty-in-window-level-estimates">Uncertainty in window-level estimates</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#duplicate-sequencing-reads">Duplicate sequencing reads</a></li>
+<li><a class="reference internal" href="#library-specific-and-collection-specific-rates">Library-specific and collection-specific rates</a><ul>
+<li><a class="reference internal" href="#rates-from-imported-results">Rates from imported results</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#recombination-map-visualization">Recombination map visualization</a><ul>
+<li><a class="reference internal" href="#one-ruler-maps">One-ruler maps</a></li>
+<li><a class="reference internal" href="#paired-haplotype-maps">Paired-haplotype maps</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#interpreting-spatial-variation-in-recombination">Interpreting spatial variation in recombination</a><ul>
+<li><a class="reference internal" href="#interpreting-regions-without-crossover-calls">Interpreting regions without crossover calls</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#tables-underlying-recombination-maps">Tables underlying recombination maps</a><ul>
+<li><a class="reference internal" href="#window-level-exposure-and-probability-summaries">Window-level exposure and probability summaries</a></li>
+<li><a class="reference internal" href="#displayed-recombination-rates">Displayed recombination rates</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

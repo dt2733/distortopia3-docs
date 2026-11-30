@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Probabilities and uncertainty &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Posterior probabilities and uncertainty &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -17,8 +17,8 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Validation and labels" href="validation-and-labels.html" />
-    <link rel="prev" title="The model and its fitting" href="model-and-fitting.html" /> 
+    <link rel="next" title="Validation and confidence labels" href="validation-and-labels.html" />
+    <link rel="prev" title="Statistical model and parameter estimation" href="model-and-fitting.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
 <input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
@@ -38,12 +38,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Probabilities and uncertainty</a></li>
-<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -54,59 +54,196 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="probabilities-and-uncertainty">
-<h1>Probabilities and uncertainty<a class="headerlink" href="#probabilities-and-uncertainty" title="Link to this heading">¶</a></h1>
-<section id="posterior-probabilities">
-<h2>Posterior probabilities<a class="headerlink" href="#posterior-probabilities" title="Link to this heading">¶</a></h2>
-<p>The model combines how well each explanation predicts a read’s evidence with how often that explanation is expected. A crossover can fit a read well but still receive a modest posterior probability when an alternative that also fits is much more common.</p>
-<p>For evidence <span class="math notranslate nohighlight">\(E\)</span> on a read and explanations <span class="math notranslate nohighlight">\(H_1, \ldots, H_K\)</span>, the <strong>posterior</strong> probability of each explanation is its prior multiplied by its likelihood, divided by the sum of these products over all explanations,</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="posterior-probabilities-and-uncertainty">
+<h1>Posterior probabilities and uncertainty<a class="headerlink" href="#posterior-probabilities-and-uncertainty" title="Link to this heading">¶</a></h1>
+<p>Distortopia3 estimates the probability that an individual pollen read contains a meiotic crossover by combining the likelihood of its observed sequence evidence under each competing explanation with the prior probability of that explanation.</p>
+<p>The resulting posterior probabilities depend on the reliability of the observed markers, the genomic placement of the read segments and the estimated frequencies of the processes that could have generated the evidence. Uncertainty in these quantities affects both the inference of individual crossovers and the interpretation of their genomic distribution.</p>
+<section id="calculation-of-posterior-probabilities">
+<h2>Calculation of posterior probabilities<a class="headerlink" href="#calculation-of-posterior-probabilities" title="Link to this heading">¶</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(E\)</span> denote the sequence and placement evidence observed within a read, and let <span class="math notranslate nohighlight">\(H_1,\ldots,H_K\)</span> denote the competing explanations represented in the statistical model.</p>
+<p>Using Bayes’ theorem, the posterior probability that the read contains a crossover is:</p>
 <div class="math notranslate nohighlight">
-\[P(H_{\mathrm{CO}} \mid E) = \frac{P(E \mid H_{\mathrm{CO}})\,P(H_{\mathrm{CO}})}{\sum_{k=1}^{K} P(E \mid H_k)\,P(H_k)}.\]</div>
-<p>Each likelihood is itself a sum over the positions where the explanation’s event could lie and over both starting haplotypes. <span class="math notranslate nohighlight">\(P(E \mid H_{\mathrm{CO}})\)</span> and <span class="math notranslate nohighlight">\(P(H_{\mathrm{CO}} \mid E)\)</span> are different quantities, and the first can be high while the second is low.</p>
+\[P(H_{\mathrm{CO}}\mid E)
+=
+\frac{
+P(E\mid H_{\mathrm{CO}})P(H_{\mathrm{CO}})
+}{
+\displaystyle\sum_{k=1}^{K}
+P(E\mid H_k)P(H_k)
+}.\]</div>
+<p>Here, <span class="math notranslate nohighlight">\(P(H_k)\)</span> is the prior probability of explanation <span class="math notranslate nohighlight">\(H_k\)</span>, and <span class="math notranslate nohighlight">\(P(E\mid H_k)\)</span> is the likelihood of the observed evidence under that explanation.</p>
+<p>For explanations involving a change in haplotype ancestry, the likelihood accounts for the possible positions of the event within the read and the possible starting haplotypes.</p>
+<p>The distinction between likelihood and posterior probability is important. A high likelihood under the crossover explanation indicates that the observed evidence is consistent with a crossover. It does not necessarily imply a high posterior crossover probability, because alternative explanations may account for the evidence equally well and occur more frequently.</p>
 <p><img alt="Prior weights, likelihoods, products and posterior shares for five explanations of the example read, with the crossover share 0.84." src="../_images/probability.png" /></p>
-<p><em>The calculation for the example read. All numbers are invented.</em></p>
-<p>The <code class="docutils literal notranslate"><span class="pre">calls</span></code> table keeps <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, <code class="docutils literal notranslate"><span class="pre">p_st</span></code>, most of the other posterior probabilities and <code class="docutils literal notranslate"><span class="pre">competitor</span></code>, the strongest alternative. The leaf-like probability <code class="docutils literal notranslate"><span class="pre">p_ph</span></code> is shown by <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code>.</p>
+<p><em>Calculation of posterior probabilities for the example pollen read. The prior weight and likelihood of each explanation determine its contribution to the total probability of the observed evidence. The resulting posterior crossover probability is 0.84. All numerical values are illustrative.</em></p>
+<p>Distortopia3 records the posterior crossover probability as <code class="docutils literal notranslate"><span class="pre">p_co</span></code> and the posterior probability of the library chimera explanation as <code class="docutils literal notranslate"><span class="pre">p_st</span></code>. The crossover catalogue also records most of the remaining posterior probabilities and identifies the alternative explanation with the highest posterior probability in the <code class="docutils literal notranslate"><span class="pre">competitor</span></code> field.</p>
+<p>The posterior probability of the leaf-like switch explanation, <code class="docutils literal notranslate"><span class="pre">p_ph</span></code>, is available through <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code>.</p>
 </section>
 <section id="interpretation-and-calibration-of-posterior-probabilities">
 <h2>Interpretation and calibration of posterior probabilities<a class="headerlink" href="#interpretation-and-calibration-of-posterior-probabilities" title="Link to this heading">¶</a></h2>
-<p>Posterior probabilities are <strong>calibrated</strong> if, among reads assigned a probability <span class="math notranslate nohighlight">\(p\)</span>, a fraction <span class="math notranslate nohighlight">\(p\)</span> truly contain a crossover. Under a correct model with correct rates, 84 of 100 reads with the example read’s evidence would contain one. This sense of calibration concerns the probabilities, and differs from <a class="reference internal" href="control-reads.html"><span class="std std-doc">calibration</span></a> as the measurement of evidence patterns.</p>
-<p>Raw counts on control reads cannot show whether probabilities are calibrated, because the share of true crossovers in a control set is fixed by how the set is built. Consider a classifier that detects 90% of crossovers and wrongly flags 1% of other reads. On 500 crossovers and 500 other reads it makes about 450 true and 5 false calls, so 99% of its calls are true. On 100 crossovers among 100,000 reads it makes about 90 true and 999 false calls, so 8% are true.</p>
-<p>The <strong>reliability table</strong>, written after final validation, weights the control classes so their combined crossover share matches the average <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of the plant’s scored pollen reads. Within each of ten score bins, it compares the mean predicted probability with the weighted fraction of controls treated as crossovers. The target share is itself a model estimate, and leaf negative controls and synthetic chimeras are mixed within the false class in whatever proportion the controls supply. The table changes no label.</p>
-</section>
-<section id="sources-of-uncertainty">
-<h2>Sources of uncertainty<a class="headerlink" href="#sources-of-uncertainty" title="Link to this heading">¶</a></h2>
-<p>Uncertainty about whether a read contains a crossover is distinct from uncertainty about where its breakpoint lies and about the parameters used to estimate its probability.</p>
+<p>Posterior probabilities describe the relative support for competing explanations under the fitted statistical model.</p>
+<p>A model is probabilistically calibrated when the probabilities it assigns correspond to the observed frequencies of events. Among a representative collection of reads assigned a crossover probability of <span class="math notranslate nohighlight">\(p\)</span>, a proportion <span class="math notranslate nohighlight">\(p\)</span> should contain genuine crossovers.</p>
+<p>For example, if the model is correctly specified and its parameters are accurately estimated, approximately 84% of reads exhibiting the evidence of the example read would be expected to contain genuine crossovers.</p>
+<p>Probability calibration in this sense is distinct from the <a class="reference internal" href="control-reads.html"><span class="std std-doc">calibration procedures</span></a> used to estimate marker error rates, placement likelihoods and other model parameters.</p>
+<section id="influence-of-crossover-prevalence">
+<h3>Influence of crossover prevalence<a class="headerlink" href="#influence-of-crossover-prevalence" title="Link to this heading">¶</a></h3>
+<p>Assessing probability calibration using constructed controls requires accounting for the relative frequencies of genuine crossovers and alternative events.</p>
+<p>Synthetic control datasets contain predetermined proportions of recombinant and non-recombinant molecules. These proportions do not necessarily reflect the frequencies of the corresponding events in pollen sequencing data.</p>
+<p>Consider a classifier that detects 90% of genuine crossovers and incorrectly classifies 1% of non-recombinant reads as crossovers.</p>
+<p>Its performance in two datasets with different crossover frequencies is illustrated below.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Uncertainty</p></th>
-<th class="head"><p>Question</p></th>
-<th class="head"><p>Where reported</p></th>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head text-right"><p>Balanced control dataset</p></th>
+<th class="head text-right"><p>Dataset with rare crossovers</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Classification</p></td>
-<td><p>Is the read recombinant or an artefact?</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code> and the competing probabilities</p></td>
+<tr class="row-even"><td><p>Total reads</p></td>
+<td class="text-right"><p>1,000</p></td>
+<td class="text-right"><p>100,000</p></td>
 </tr>
-<tr class="row-odd"><td><p>Position</p></td>
-<td><p>Where on the molecule is the breakpoint?</p></td>
-<td><p>The most probable interval and the 90% set</p></td>
+<tr class="row-odd"><td><p>Genuine crossover reads</p></td>
+<td class="text-right"><p>500</p></td>
+<td class="text-right"><p>100</p></td>
 </tr>
-<tr class="row-even"><td><p>Parameters</p></td>
-<td><p>How much would the score change under other plausible rates?</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">p_co_q05</span></code>, <code class="docutils literal notranslate"><span class="pre">p_co_q50</span></code>, <code class="docutils literal notranslate"><span class="pre">p_co_q95</span></code></p></td>
+<tr class="row-even"><td><p>Non-recombinant reads</p></td>
+<td class="text-right"><p>500</p></td>
+<td class="text-right"><p>99,900</p></td>
 </tr>
-<tr class="row-odd"><td><p>Model</p></td>
-<td><p>Are the explanations and their evidence patterns adequate?</p></td>
-<td><p>Only indirectly, through validation</p></td>
+<tr class="row-odd"><td><p>True positive calls</p></td>
+<td class="text-right"><p>450</p></td>
+<td class="text-right"><p>90</p></td>
+</tr>
+<tr class="row-even"><td><p>False positive calls</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>999</p></td>
+</tr>
+<tr class="row-odd"><td><p>Proportion of positive calls that are genuine</p></td>
+<td class="text-right"><p>98.9%</p></td>
+<td class="text-right"><p>8.3%</p></td>
 </tr>
 </tbody>
 </table>
+<p>Although the sensitivity and false-positive rate of the classifier are identical in both datasets, the proportion of its positive calls that represent genuine crossovers differs substantially.</p>
+<p>This occurs because the number of false positive calls depends on the abundance of non-recombinant reads. When genuine crossovers are rare, even a low false-positive rate can produce substantially more false calls than true calls.</p>
+<p>Consequently, the proportion of genuine crossovers among positively classified control reads cannot be directly extrapolated to empirical pollen sequencing data without accounting for differences in event prevalence.</p>
 </section>
-<section id="sensitivity-to-fitted-parameters">
-<h2>Sensitivity to fitted parameters<a class="headerlink" href="#sensitivity-to-fitted-parameters" title="Link to this heading">¶</a></h2>
-<p>The rates and error probabilities are estimated from finite data, and their precision follows from how sharply the likelihood peaks. Where nearby values fit much worse than the estimate, the data constrain that parameter tightly. For reads with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of at least 0.05, the program draws 200 sets of parameter values consistent with this precision (and, for chimera rates, with the counting error of the number of chimeras observed), rescores the read under each set, and reports the 5th, 50th and 95th percentiles of the 200 scores. With invented numbers, a read with <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.91 might give 0.74, 0.90 and 0.96, so plausible parameter values place its score anywhere from fairly likely to very likely.</p>
-<p>The draws vary the leaf parameters, the pollen parameters, each library’s chimera rate and the share of chimeras whose far-side markers all agree with one corresponding position, with the pollen parameters drawn independently of one another. Marker error rates, position probabilities and the model’s structure are held fixed. The percentiles therefore show sensitivity to some inputs. They are <strong>not a confidence interval</strong> for the truth about the read, they say nothing about the breakpoint position and they cannot reveal errors in the model. Labels and rates do not use them.</p>
+<section id="probability-reliability-diagnostics">
+<h3>Probability reliability diagnostics<a class="headerlink" href="#probability-reliability-diagnostics" title="Link to this heading">¶</a></h3>
+<p>Following final validation, Distortopia3 generates a reliability table that evaluates agreement between estimated crossover probabilities and the known construction of control reads.</p>
+<p>The control classes are weighted so that the overall proportion of synthetic recombinants in the weighted dataset matches the mean posterior crossover probability among the plant’s scored pollen reads.</p>
+<p>The weighted controls are then divided into ten probability bins. Within each bin, Distortopia3 compares:</p>
+<ul class="simple">
+<li><p>The mean posterior crossover probability assigned to the controls.</p></li>
+<li><p>The weighted proportion of controls classified as recombinant according to their construction.</p></li>
+</ul>
+<p>Agreement between these quantities indicates that the estimated probabilities correspond to the frequencies of recombinant controls within the weighted dataset.</p>
+<p>The interpretation of this diagnostic is subject to two important limitations. First, the target crossover prevalence is derived from the fitted model rather than from an independently measured frequency of genuine crossovers. Second, the relative representation of leaf negative controls and synthetic chimeras within the negative class reflects their abundance in the constructed control dataset rather than independently estimated frequencies in pollen.</p>
+<p>The reliability table therefore assesses probability calibration conditional on the weighting procedure and the composition of the control datasets. It does not establish absolute calibration against the unknown distribution of genuine crossovers in empirical pollen reads.</p>
+<p>The reliability diagnostic does not modify posterior probabilities or confidence labels.</p>
+</section>
+</section>
+<section id="sources-of-uncertainty-in-crossover-inference">
+<h2>Sources of uncertainty in crossover inference<a class="headerlink" href="#sources-of-uncertainty-in-crossover-inference" title="Link to this heading">¶</a></h2>
+<p>Several distinct forms of uncertainty arise when inferring meiotic crossovers from sequencing reads.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Source of uncertainty</p></th>
+<th class="head"><p>Interpretation</p></th>
+<th class="head"><p>Reported quantities</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Event identity</strong></p></td>
+<td><p>Whether the observed evidence results from a genuine crossover or an alternative process.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code> and the posterior probabilities of competing explanations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Breakpoint location</strong></p></td>
+<td><p>Where the crossover occurred, conditional on the crossover explanation.</p></td>
+<td><p>Most probable breakpoint interval and the set of intervals containing 90% of the conditional breakpoint probability.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Parameter uncertainty</strong></p></td>
+<td><p>How sensitive the estimated crossover probability is to uncertainty in fitted model parameters.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p_co_q05</span></code>, <code class="docutils literal notranslate"><span class="pre">p_co_q50</span></code>, <code class="docutils literal notranslate"><span class="pre">p_co_q95</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Model uncertainty</strong></p></td>
+<td><p>Whether the competing explanations and their assumed evidence distributions adequately represent the processes generating the observed data.</p></td>
+<td><p>Assessed indirectly through validation and diagnostic results.</p></td>
+</tr>
+</tbody>
+</table>
+<p>These quantities describe different aspects of the inference problem. A read may have a high posterior crossover probability but a poorly localized breakpoint. Alternatively, its breakpoint may be precisely localized while uncertainty remains about whether the ancestry change resulted from recombination or an artificial join.</p>
+<p>Similarly, a high posterior crossover probability may be sensitive to uncertainty in the estimated frequencies of competing events.</p>
+</section>
+<section id="sensitivity-to-fitted-model-parameters">
+<h2>Sensitivity to fitted model parameters<a class="headerlink" href="#sensitivity-to-fitted-model-parameters" title="Link to this heading">¶</a></h2>
+<p>The event rates and other parameters used to calculate posterior crossover probabilities are estimated from finite sequencing datasets. Consequently, uncertainty in these estimates propagates into the probabilities assigned to individual reads.</p>
+<p>The precision of a fitted parameter depends partly on the curvature of the likelihood around its estimated value. When relatively small changes in a parameter substantially reduce the likelihood, the observed data constrain that parameter more tightly. Conversely, a relatively flat likelihood indicates that a broader range of parameter values is compatible with the observed evidence.</p>
+<p>Distortopia3 evaluates the sensitivity of read-level crossover probabilities to uncertainty in selected model parameters by repeatedly rescoring reads under alternative parameter values.</p>
+<section id="parameter-sampling-and-read-rescoring">
+<h3>Parameter sampling and read rescoring<a class="headerlink" href="#parameter-sampling-and-read-rescoring" title="Link to this heading">¶</a></h3>
+<p>For each read with an estimated crossover probability of at least 0.05, Distortopia3 evaluates 200 sets of parameter values drawn according to their estimated uncertainty.</p>
+<p>The sampled quantities include:</p>
+<ul class="simple">
+<li><p>Leaf-derived model parameters.</p></li>
+<li><p>Parameters estimated from pollen reads.</p></li>
+<li><p>Library-specific chimera rates, including uncertainty associated with the observed chimera counts.</p></li>
+<li><p>The proportion of chimeras whose far-side markers agree on a corresponding genomic position.</p></li>
+</ul>
+<p>Pollen-derived parameters are sampled independently of one another.</p>
+<p>For each parameter set, the posterior crossover probability is recalculated. The resulting distribution of 200 probabilities is summarized using its 5th, 50th and 95th percentiles.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output field</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q05</span></code></p></td>
+<td><p>Fifth percentile of the recalculated crossover probabilities.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q50</span></code></p></td>
+<td><p>Median of the recalculated crossover probabilities.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q95</span></code></p></td>
+<td><p>Ninety-fifth percentile of the recalculated crossover probabilities.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For example, a read with a crossover probability of 0.91 under the fitted model might have the following parameter sensitivity estimates:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head text-right"><p>Illustrative value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></td>
+<td class="text-right"><p>0.91</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q05</span></code></p></td>
+<td class="text-right"><p>0.74</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q50</span></code></p></td>
+<td class="text-right"><p>0.90</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p_co_q95</span></code></p></td>
+<td class="text-right"><p>0.96</p></td>
+</tr>
+</tbody>
+</table>
+<p>In this example, the fitted model assigns a high crossover probability, but variation in the sampled parameters produces probabilities ranging from moderate to high. The strength of support for the crossover explanation is therefore sensitive to uncertainty in the fitted parameters.</p>
+</section>
+<section id="interpretation-and-limitations-of-parameter-uncertainty-bands">
+<h3>Interpretation and limitations of parameter uncertainty bands<a class="headerlink" href="#interpretation-and-limitations-of-parameter-uncertainty-bands" title="Link to this heading">¶</a></h3>
+<p>The reported percentiles quantify the sensitivity of crossover probabilities to variation in the parameters included in the sampling procedure.</p>
+<p>They do not account for uncertainty in every component of the model. In particular, marker-specific error rates, genomic placement probabilities and the structure of the competing explanations are held fixed.</p>
+<p>Sampling pollen-derived parameters independently also means that covariance among these parameter estimates is not represented in the resulting probability distribution.</p>
+<p>The 5th–95th percentile range should therefore be interpreted as a <strong>parameter sensitivity band</strong>, rather than a comprehensive confidence or credible interval for the occurrence of a crossover.</p>
+<p>These bands do not describe uncertainty in breakpoint location, establish whether an individual read contains a genuine crossover, or account for errors arising from model misspecification.</p>
+<p>Distortopia3 reports parameter sensitivity bands as supplementary information. Confidence labels and recombination rate estimates are calculated using the posterior probabilities obtained from the fitted model and do not incorporate the reported percentiles.</p>
+</section>
 </section>
 </section>
 
@@ -114,8 +251,8 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="model-and-fitting.html"><span>Previous</span>The model and its fitting</a>
-      <a class="next" href="validation-and-labels.html"><span>Next</span>Validation and labels</a>
+      <a class="previous" href="model-and-fitting.html"><span>Previous</span>Statistical model and parameter estimation</a>
+      <a class="next" href="validation-and-labels.html"><span>Next</span>Validation and confidence labels</a>
     </nav>
     
   </main>
@@ -123,11 +260,19 @@
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Probabilities and uncertainty</a><ul>
-<li><a class="reference internal" href="#posterior-probabilities">Posterior probabilities</a></li>
-<li><a class="reference internal" href="#interpretation-and-calibration-of-posterior-probabilities">Interpretation and calibration of posterior probabilities</a></li>
-<li><a class="reference internal" href="#sources-of-uncertainty">Sources of uncertainty</a></li>
-<li><a class="reference internal" href="#sensitivity-to-fitted-parameters">Sensitivity to fitted parameters</a></li>
+<li><a class="reference internal" href="#">Posterior probabilities and uncertainty</a><ul>
+<li><a class="reference internal" href="#calculation-of-posterior-probabilities">Calculation of posterior probabilities</a></li>
+<li><a class="reference internal" href="#interpretation-and-calibration-of-posterior-probabilities">Interpretation and calibration of posterior probabilities</a><ul>
+<li><a class="reference internal" href="#influence-of-crossover-prevalence">Influence of crossover prevalence</a></li>
+<li><a class="reference internal" href="#probability-reliability-diagnostics">Probability reliability diagnostics</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#sources-of-uncertainty-in-crossover-inference">Sources of uncertainty in crossover inference</a></li>
+<li><a class="reference internal" href="#sensitivity-to-fitted-model-parameters">Sensitivity to fitted model parameters</a><ul>
+<li><a class="reference internal" href="#parameter-sampling-and-read-rescoring">Parameter sampling and read rescoring</a></li>
+<li><a class="reference internal" href="#interpretation-and-limitations-of-parameter-uncertainty-bands">Interpretation and limitations of parameter uncertainty bands</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

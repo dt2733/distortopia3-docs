@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Calculations &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Statistical and computational methods &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -36,12 +36,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Calculations</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read evidence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markers-and-read-evidence.html">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
-<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -52,17 +52,18 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="calculations">
-<h1>Calculations<a class="headerlink" href="#calculations" title="Link to this heading">¶</a></h1>
-<p>These pages give the exact rules, equations and thresholds. <a class="reference internal" href="../walkthrough/index.html"><span class="std std-doc">How it works</span></a> explains the ideas first.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="statistical-and-computational-methods">
+<h1>Statistical and computational methods<a class="headerlink" href="#statistical-and-computational-methods" title="Link to this heading">¶</a></h1>
+<p>This section describes the computational procedures, statistical models and validation criteria underlying crossover detection and recombination rate estimation in Distortopia3. It provides the formal definitions, equations, assumptions and decision thresholds used throughout the analysis pipeline.</p>
+<p>The <a class="reference internal" href="../walkthrough/index.html"><span class="std std-doc">Methodological walkthrough</span></a> introduces the biological and statistical principles of the method through worked examples.</p>
 <ol class="arabic simple cards">
-<li><p><a class="reference internal" href="haplotypes-and-assembly-checks.html"><span class="std std-doc">Haplotype assemblies and misjoins</span></a> Building the haplotypes and testing for wrong joins.</p></li>
-<li><p><a class="reference internal" href="markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> SNP and k-mer markers, and what is recorded for each read.</p></li>
-<li><p><a class="reference internal" href="control-reads.html"><span class="std std-doc">Control reads</span></a> The synthetic reads and leaf pieces used to calibrate and test.</p></li>
-<li><p><a class="reference internal" href="model-and-fitting.html"><span class="std std-doc">The model and its fitting</span></a> The explanations, their likelihoods and how rates are fitted.</p></li>
-<li><p><a class="reference internal" href="probabilities-and-uncertainty.html"><span class="std std-doc">Probabilities and uncertainty</span></a> Posterior probabilities and their uncertainty.</p></li>
-<li><p><a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">Validation and labels</span></a> Leaf checks, control tests and confidence labels.</p></li>
-<li><p><a class="reference internal" href="rates-and-maps.html"><span class="std std-doc">Rates and maps</span></a> Expected counts, exposure and conversion to cM/Mb.</p></li>
+<li><p><a class="reference internal" href="haplotypes-and-assembly-checks.html"><span class="std std-doc">Haplotype assemblies and misjoins</span></a> Construction of haplotype assemblies, assignment of parental ancestry and detection and repair of assembly misjoins.</p></li>
+<li><p><a class="reference internal" href="markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> Identification and filtering of SNP and k-mer markers, extraction of read-level ancestry evidence and assessment of genomic placement.</p></li>
+<li><p><a class="reference internal" href="control-reads.html"><span class="std std-doc">Control reads</span></a> Construction of synthetic recombinants, synthetic chimeras and leaf negative controls for model calibration and validation.</p></li>
+<li><p><a class="reference internal" href="model-and-fitting.html"><span class="std std-doc">Statistical model and parameter estimation</span></a> Formulation of competing explanations, specification of prior probabilities and likelihoods, and estimation of model parameters.</p></li>
+<li><p><a class="reference internal" href="probabilities-and-uncertainty.html"><span class="std std-doc">Posterior probabilities and uncertainty</span></a> Calculation of read-level posterior probabilities and assessment of their sensitivity to uncertainty in fitted model parameters.</p></li>
+<li><p><a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">Validation and confidence labels</span></a> Leaf-based assessments, evaluation of false crossover detection and recombinant recovery, and criteria for assigning confidence labels.</p></li>
+<li><p><a class="reference internal" href="rates-and-maps.html"><span class="std std-doc">Recombination rate estimation and mapping</span></a> Calculation of expected crossover counts, marker-spanned exposure, recovery corrections and genomic recombination rates in centimorgans per megabase.</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 </div>

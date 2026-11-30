@@ -54,40 +54,61 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="biological-basis-and-data-requirements">
 <h1>Biological basis and data requirements<a class="headerlink" href="#biological-basis-and-data-requirements" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 looks for crossovers by comparing pollen reads with two reconstructed <strong>haplotypes</strong> from the pollen donor, called A and B. These represent the sequences of the donor’s two homologous chromosome copies. Where A and B differ, a read can indicate which copy supplied that part of its DNA. During meiosis, a crossover can exchange corresponding segments between the two copies. Pollen can inherit a chromosome carrying A sequence on one side of the exchange and B sequence on the other. A read spanning the exchange can therefore carry markers from both haplotypes, provided it covers differences on both sides. This is a change of <strong>haplotype ancestry</strong>.</p>
-<p>Several technical artefacts leave it too. DNA molecules can be joined accidentally during library preparation, sequencing introduces errors and a genome assembly can be wrong. Very few reads span a genuine crossover, so even rare artefacts can account for most of the reads that change ancestry. Much of the method therefore concerns how often each kind of pattern occurs and how well each explanation accounts for the evidence on a particular read.</p>
+<p>Distortopia3 detects meiotic crossovers by comparing pollen sequencing reads against the two haplotypes of the plant from which the pollen was collected. These haplotypes, designated A and B, represent the sequences of the two homologous copies of each chromosome. Sequence differences between the haplotypes provide informative markers that allow the ancestry of individual DNA molecules to be determined.</p>
+<p>During meiosis, crossovers exchange corresponding segments between homologous chromosomes, producing recombinant chromosomes that contain sequence from both haplotypes. A pollen grain that inherits a recombinant chromosome therefore carries sequence from one haplotype on one side of the crossover breakpoint and sequence from the other haplotype on the opposite side. A sequencing read spanning this breakpoint provides evidence of recombination if it contains informative markers on both sides.</p>
+<p>However, an apparent change in haplotype ancestry within a read does not necessarily indicate a meiotic crossover. Chimeric DNA molecules generated during library preparation, sequencing and alignment errors, and inaccuracies in the haplotype assemblies can produce similar patterns of marker observations.</p>
+<p>Because genuine crossovers are rare relative to the number of sequenced DNA molecules, even infrequent technical artifacts can account for a substantial proportion of reads exhibiting apparent changes in haplotype ancestry. Reliable crossover detection therefore requires both an understanding of the frequency of these artifacts and a statistical model that distinguishes their characteristic patterns of sequence evidence from those expected of genuine recombination events.</p>
 <section id="data-requirements">
 <h2>Data requirements<a class="headerlink" href="#data-requirements" title="Link to this heading">¶</a></h2>
-<p>An analysis starts from one plant, the <strong>pollen donor</strong>.</p>
+<p>The unit of analysis in Distortopia3 is an individual plant, referred to as the <strong>pollen donor</strong>. Each analysis requires matched leaf and pollen sequencing data and genomic references that distinguish the plant’s two haplotypes.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Input</p></th>
-<th class="head"><p>Use</p></th>
+<th class="head"><p>Purpose</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>PacBio HiFi reads of pooled pollen DNA, from one or more sequencing libraries</p></td>
-<td><p>Crossover candidates, crossover rates and the artefacts of each library</p></td>
+<tr class="row-even"><td><p>PacBio HiFi reads from pooled pollen DNA, obtained from one or more sequencing libraries</p></td>
+<td><p>Detection of crossover candidates, estimation of recombination rates and characterization of library-specific artifacts.</p></td>
 </tr>
-<tr class="row-odd"><td><p>PacBio HiFi reads of leaf DNA from the same plant</p></td>
-<td><p>Haplotype assembly and checks, marker filtering, error rates and negative controls</p></td>
+<tr class="row-odd"><td><p>PacBio HiFi reads from leaf DNA of the same plant</p></td>
+<td><p>Haplotype assembly and assessment, marker filtering, estimation of observation error rates and generation of negative controls.</p></td>
 </tr>
-<tr class="row-even"><td><p>Two haplotype sequences, <strong>or</strong> two parental reference genomes</p></td>
-<td><p>Distinguishing the haplotypes and supplying chromosome names and coordinates</p></td>
+<tr class="row-even"><td><p>Two haplotype assemblies or two parental reference genomes</p></td>
+<td><p>Identification of haplotype-specific sequence variation and establishment of chromosome identities and genomic coordinates.</p></td>
 </tr>
-<tr class="row-odd"><td><p>A table assigning each chromosome a <strong>role</strong></p></td>
-<td><p>Determining how that chromosome’s leaf reads are used in marker filtering, leaf checks and calibration</p></td>
+<tr class="row-odd"><td><p>Chromosome roles table</p></td>
+<td><p>Determines how leaf-read observations from individual chromosomes contribute to marker filtering, calibration and validation.</p></td>
 </tr>
 </tbody>
 </table>
-<p>A <strong>sequencing library</strong> is one preparation of DNA for sequencing. <strong>PacBio HiFi</strong> reads are long reads, typically thousands to tens of thousands of bases, with low error rates, and each derives from a single DNA molecule.</p>
-<p>The haplotypes can be obtained in three ways. You can supply both, with tables giving the positions of their <strong>contigs</strong>, the continuous pieces that an assembly produces. You can supply one assembly of the plant, or the program can assemble the leaf reads. In the last two cases each contig is assigned to a parent by comparison with two parental reference genomes, which must differ enough to separate the contigs. In every case the method depends on frequent differences between the haplotypes. Where the two are nearly identical, a crossover leaves no detectable change.</p>
+<p>PacBio HiFi sequencing produces long, highly accurate reads, typically ranging from several thousand to tens of thousands of bases. Their length allows multiple informative markers to be observed within individual DNA molecules, providing the sequence evidence needed to identify changes in haplotype ancestry.</p>
+<p>Pollen DNA may be sequenced across multiple libraries. Because the frequency of technical artifacts can differ among independently prepared sequencing libraries, Distortopia3 retains library identity throughout the analysis.</p>
+<section id="haplotype-assemblies">
+<h3>Haplotype assemblies<a class="headerlink" href="#haplotype-assemblies" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 supports three approaches to obtaining the haplotype assemblies required for crossover detection:</p>
+<ol class="arabic simple">
+<li><p><strong>Existing haplotype assemblies.</strong> Supply both haplotype sequences together with the associated information describing contig placement and genomic coordinates.</p></li>
+<li><p><strong>An existing primary assembly.</strong> Supply a genome assembly of the pollen donor and two parental reference genomes. Distortopia3 assigns assembled contigs to their respective parental haplotypes.</p></li>
+<li><p><strong>Assembly from leaf sequencing reads.</strong> Distortopia3 constructs a primary assembly from the leaf reads and assigns contigs to parental haplotypes using the parental reference genomes.</p></li>
+</ol>
+<p>The latter two approaches require sufficient sequence divergence between the parental reference genomes to reliably assign contigs to their respective haplotypes.</p>
+<p>Regardless of how the assemblies are obtained, the ability to detect crossovers depends on the abundance and genomic distribution of sequence differences between the donor’s two haplotypes. In regions where the haplotypes are identical or contain few informative markers, crossovers may occur without producing a detectable change in haplotype ancestry.</p>
+</section>
+<section id="the-role-of-matched-leaf-sequencing">
+<h3>The role of matched leaf sequencing<a class="headerlink" href="#the-role-of-matched-leaf-sequencing" title="Link to this heading">¶</a></h3>
+<p>Leaf and pollen sequencing data serve complementary purposes in crossover detection.</p>
+<p>Pollen reads provide direct observations of DNA molecules inherited through meiosis. Leaf reads, by contrast, represent the genomic sequence of the pollen donor before the meiotic recombination events being investigated.</p>
+<p>Consequently, apparent changes in haplotype ancestry within leaf reads provide information about technical sources of false crossover evidence. Distortopia3 uses these observations to assess marker reliability, estimate error rates and construct negative controls against which crossover detection is evaluated.</p>
 <p><img alt="Which inputs feed which products of the analysis, from references, leaf reads and pollen reads to probabilities, tests and maps." src="../_images/dataflow.png" /></p>
-<p><em>Data sources for crossover inference. Leaf reads serve several purposes.</em></p>
+<p><em>The contributions of genomic references, leaf sequencing reads and pollen sequencing reads to crossover inference, model calibration, validation and recombination mapping.</em></p>
+</section>
 </section>
 <section id="crossover-probabilities-and-recombination-maps">
 <h2>Crossover probabilities and recombination maps<a class="headerlink" href="#crossover-probabilities-and-recombination-maps" title="Link to this heading">¶</a></h2>
-<p>For each pollen read carrying at least two markers of each haplotype, the program calculates the probability that the read contains a crossover, called <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, the most probable alternative explanation and the part of the read where the breakpoint lies. A <strong>confidence label</strong> is assigned only when validation on control reads supports it. Along each chromosome, the program estimates recombination rates in centimorgans per megabase.</p>
+<p>Distortopia3 evaluates pollen reads containing at least two informative markers from each haplotype. For each eligible read, the statistical model estimates the probability that the observed sequence evidence reflects a genuine meiotic crossover (<code class="docutils literal notranslate"><span class="pre">p_co</span></code>), identifies the most probable alternative explanation and estimates the interval containing the crossover breakpoint.</p>
+<p>Estimated crossover probabilities and confidence classifications are distinct. A read may have a high estimated probability of containing a crossover but receive no high-confidence label if the placement criteria or relevant validation requirements are not satisfied.</p>
+<p>To estimate recombination rates, Distortopia3 combines read-level crossover probabilities and breakpoint positions with measurements of callable sequence exposure across the genome. The resulting chromosome maps describe the spatial distribution of meiotic recombination, expressed in centimorgans per megabase (cM/Mb).</p>
 </section>
 </section>
 
@@ -105,7 +126,11 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Biological basis and data requirements</a><ul>
-<li><a class="reference internal" href="#data-requirements">Data requirements</a></li>
+<li><a class="reference internal" href="#data-requirements">Data requirements</a><ul>
+<li><a class="reference internal" href="#haplotype-assemblies">Haplotype assemblies</a></li>
+<li><a class="reference internal" href="#the-role-of-matched-leaf-sequencing">The role of matched leaf sequencing</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#crossover-probabilities-and-recombination-maps">Crossover probabilities and recombination maps</a></li>
 </ul>
 </li>

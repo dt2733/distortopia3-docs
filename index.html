@@ -44,21 +44,27 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="detecting-meiotic-crossovers-with-distortopia3">
 <h1>Detecting meiotic crossovers with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
-<p>Meiotic crossovers exchange corresponding segments between homologous chromosomes, producing recombinant chromosomes that carry sequence from both parental haplotypes. These chromosomes pass to the products of meiosis, so sequencing DNA from pollen samples them. A read that spans a crossover can therefore carry sequence from one haplotype followed by sequence from the other. Distortopia3 uses such changes of haplotype ancestry to estimate the genomic distribution of crossovers in one plant, without producing offspring or genotyping individual pollen grains.</p>
-<p>A change of ancestry within a read is not by itself evidence of recombination. Errors in genome assembly, sequencing and alignment, and artificial joins between DNA molecules made during library preparation, can produce similar patterns. Distortopia3 uses matched leaf and pollen sequencing to estimate how often the patterns left by such errors occur, and then estimates for each candidate read the probability that it contains a genuine crossover.</p>
-<section id="where-to-start">
-<h2>Where to start<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 is a computational pipeline for detecting meiotic crossovers and estimating recombination rates from long-read sequencing of pooled pollen. It enables researchers to characterize the genomic distribution of crossovers in individual plants without generating mapping populations, genotyping offspring or sequencing individual pollen grains.</p>
+<p>During meiosis, crossovers exchange DNA between homologous chromosomes, producing recombinant chromosomes that contain sequence from both parental haplotypes. Long sequencing reads obtained from pollen can span these crossover breakpoints, allowing recombination events to be identified from changes in haplotype ancestry along individual DNA molecules.</p>
+<p>However, distinguishing genuine crossovers from technical artifacts presents a substantial analytical challenge. Genome assembly errors, sequencing errors, ambiguous alignments and chimeric molecules generated during library preparation can all produce apparent changes in haplotype ancestry.</p>
+<p>Distortopia3 addresses this problem by integrating two complementary sources of sequence evidence: single-nucleotide polymorphisms (SNPs) and haplotype-specific k-mers. Using matched leaf and pollen sequencing data, the pipeline characterizes sources of error, estimates the probability that individual pollen reads contain genuine crossovers, and evaluates the reliability of these estimates using control reads.</p>
+<p>The resulting crossover catalogue records estimated probabilities, breakpoint positions and confidence classifications. These results are used to construct chromosome-level crossover maps and estimate the spatial distribution of meiotic recombination.</p>
+<section id="getting-started">
+<h2>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h2>
 <ul class="cards routes simple">
-<li><p><a class="reference internal" href="guide/index.html"><span class="std std-doc">Run an analysis</span></a> The commands and pipeline, the examples, your own plant and disk space.</p></li>
-<li><p><a class="reference internal" href="walkthrough/index.html"><span class="std std-doc">How it works</span></a> The method explained through one read, with little mathematics.</p></li>
-<li><p><a class="reference internal" href="method/index.html"><span class="std std-doc">Calculations</span></a> The exact rules, equations and tests.</p></li>
-<li><p><a class="reference internal" href="reference/index.html"><span class="std std-doc">Reference</span></a> Settings, output columns and terms.</p></li>
+<li><p><a class="reference internal" href="guide/index.html"><span class="std std-doc">User guide</span></a> Installation, configuration, example datasets, execution of the analysis pipeline and management of computational resources.</p></li>
+<li><p><a class="reference internal" href="walkthrough/index.html"><span class="std std-doc">Methodological walkthrough</span></a> An illustrated explanation of crossover detection, following an individual sequencing read through the analysis.</p></li>
+<li><p><a class="reference internal" href="method/index.html"><span class="std std-doc">Statistical methods</span></a> Model formulation, probability estimation, validation criteria and recombination rate calculations.</p></li>
+<li><p><a class="reference internal" href="reference/index.html"><span class="std std-doc">Technical reference</span></a> Configuration settings, storage commands, output formats and terminology.</p></li>
 </ul>
 </section>
-<section id="what-an-analysis-does">
-<h2>What an analysis does<a class="headerlink" href="#what-an-analysis-does" title="Link to this heading">¶</a></h2>
+<section id="overview-of-the-analysis-pipeline">
+<h2>Overview of the analysis pipeline<a class="headerlink" href="#overview-of-the-analysis-pipeline" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 organizes the analysis into seven steps, beginning with haplotype assembly and marker identification and concluding with crossover detection, validation and mapping.</p>
+<p>The pipeline supports incremental analysis. Haplotype assembly and marker assessment can be completed using leaf sequencing data alone, allowing researchers to assess the suitability of a plant for crossover detection before sequencing its pollen. Once pollen sequencing data become available, the remaining stages can be executed without repeating completed computations.</p>
 <p><img alt="Seven analysis steps from building haplotypes to mapping, grouped under the commands assemble, check-leaf and run." src="_images/overview.png" /></p>
-<p><em>The analysis from sequence reads to a map, grouped by command. Leaf reads are enough for the first two steps. The grey cross in step 3 is a marker that could not be read. <a class="reference internal" href="guide/stages.html"><span class="std std-doc">The pipeline</span></a> describes each step and its stages.</em></p>
+<p><em>The Distortopia3 workflow, from sequencing reads to chromosome-level crossover maps. The <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> commands execute the initial stages using leaf sequencing data. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command executes the complete analysis using matched leaf and pollen sequencing data. Grey crosses represent markers for which haplotype identity could not be determined.</em></p>
+<p>See <a class="reference internal" href="guide/stages.html"><span class="std std-doc">The analysis pipeline</span></a> for a detailed description of each analytical step and its constituent computational stages.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -78,8 +84,8 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Detecting meiotic crossovers with Distortopia3</a><ul>
-<li><a class="reference internal" href="#where-to-start">Where to start</a></li>
-<li><a class="reference internal" href="#what-an-analysis-does">What an analysis does</a></li>
+<li><a class="reference internal" href="#getting-started">Getting started</a></li>
+<li><a class="reference internal" href="#overview-of-the-analysis-pipeline">Overview of the analysis pipeline</a></li>
 </ul>
 </li>
 </ul>

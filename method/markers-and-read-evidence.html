@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Markers and read evidence &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Markers and read-level evidence &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
@@ -38,12 +38,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Calculations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="haplotypes-and-assembly-checks.html">Haplotype assemblies and misjoins</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Markers and read evidence</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Markers and read-level evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="control-reads.html">Control reads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">The model and its fitting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Probabilities and uncertainty</a></li>
-<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and labels</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Rates and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-and-fitting.html">Statistical model and parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="probabilities-and-uncertainty.html">Posterior probabilities and uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validation-and-labels.html">Validation and confidence labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rates-and-maps.html">Recombination rate estimation and mapping</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
@@ -54,96 +54,282 @@
   <main id="page">
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="markers-and-read-evidence">
-<h1>Markers and read evidence<a class="headerlink" href="#markers-and-read-evidence" title="Link to this heading">¶</a></h1>
-<p>A difference between the haplotypes is useful as a <strong>marker</strong> only if it can be read reliably and attributed to one haplotype. A SNP marker also needs corresponding positions on both haplotypes, whereas a haplotype-specific k-mer can indicate ancestry without a one-to-one alignment.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="markers-and-read-level-evidence">
+<h1>Markers and read-level evidence<a class="headerlink" href="#markers-and-read-level-evidence" title="Link to this heading">¶</a></h1>
+<p>Inferring the haplotype ancestry of a sequencing read requires sequence differences that reliably distinguish the two haplotypes of the pollen donor. Distortopia3 uses two complementary types of ancestry markers: single-nucleotide polymorphisms (SNPs) and haplotype-specific k-mers.</p>
+<p>SNP markers require reliable positional correspondence between the haplotype assemblies, whereas haplotype-specific k-mers can provide ancestry information even in regions where the two haplotypes cannot be aligned unambiguously.</p>
 <section id="snp-markers">
 <h2>SNP markers<a class="headerlink" href="#snp-markers" title="Link to this heading">¶</a></h2>
-<p>A <strong>single-nucleotide polymorphism</strong> (SNP) is a position at which the haplotypes carry different bases, so a pollen read covering it provides evidence about its haplotype of origin. A SNP is usable only where the alignment of the two haplotypes around it is trustworthy. The program aligns the haplotypes to each other and identifies <strong>collinear chains</strong>, matching stretches in the same order and orientation on both. A SNP is retained only if</p>
+<p>A single-nucleotide polymorphism (SNP) is a genomic position at which the two haplotypes carry different nucleotides. A sequencing read covering such a position provides evidence of its haplotype of origin through the nucleotide observed at that site.</p>
+<p>Reliable SNP identification requires accurate alignment between the haplotype assemblies. Distortopia3 aligns the two haplotypes and identifies collinear chains comprising aligned sequence segments that occur in a consistent order and orientation.</p>
+<p>A SNP is retained as an ancestry marker only when all of the following criteria are satisfied:</p>
 <ul class="simple">
-<li><p>exactly one alignment record covers both positions,</p></li>
-<li><p>the aligned block, broken at gaps of 1 kb or more, is at least 200 bp long and the position is at least 50 bp from its ends,</p></li>
-<li><p>the block belongs to a collinear chain of at least 20 kb on both haplotypes, which inverted or moved segments can also satisfy, and</p></li>
-<li><p>the position is more than 5 kb from a contig end.</p></li>
+<li><p>Exactly one alignment record covers the corresponding positions on both haplotypes.</p></li>
+<li><p>The SNP occurs within an aligned block of at least 200 bp, with blocks defined by interruptions at alignment gaps of 1 kb or greater.</p></li>
+<li><p>The SNP is located at least 50 bp from either end of the aligned block.</p></li>
+<li><p>The block belongs to a collinear chain spanning at least 20 kb on both haplotypes. Inverted or relocated genomic segments can also satisfy this criterion.</p></li>
+<li><p>The SNP is located more than 5 kb from a contig boundary.</p></li>
 </ul>
-<p>Insertions and deletions are not used. Pollen reads are aligned to the contigs of both haplotypes at once, so each read is placed where it fits best, and its base at each marker is compared with the A and B alleles. No base-quality or mapping-quality filter is applied to these bases. Instead, each SNP site receives its own estimated error rate, first from leaf reads and then again from <a class="reference internal" href="model-and-fitting.html#pollen-reads-that-set-the-snp-error-rates"><span class="std std-ref">pollen reads</span></a>, and unreliable sites carry less weight.</p>
+<p>Insertions and deletions are not used as SNP markers.</p>
+<section id="extracting-snp-observations-from-reads">
+<h3>Extracting SNP observations from reads<a class="headerlink" href="#extracting-snp-observations-from-reads" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 performs competitive alignment against the combined haplotype reference, allowing reads to align to sequences from either haplotype. At each SNP marker covered by a read, the observed nucleotide is compared with the alleles of haplotypes A and B.</p>
+<p>Individual SNP observations are not excluded on the basis of base quality or mapping quality. Instead, the statistical model incorporates site-specific error rates, allowing observations from unreliable SNP markers to contribute less evidence to ancestry inference.</p>
+<p>These error rates are initially estimated from leaf sequencing reads and subsequently refined using <a class="reference internal" href="model-and-fitting.html#estimation-of-snp-error-rates"><span class="std std-ref">pollen sequencing data</span></a>.</p>
 <p><img alt="Stretches of the two haplotypes aligned one-to-one giving SNP markers, and 21-base sequences unique to one haplotype giving marker k-mers." src="../_images/marker-kinds.png" /></p>
-<p><em>SNP markers require aligned, corresponding positions, whereas marker k-mers require only a sequence present in one haplotype and absent from the other.</em></p>
+<p><em>Identification of SNP markers from one-to-one alignments between haplotypes and identification of haplotype-specific 21-mers. SNP markers require corresponding aligned positions, whereas marker k-mers are identified through sequence specificity.</em></p>
 </section>
-<section id="marker-k-mers">
-<h2>Marker k-mers<a class="headerlink" href="#marker-k-mers" title="Link to this heading">¶</a></h2>
-<p>Differences in rearranged or poorly alignable sequence cannot always be read through an alignment, but short sequences specific to one haplotype can still detect them. A <strong>k-mer</strong> is a sequence of <span class="math notranslate nohighlight">\(k\)</span> consecutive bases. Sliding a five-base window along <code class="docutils literal notranslate"><span class="pre">ACGTACT</span></code> one base at a time gives the 5-mers <code class="docutils literal notranslate"><span class="pre">ACGTA</span></code>, <code class="docutils literal notranslate"><span class="pre">CGTAC</span></code> and <code class="docutils literal notranslate"><span class="pre">GTACT</span></code>, and a sequence of length <span class="math notranslate nohighlight">\(L\)</span> contains <span class="math notranslate nohighlight">\(L - k + 1\)</span> overlapping k-mers. A <strong>marker k-mer</strong> occurs in one haplotype and not in the other, so finding it in a read indicates the haplotype of that part of the read.</p>
-<p>The program uses <span class="math notranslate nohighlight">\(k = 21\)</span> and treats a k-mer and its reverse complement, the same site read from the other DNA strand, as one. A k-mer becomes a marker only if</p>
+</section>
+<section id="haplotype-specific-k-mers">
+<h2>Haplotype-specific k-mers<a class="headerlink" href="#haplotype-specific-k-mers" title="Link to this heading">¶</a></h2>
+<p>Sequence differences within rearranged or poorly alignable genomic regions may not be accessible through SNP-based ancestry inference. Haplotype-specific k-mers provide an alternative source of evidence in these regions.</p>
+<p>A k-mer is a sequence of <em>k</em> consecutive nucleotides. For example, a sliding window of five nucleotides applied to the sequence <code class="docutils literal notranslate"><span class="pre">ACGTACT</span></code> produces three overlapping 5-mers:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ACGTA
+ CGTAC
+  GTACT
+</pre></div>
+</div>
+<p>A sequence of length <span class="math notranslate nohighlight">\(L\)</span> contains <span class="math notranslate nohighlight">\(L-k+1\)</span> overlapping k-mers.</p>
+<p>A haplotype-specific k-mer occurs in one haplotype but not the other. Its presence within a sequencing read therefore provides evidence of the haplotype from which that portion of the read originated, without requiring alignment of the read to the reference.</p>
+<p>Distortopia3 uses 21-mers and treats each sequence and its reverse complement as equivalent.</p>
+<section id="marker-selection">
+<h3>Marker selection<a class="headerlink" href="#marker-selection" title="Link to this heading">¶</a></h3>
+<p>A 21-mer is retained as an ancestry marker only when it satisfies the following criteria:</p>
 <ul class="simple">
-<li><p>it occurs exactly once in one haplotype and not at all in the other, in excluded contigs or in sequences listed under <code class="docutils literal notranslate"><span class="pre">exclusion_fastas</span></code>,</p></li>
-<li><p>it passes the leaf-read abundance filter, and</p></li>
-<li><p>it does not overlap another retained marker, so that along a run of consecutive candidate k-mers every 21st is kept.</p></li>
+<li><p>It occurs exactly once in one haplotype and is absent from the alternative haplotype, excluded contigs and any additional sequences specified under <code class="docutils literal notranslate"><span class="pre">exclusion_fastas</span></code>.</p></li>
+<li><p>Its abundance in leaf sequencing reads satisfies the applicable abundance filter.</p></li>
+<li><p>It does not overlap another retained marker k-mer.</p></li>
 </ul>
-<p>The leaf-read abundance filter removes candidates whose observed frequency is inconsistent with their representation in the assembly. A k-mer present once in one haplotype should appear in leaf reads about as often as that haplotype is sequenced. A much lower count suggests an error in the assembly, and a much higher one suggests a repeated sequence. With the default setting (<code class="docutils literal notranslate"><span class="pre">marker_selection</span> <span class="pre">=</span> <span class="pre">&quot;historical-v2.2&quot;</span></code>) a marker must occur 30 to 95 times. These bounds suit leaf data in which single-copy k-mers of one haplotype typically occur about 61 to 65 times. When the typical count in the plant’s leaf reads differs from that by more than 10%, the bounds are scaled in proportion, but the lower bound never falls below 30, so low leaf coverage can leave too few markers. The setting <code class="docutils literal notranslate"><span class="pre">&quot;depth-relative-1&quot;</span></code> instead <a class="reference internal" href="#depth-relative-marker-selection">measures a separate window for each haplotype</a>.</p>
-<p>Leaf reads also test each marker k-mer directly. One that disagrees with most of the other markers on its read in at least 10% of its leaf occurrences, and at least 3 times, is <strong>removed</strong>. These occurrences are counted in half of the leaf reads from non-reserved chromosomes, using only reads with at least 20 markers of which no more than 10% disagree with the majority. Unreliable SNP sites are instead retained with less weight.</p>
+<p>The final criterion reduces redundancy among overlapping k-mers. Within a continuous series of candidate 21-mers, every twenty-first candidate is retained.</p>
+</section>
+<section id="filtering-markers-by-leaf-read-abundance">
+<h3>Filtering markers by leaf-read abundance<a class="headerlink" href="#filtering-markers-by-leaf-read-abundance" title="Link to this heading">¶</a></h3>
+<p>The abundance of a k-mer in leaf sequencing reads provides evidence about whether its representation in the haplotype assembly is accurate.</p>
+<p>A k-mer occurring exactly once in one haplotype should have an observed abundance consistent with the sequencing depth of that haplotype. An unusually low abundance may indicate an assembly error, whereas an unusually high abundance may indicate that the sequence occurs in multiple genomic locations.</p>
+<p>Distortopia3 uses leaf-read abundance to exclude candidate markers whose observed frequencies are inconsistent with their representation in the assembly.</p>
+<p>The default marker selection method is:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">marker_selection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;historical-v2.2&quot;</span>
+</pre></div>
+</div>
+<p>Under this method, candidate markers are initially required to occur between 30 and 95 times in the leaf sequencing reads. These thresholds were established for datasets in which single-copy, haplotype-specific k-mers typically occur approximately 61–65 times.</p>
+<p>When the typical k-mer abundance in the donor’s leaf reads differs from this reference abundance by more than 10%, the thresholds are scaled proportionally.</p>
+<p>The lower abundance threshold cannot fall below 30. Consequently, datasets with low leaf sequencing coverage may retain insufficient markers under this selection method.</p>
+<p>The alternative <code class="docutils literal notranslate"><span class="pre">depth-relative-1</span></code> method estimates separate abundance thresholds for the two haplotypes, as described <a class="reference internal" href="#depth-relative-marker-selection">below</a>.</p>
+</section>
+<section id="filtering-markers-by-ancestry-consistency">
+<h3>Filtering markers by ancestry consistency<a class="headerlink" href="#filtering-markers-by-ancestry-consistency" title="Link to this heading">¶</a></h3>
+<p>Leaf reads also provide a direct means of assessing the reliability of individual marker k-mers. Because these reads cannot contain crossovers arising from the meioses sampled in the pollen libraries, most markers within an informative leaf read are expected to support the same haplotype.</p>
+<p>Distortopia3 assesses marker consistency using half of the leaf reads from non-reserved chromosomes. A read contributes to this assessment only if it contains at least 20 markers and no more than 10% of its markers disagree with the majority haplotype.</p>
+<p>An individual marker k-mer is removed from the catalogue when both of the following conditions are satisfied:</p>
+<ul class="simple">
+<li><p>It disagrees with the majority haplotype in at least 10% of its assessed occurrences.</p></li>
+<li><p>At least three discordant occurrences are observed.</p></li>
+</ul>
+<p>SNP markers and marker k-mers are therefore treated differently during reliability assessment. Unreliable marker k-mers are removed, whereas unreliable SNP sites are retained and assigned higher estimated error rates, reducing their contribution to ancestry inference.</p>
+</section>
 </section>
 <section id="shared-anchor-k-mers">
 <h2>Shared anchor k-mers<a class="headerlink" href="#shared-anchor-k-mers" title="Link to this heading">¶</a></h2>
-<p>Marker k-mers distinguish the haplotypes but do not indicate which positions on A correspond to which positions on B. Sequence common to both can. A k-mer that occurs exactly once in each haplotype links one position on A to one position on B. The program retains such links as <strong>shared anchor k-mers</strong> where at least two in a row keep the same order and orientation on both haplotypes, after a leaf abundance filter like that for markers and thinning to roughly one per 100 bp. Anchors carry no information about ancestry. They are used to evaluate the positions of individual far-side marker k-mers and to identify <a class="reference internal" href="model-and-fitting.html#sequence-contexts"><span class="std std-ref">lined-up sequence</span></a>, where the haplotypes can be placed in correspondence without a one-to-one alignment.</p>
+<p>Haplotype-specific markers identify the ancestry of a sequence but do not necessarily establish correspondence between genomic positions on the two haplotypes.</p>
+<p>Distortopia3 uses shared anchor k-mers to establish positional correspondence in regions where conventional sequence alignment may be insufficient.</p>
+<p>A shared anchor is a k-mer that occurs exactly once in each haplotype. Because its sequence is identical in both haplotypes, it provides no information about ancestry. However, its unique occurrence in each assembly establishes a correspondence between two genomic positions.</p>
+<p>Candidate shared anchors are retained where at least two consecutive anchors occur in a consistent order and orientation on both haplotypes. They are additionally subjected to a leaf-read abundance filter and spatially thinned to approximately one anchor per 100 bp.</p>
+<p>Shared anchors serve two purposes:</p>
+<ul class="simple">
+<li><p>Evaluating the genomic placement of individual far-side marker k-mers.</p></li>
+<li><p>Identifying regions of positional correspondence between haplotypes that lack a reliable one-to-one sequence alignment, called <a class="reference internal" href="model-and-fitting.html#sequence-correspondence-classes"><span class="std std-ref">lined-up sequence</span></a>.</p></li>
+</ul>
+<p>Each retained shared anchor has one genomic placement on each haplotype.</p>
 </section>
 <section id="depth-relative-marker-selection">
 <h2>Depth-relative marker selection<a class="headerlink" href="#depth-relative-marker-selection" title="Link to this heading">¶</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">marker_selection</span> <span class="pre">=</span> <span class="pre">&quot;depth-relative-1&quot;</span></code>, the program measures a separate abundance peak for each haplotype in the plant’s leaf reads. Each haplotype keeps marker k-mers observed between half and one and a half times its own peak, and the lower bound also excludes counts below the trough that separates rare, mostly erroneous k-mers from that peak. A shared anchor occurs once on each haplotype, so its expected count is the sum of the two peaks, and its window covers half to one and a half times that sum, subject to both troughs. Bounds are rounded inwards to whole counts.</p>
-<p>To find a peak, the program smooths the counts over three adjacent values and looks for a valley no higher than half the height of both sides. The peak must hold at least 16 different marker sequences across its three central values, which stops a few high-copy sequences from defining a window. In data without errors, an empty low-count tail serves as the valley. If either haplotype lacks a resolved peak, the analysis stops at the leaf assessment, and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> reports the reason, the two peaks and the retained markers and anchor placements by haplotype and chromosome. A count that could not be measured is reported as null. The report warns when fewer than half of the candidates in any group pass the window. The final marker counts apply the spacing rules after the depth filter, and the analysis stops if either haplotype keeps fewer than the five distinct spaced markers needed on each side of a switch. Each shared anchor has one placement on each haplotype.</p>
+<p>The alternative marker selection method,</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">marker_selection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;depth-relative-1&quot;</span>
+</pre></div>
+</div>
+<p>estimates abundance thresholds directly from the distribution of haplotype-specific k-mer counts in the donor’s leaf sequencing reads.</p>
+<p>Separate abundance distributions are constructed for the two haplotypes. This allows marker selection to accommodate differences in sequencing depth between haplotypes.</p>
+<section id="identifying-haplotype-specific-abundance-peaks">
+<h3>Identifying haplotype-specific abundance peaks<a class="headerlink" href="#identifying-haplotype-specific-abundance-peaks" title="Link to this heading">¶</a></h3>
+<p>For each haplotype, Distortopia3 identifies the abundance peak corresponding to candidate single-copy marker k-mers.</p>
+<p>The abundance distribution is smoothed across three adjacent count values. The procedure identifies a trough separating the low-abundance component, which consists predominantly of erroneous k-mers, from the higher-abundance peak associated with candidate markers.</p>
+<p>A trough must have a height no greater than half the height of the distribution on either side.</p>
+<p>To qualify as an abundance peak, the three central count values must collectively contain at least 16 distinct marker sequences. This requirement prevents a small number of high-copy sequences from defining the abundance thresholds.</p>
+<p>In datasets without sequencing errors, an empty low-abundance tail can serve as the trough.</p>
+</section>
+<section id="defining-abundance-thresholds">
+<h3>Defining abundance thresholds<a class="headerlink" href="#defining-abundance-thresholds" title="Link to this heading">¶</a></h3>
+<p>Let <span class="math notranslate nohighlight">\(m_A\)</span> and <span class="math notranslate nohighlight">\(m_B\)</span> denote the estimated abundance peaks for haplotypes A and B, respectively.</p>
+<p>For each haplotype, candidate marker k-mers are retained within an abundance interval extending from one-half to one-and-a-half times the corresponding peak:</p>
+<div class="math notranslate nohighlight">
+\[0.5m_h \leq c \leq 1.5m_h,\]</div>
+<p>where <span class="math notranslate nohighlight">\(c\)</span> is the observed k-mer count and <span class="math notranslate nohighlight">\(m_h\)</span> is the abundance peak for haplotype <span class="math notranslate nohighlight">\(h\)</span>.</p>
+<p>The lower threshold additionally excludes counts below the trough separating the low-abundance component from the marker peak.</p>
+<p>A shared anchor occurs once in each haplotype, so its expected abundance is the sum of the two haplotype-specific peaks. Its abundance interval is therefore:</p>
+<div class="math notranslate nohighlight">
+\[0.5(m_A+m_B)
+\leq c \leq
+1.5(m_A+m_B),\]</div>
+<p>subject to the trough criteria for both haplotypes.</p>
+<p>Abundance bounds are rounded inward to integer counts.</p>
+</section>
+<section id="marker-selection-diagnostics-and-stopping-criteria">
+<h3>Marker selection diagnostics and stopping criteria<a class="headerlink" href="#marker-selection-diagnostics-and-stopping-criteria" title="Link to this heading">¶</a></h3>
+<p>If a distinct abundance peak cannot be resolved for either haplotype, Distortopia3 stops at the leaf assessment.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> report records the reason for termination, the estimated abundance peaks, and the numbers of retained markers and shared anchor placements by haplotype and chromosome. Measurements that could not be obtained are reported as <code class="docutils literal notranslate"><span class="pre">null</span></code>.</p>
+<p>The report also issues a warning when fewer than half of the candidate sequences in any assessed group satisfy the abundance thresholds.</p>
+<p>Marker spacing requirements are applied after abundance filtering. The analysis stops if either haplotype retains fewer than five distinct, spatially separated markers, corresponding to the minimum marker requirement on each side of a switch for this assessment.</p>
+</section>
 </section>
 <section id="dependence-between-ancestry-marker-observations">
 <h2>Dependence between ancestry-marker observations<a class="headerlink" href="#dependence-between-ancestry-marker-observations" title="Link to this heading">¶</a></h2>
-<p>Multiplying the probabilities of individual markers is valid only if, under a given explanation, errors at different markers are independent. For a read from haplotype A, learning that the second marker is wrong should not change the probability that the fifth is wrong. Where errors are dependent, multiplication counts the same evidence more than once and produces overconfident probabilities, so the program addresses the main sources of dependence individually.</p>
-<p><strong>One difference counted repeatedly.</strong> A single SNP falls within up to 21 overlapping 21-mers. Retaining only non-overlapping k-mers leaves one marker k-mer for an isolated SNP.</p>
+<p>The likelihood of a sequence of marker observations depends on whether errors at individual markers occur independently.</p>
+<p>Under conditional independence, the likelihood of a marker pattern can be calculated by multiplying the probabilities of its individual observations. If observations are dependent, however, this calculation can assign excessive weight to repeated or correlated evidence and produce overconfident posterior probabilities.</p>
+<p>Several sources of dependence arise when SNPs and k-mers are used together for ancestry inference. Distortopia3 addresses these through marker selection, observation merging and explicit components of the statistical model.</p>
+<section id="overlapping-marker-k-mers">
+<h3>Overlapping marker k-mers<a class="headerlink" href="#overlapping-marker-k-mers" title="Link to this heading">¶</a></h3>
+<p>A single nucleotide difference between haplotypes can generate as many as 21 overlapping haplotype-specific 21-mers.</p>
+<p>Although these k-mers have different sequences, they originate from the same underlying nucleotide difference. Their occurrence within a read therefore does not constitute 21 independent observations of haplotype ancestry.</p>
+<p>Restricting the marker catalogue to non-overlapping k-mers reduces this redundancy. For an isolated SNP, the spacing criterion retains only one of the overlapping marker k-mers.</p>
 <p><img alt="A SNP example in short aligned sequences, and five overlapping k-mers that all include the same position." src="../_images/snp-and-kmer.png" /></p>
-<p><em>Invented sequences. K-mers that share a position are not independent observations.</em></p>
-<p><strong>A SNP within a marker k-mer.</strong> When a read’s SNP lies within a matching marker k-mer, the two are merged into <strong>one observation</strong> that records whether they agree, with an error model estimated from leaf reads. SNP and k-mer evidence therefore do not confirm each other independently.</p>
-<p><strong>Errors shared more widely.</strong> Sequencing and alignment errors can affect a stretch of sequence, which the model represents as an error stretch. The k-mer or SNP measurements can also be uninformative along a whole read, and a separate term allows for this. Several k-mer hits in a run can point to the same other location, so the model treats the run as one occurrence rather than as independent hits. The far-side markers of a chimera likewise tend to agree about their location, and the model includes that agreement.</p>
-<p>Some dependence remains. Differences closer than 21 bp, and insertions specific to one haplotype, can still produce several markers from one mutational event.</p>
+<p><em>A single nucleotide difference generates multiple overlapping haplotype-specific k-mers. These sequences provide redundant evidence because they contain the same underlying polymorphism.</em></p>
+</section>
+<section id="overlap-between-snp-and-k-mer-observations">
+<h3>Overlap between SNP and k-mer observations<a class="headerlink" href="#overlap-between-snp-and-k-mer-observations" title="Link to this heading">¶</a></h3>
+<p>A SNP marker may occur within the sequence of a retained marker k-mer. When both markers are observed within the same read, they provide partially redundant evidence of ancestry.</p>
+<p>Distortopia3 merges such observations into a single composite observation that records whether the SNP and k-mer support the same haplotype.</p>
+<p>The error properties of these composite observations are estimated from leaf sequencing data. Consequently, agreement between overlapping SNP and k-mer observations is not treated as independent confirmation of haplotype ancestry.</p>
+</section>
+<section id="correlated-errors-across-sequence-segments">
+<h3>Correlated errors across sequence segments<a class="headerlink" href="#correlated-errors-across-sequence-segments" title="Link to this heading">¶</a></h3>
+<p>Sequencing and alignment errors can affect extended regions of a read, causing multiple consecutive markers to incorrectly indicate the same haplotype.</p>
+<p>Distortopia3 represents this form of dependence through the error-stretch explanation in the statistical model.</p>
+<p>The model also includes a separate component allowing either the SNP or k-mer evidence channel to be uninformative across an entire read.</p>
+</section>
+<section id="dependence-between-genomic-placement-observations">
+<h3>Dependence between genomic placement observations<a class="headerlink" href="#dependence-between-genomic-placement-observations" title="Link to this heading">¶</a></h3>
+<p>Multiple marker k-mers within a sequence segment may indicate the same alternative genomic location. Treating each marker placement as independent evidence would exaggerate support for that location.</p>
+<p>Distortopia3 therefore treats a run of k-mer hits supporting the same alternative location as a single occurrence rather than as multiple independent observations.</p>
+<p>The model also accounts for agreement among far-side marker placements in chimeric reads, where several markers may originate from the same artificially joined DNA fragment.</p>
+</section>
+<section id="residual-dependence">
+<h3>Residual dependence<a class="headerlink" href="#residual-dependence" title="Link to this heading">¶</a></h3>
+<p>These procedures reduce several important sources of dependence but do not eliminate them entirely.</p>
+<p>Closely spaced nucleotide differences and haplotype-specific insertions can generate multiple retained markers arising from a single mutational event. Consequently, some dependence between ancestry-marker observations remains after marker filtering and observation merging.</p>
+</section>
 </section>
 <section id="predicting-the-far-side-position">
 <h2>Predicting the far-side position<a class="headerlink" href="#predicting-the-far-side-position" title="Link to this heading">¶</a></h2>
-<p>For a read that changes haplotype, the <strong>near side</strong> is the longest run of markers from the haplotype that most of the read’s markers match, and the <strong>far side</strong> is the longest run from the other haplotype. After a crossover, the far side should align at the position corresponding to where the near-side alignment would have continued. That position is predicted from the alignment of the two haplotypes. Within blocks that align one-to-one, each difference defines a pair of matching positions, and the program interpolates between the pairs within 100 kb, provided there are at least 20.</p>
+<p>A genuine meiotic crossover exchanges corresponding segments of homologous chromosomes. The genomic positions of the segments on either side of an apparent ancestry switch therefore provide evidence for distinguishing crossovers from alternative explanations.</p>
+<p>For a read exhibiting a change in haplotype ancestry, Distortopia3 identifies two marker runs:</p>
+<ul class="simple">
+<li><p>The <strong>near side</strong> is the longest consecutive run of markers associated with the haplotype supported by the majority of markers in the read.</p></li>
+<li><p>The <strong>far side</strong> is the longest consecutive run of markers associated with the alternative haplotype.</p></li>
+</ul>
+<p>Under the crossover explanation, the far side should originate from the region of the alternative haplotype corresponding to the continuation of the near-side alignment.</p>
+<section id="coordinate-translation-between-haplotypes">
+<h3>Coordinate translation between haplotypes<a class="headerlink" href="#coordinate-translation-between-haplotypes" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 establishes positional correspondence between the haplotype assemblies using their pairwise alignment.</p>
+<p>Within regions exhibiting one-to-one alignment, corresponding nucleotide differences define pairs of genomic coordinates on the two haplotypes.</p>
+<p>The expected position of the far side is obtained by interpolation between these matched positions. Coordinate translation requires at least 20 matched positions within 100 kb.</p>
 <p><img alt="Haplotypes A and B linked by matched pairs of positions, with the near side of a read on A, the predicted position of its far side on B, and two other possible places." src="../_images/expected-position.png" /></p>
-<p><em>The predicted far-side position is interpolated from matched positions in sequence that aligns one-to-one.</em></p>
-<p>The observed placement of the far side is recorded as a class.</p>
+<p><em>Prediction of far-side placement from corresponding genomic positions on the two haplotypes. The observed position of the far side is compared with the position predicted under the crossover explanation.</em></p>
+</section>
+<section id="placement-classes">
+<h3>Placement classes<a class="headerlink" href="#placement-classes" title="Link to this heading">¶</a></h3>
+<p>The observed genomic position of the far side is classified according to its correspondence with the predicted position.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Class</p></th>
-<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Definition</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>O1</p></td>
-<td><p>on the predicted contig, within 500 bp of the predicted position</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O1</span></code></p></td>
+<td><p>Located on the predicted contig, within 500 bp of the predicted position.</p></td>
 </tr>
-<tr class="row-odd"><td><p>O2</p></td>
-<td><p>on the predicted contig, farther than 500 bp but within 20 kb</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">O2</span></code></p></td>
+<td><p>Located on the predicted contig, more than 500 bp but no more than 20 kb from the predicted position.</p></td>
 </tr>
-<tr class="row-even"><td><p>O3</p></td>
-<td><p>elsewhere on the same chromosome</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O3</span></code></p></td>
+<td><p>Located elsewhere on the same chromosome.</p></td>
 </tr>
-<tr class="row-odd"><td><p>O4</p></td>
-<td><p>on another chromosome</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">O4</span></code></p></td>
+<td><p>Located on a different chromosome.</p></td>
 </tr>
-<tr class="row-even"><td><p>O5</p></td>
-<td><p>no position could be predicted, or the far side is on an unplaced contig</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O5</span></code></p></td>
+<td><p>No position could be predicted, or the far side is located on an unplaced contig.</p></td>
 </tr>
-<tr class="row-odd"><td><p>O0</p></td>
-<td><p>no placement observation</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">O0</span></code></p></td>
+<td><p>No placement observation is available.</p></td>
 </tr>
 </tbody>
 </table>
-<p>O1 and O2 record that the far side lies near the predicted position, O3 that it lies elsewhere on the same chromosome and O4 that it lies on another chromosome. Neither O5, for which no comparison is possible, nor O0, for which there is no placement observation, says whether the far side is where a crossover would put it. The classes are therefore not a single ranking, and the <a class="reference internal" href="validation-and-labels.html#the-placement-rule"><span class="std std-ref">placement rule</span></a> accepts O0 but rejects O5.</p>
-<p>A recombinant read need not align in two pieces, because the change of ancestry can fall within one alignment. Placement is therefore weighed as evidence, with its own probability under each explanation, and is not a requirement. For each read the program also records its length and library, the positions and types of its markers, nearby insertions and deletions, the kind of sequence it covers and the number of split alignments. A read is <strong>scored</strong>, receiving a crossover probability, only if it has at least two markers of each haplotype. Other reads receive no <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, but samples of them enter the <a class="reference internal" href="model-and-fitting.html#estimating-rates"><span class="std std-ref">fit</span></a> and their intervals count toward exposure.</p>
+<p>Classes <code class="docutils literal notranslate"><span class="pre">O1</span></code> and <code class="docutils literal notranslate"><span class="pre">O2</span></code> indicate proximity to the position predicted under the crossover explanation. Classes <code class="docutils literal notranslate"><span class="pre">O3</span></code> and <code class="docutils literal notranslate"><span class="pre">O4</span></code> indicate progressively greater disagreement in genomic placement.</p>
+<p>Classes <code class="docutils literal notranslate"><span class="pre">O5</span></code> and <code class="docutils literal notranslate"><span class="pre">O0</span></code> do not establish whether the observed far side agrees with the position expected under the crossover explanation. They represent different reasons why positional correspondence cannot be evaluated.</p>
+<p>The placement classes therefore do not constitute a single ordinal scale. In particular, the <a class="reference internal" href="validation-and-labels.html#placement-rule-s22"><span class="std std-ref">placement rule</span></a> used for confidence classification accepts <code class="docutils literal notranslate"><span class="pre">O0</span></code> but rejects <code class="docutils literal notranslate"><span class="pre">O5</span></code>.</p>
 </section>
-<section id="breakpoint-localisation">
-<h2>Breakpoint localisation<a class="headerlink" href="#breakpoint-localisation" title="Link to this heading">¶</a></h2>
-<p>A change from A to B between markers at read positions 10,200 and 10,650 places the breakpoint within those 450 bases. The width of such a <strong>breakpoint interval</strong> depends on marker spacing and can be large. The model <a class="reference internal" href="model-and-fitting.html#breakpoint-intervals"><span class="std std-ref">weighs every interval</span></a> between neighbouring markers, so an unreliable marker spreads probability over several. The <code class="docutils literal notranslate"><span class="pre">calls</span></code> table gives the most probable interval in read positions, and <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> lists the intervals that together hold 90% of the probability. Uncertainty about the breakpoint position is separate from uncertainty about the event. A read can be very probably recombinant with a poorly localised breakpoint, and an artefact can have a sharply localised junction.</p>
+<section id="placement-evidence-and-alignment-structure">
+<h3>Placement evidence and alignment structure<a class="headerlink" href="#placement-evidence-and-alignment-structure" title="Link to this heading">¶</a></h3>
+<p>A crossover-spanning read does not necessarily produce separate alignments to the two haplotypes. A change in haplotype ancestry may occur within a single continuous alignment.</p>
+<p>Distortopia3 therefore treats genomic placement as a component of the likelihood rather than requiring split alignments for crossover detection. Each competing explanation has its own probability distribution over the placement classes.</p>
+</section>
+</section>
+<section id="read-level-evidence-and-scoring-eligibility">
+<h2>Read-level evidence and scoring eligibility<a class="headerlink" href="#read-level-evidence-and-scoring-eligibility" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 records the sequence and alignment observations required for statistical inference at the level of individual reads.</p>
+<p>These observations include:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Evidence</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Read length</p></td>
+<td><p>Length of the sequenced DNA molecule.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Library identity</p></td>
+<td><p>Sequencing library from which the read originated.</p></td>
+</tr>
+<tr class="row-even"><td><p>Marker observations</p></td>
+<td><p>Positions, types and inferred haplotype ancestry of observed markers.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Local insertions and deletions</p></td>
+<td><p>Alignment-derived information about nearby sequence differences.</p></td>
+</tr>
+<tr class="row-even"><td><p>Sequence context</p></td>
+<td><p>Characteristics of the genomic sequence covered by the read.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Split alignments</p></td>
+<td><p>Number of alignment segments associated with the read.</p></td>
+</tr>
+<tr class="row-even"><td><p>Far-side placement</p></td>
+<td><p>Positional correspondence between the observed and predicted far-side locations.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A pollen read is eligible for crossover scoring only when it contains at least two markers associated with each haplotype.</p>
+<p>Reads that do not satisfy this requirement receive no posterior crossover probability (<code class="docutils literal notranslate"><span class="pre">p_co</span></code>). Nevertheless, samples of these reads contribute to <a class="reference internal" href="model-and-fitting.html#estimation-of-crossover-rates-and-pollen-specific-parameters"><span class="std std-ref">model fitting</span></a>, and their informative intervals contribute to the estimation of marker-spanned exposure.</p>
+<p>Scoring eligibility is therefore distinct from eligibility to contribute information to parameter estimation or recombination rate estimation.</p>
+</section>
+<section id="breakpoint-localization">
+<h2>Breakpoint localization<a class="headerlink" href="#breakpoint-localization" title="Link to this heading">¶</a></h2>
+<p>The genomic position of a crossover breakpoint cannot generally be determined at single-nucleotide resolution. Instead, its location is inferred from the positions of informative markers supporting the change in haplotype ancestry.</p>
+<p>For example, consider a read in which the last marker supporting haplotype A occurs at position 10,200 and the first marker supporting haplotype B occurs at position 10,650.</p>
+<p>These observations define a candidate breakpoint interval of 450 bp. If the markers are reliable and the ancestry change results from a crossover, the breakpoint is expected to occur within this interval.</p>
+<p>The resolution of breakpoint localization therefore depends on the spacing and reliability of informative markers surrounding the ancestry switch.</p>
+<p>Distortopia3 evaluates <a class="reference internal" href="model-and-fitting.html#breakpoint-intervals"><span class="std std-ref">all intervals between consecutive markers</span></a> when estimating the conditional probability distribution of the breakpoint position. If one or more markers are unreliable, substantial probability may be distributed across multiple intervals.</p>
+<p>The crossover catalogue records the most probable breakpoint interval in read coordinates. The <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> command additionally reports the intervals that collectively contain 90% of the breakpoint probability.</p>
+<p>Uncertainty in breakpoint location is distinct from uncertainty about the occurrence of a crossover. A read may have a high posterior crossover probability but a poorly localized breakpoint. Conversely, an artificial join between DNA fragments may produce a sharply localized ancestry switch without representing meiotic recombination.</p>
 </section>
 <section id="preliminary-assessment-of-marker-coverage">
 <h2>Preliminary assessment of marker coverage<a class="headerlink" href="#preliminary-assessment-of-marker-coverage" title="Link to this heading">¶</a></h2>
-<p>Before pollen is sequenced, <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> reports for each haplotype and chromosome the fraction of 1-Mb windows containing at least one marker k-mer observed 3 or more times in the leaf reads used. This shows whether markers exist and are observed, which helps in deciding whether to sequence pollen. It ignores read length, marker spacing and SNPs, so it <strong>does not measure where crossovers could be detected</strong>. The opportunity for detection is measured later, as exposure, from the pollen reads.</p>
+<p>The genomic distribution of informative markers can be assessed using leaf sequencing data before pollen sequencing is undertaken.</p>
+<p>For each haplotype and chromosome, the <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> command reports the proportion of 1-Mb genomic windows containing at least one marker k-mer observed three or more times in the leaf reads used for the assessment.</p>
+<p>This diagnostic provides information about the presence and genomic distribution of observable marker k-mers and can help determine whether a plant is suitable for subsequent crossover analysis.</p>
+<p>However, marker coverage alone does not establish the probability of detecting a crossover. The diagnostic does not account for pollen read lengths, spacing between informative markers or SNP evidence.</p>
+<p>The opportunity to detect crossovers is quantified later in the analysis through marker-spanned exposure, calculated from the pollen sequencing reads.</p>
 </section>
 </section>
 
@@ -160,14 +346,40 @@
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Markers and read evidence</a><ul>
-<li><a class="reference internal" href="#snp-markers">SNP markers</a></li>
-<li><a class="reference internal" href="#marker-k-mers">Marker k-mers</a></li>
+<li><a class="reference internal" href="#">Markers and read-level evidence</a><ul>
+<li><a class="reference internal" href="#snp-markers">SNP markers</a><ul>
+<li><a class="reference internal" href="#extracting-snp-observations-from-reads">Extracting SNP observations from reads</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#haplotype-specific-k-mers">Haplotype-specific k-mers</a><ul>
+<li><a class="reference internal" href="#marker-selection">Marker selection</a></li>
+<li><a class="reference internal" href="#filtering-markers-by-leaf-read-abundance">Filtering markers by leaf-read abundance</a></li>
+<li><a class="reference internal" href="#filtering-markers-by-ancestry-consistency">Filtering markers by ancestry consistency</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#shared-anchor-k-mers">Shared anchor k-mers</a></li>
-<li><a class="reference internal" href="#depth-relative-marker-selection">Depth-relative marker selection</a></li>
-<li><a class="reference internal" href="#dependence-between-ancestry-marker-observations">Dependence between ancestry-marker observations</a></li>
-<li><a class="reference internal" href="#predicting-the-far-side-position">Predicting the far-side position</a></li>
-<li><a class="reference internal" href="#breakpoint-localisation">Breakpoint localisation</a></li>
+<li><a class="reference internal" href="#depth-relative-marker-selection">Depth-relative marker selection</a><ul>
+<li><a class="reference internal" href="#identifying-haplotype-specific-abundance-peaks">Identifying haplotype-specific abundance peaks</a></li>
+<li><a class="reference internal" href="#defining-abundance-thresholds">Defining abundance thresholds</a></li>
+<li><a class="reference internal" href="#marker-selection-diagnostics-and-stopping-criteria">Marker selection diagnostics and stopping criteria</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#dependence-between-ancestry-marker-observations">Dependence between ancestry-marker observations</a><ul>
+<li><a class="reference internal" href="#overlapping-marker-k-mers">Overlapping marker k-mers</a></li>
+<li><a class="reference internal" href="#overlap-between-snp-and-k-mer-observations">Overlap between SNP and k-mer observations</a></li>
+<li><a class="reference internal" href="#correlated-errors-across-sequence-segments">Correlated errors across sequence segments</a></li>
+<li><a class="reference internal" href="#dependence-between-genomic-placement-observations">Dependence between genomic placement observations</a></li>
+<li><a class="reference internal" href="#residual-dependence">Residual dependence</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#predicting-the-far-side-position">Predicting the far-side position</a><ul>
+<li><a class="reference internal" href="#coordinate-translation-between-haplotypes">Coordinate translation between haplotypes</a></li>
+<li><a class="reference internal" href="#placement-classes">Placement classes</a></li>
+<li><a class="reference internal" href="#placement-evidence-and-alignment-structure">Placement evidence and alignment structure</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#read-level-evidence-and-scoring-eligibility">Read-level evidence and scoring eligibility</a></li>
+<li><a class="reference internal" href="#breakpoint-localization">Breakpoint localization</a></li>
 <li><a class="reference internal" href="#preliminary-assessment-of-marker-coverage">Preliminary assessment of marker coverage</a></li>
 </ul>
 </li>

@@ -55,7 +55,7 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="analysis-configuration">
 <h1>Analysis configuration<a class="headerlink" href="#analysis-configuration" title="Link to this heading">¶</a></h1>
-<p>An analysis is described by one TOML file. This page lists its settings. <a class="reference internal" href="../guide/running.html#writing-the-configuration-file"><span class="std std-ref">Running an analysis</span></a> shows a complete example, storage settings are on the <a class="reference internal" href="storage.html"><span class="std std-doc">storage reference</span></a>, and formats and settings kept for earlier versions are on <a class="reference internal" href="earlier-versions.html"><span class="std std-doc">their own page</span></a>. Paths in the file are relative to the file, and <code class="docutils literal notranslate"><span class="pre">~</span></code> means your home folder. A key that the program does not know is refused.</p>
+<p>An analysis is described by one TOML file. This page lists its settings. <a class="reference internal" href="../guide/running.html#configuring-an-analysis"><span class="std std-ref">Running an analysis</span></a> shows a complete example, storage settings are on the <a class="reference internal" href="storage.html"><span class="std std-doc">storage reference</span></a>, and formats and settings kept for earlier versions are on <a class="reference internal" href="earlier-versions.html"><span class="std std-doc">their own page</span></a>. Paths in the file are relative to the file, and <code class="docutils literal notranslate"><span class="pre">~</span></code> means your home folder. A key that the program does not know is refused.</p>
 <section id="what-the-identifiers-mean">
 <h2>What the identifiers mean<a class="headerlink" href="#what-the-identifiers-mean" title="Link to this heading">¶</a></h2>
 <p>Each pollen donor is one plant that supplied pollen and matched leaf tissue.</p>
@@ -134,7 +134,7 @@
 </tr>
 </tbody>
 </table>
-<p><a class="reference internal" href="../guide/running.html#cpus-and-memory"><span class="std std-ref">CPUs and memory</span></a> describes how an analysis uses them.</p>
+<p><a class="reference internal" href="../guide/running.html#configuring-computational-resources"><span class="std std-ref">Configuring computational resources</span></a> describes how an analysis uses them.</p>
 </section>
 <section id="pollen-donors">
 <span id="pollen_donors"></span><h2><code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code><a class="headerlink" href="#pollen-donors" title="Link to this heading">¶</a></h2>
@@ -229,15 +229,15 @@
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;historical-v2.2&quot;</span></code></p></td>
-<td><p>How each library’s rate of accidental joins is estimated. <code class="docutils literal notranslate"><span class="pre">&quot;join-survival-1&quot;</span></code> <a class="reference internal" href="../method/model-and-fitting.html#library-chimera-rates"><span class="std std-ref">measures how many artificial joins survive every filter</span></a></p></td>
+<td><p>How each library’s rate of accidental joins is estimated. <code class="docutils literal notranslate"><span class="pre">&quot;join-survival-1&quot;</span></code> <a class="reference internal" href="../method/model-and-fitting.html#estimation-of-library-specific-chimera-rates"><span class="std std-ref">measures how many artificial joins survive every filter</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment_model</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;self-consistent-1&quot;</span></code></p></td>
-<td><p>How the <a class="reference internal" href="../method/model-and-fitting.html#pollen-reads-that-set-the-snp-error-rates"><span class="std std-ref">pollen reads that set the SNP error rates</span></a> are chosen</p></td>
+<td><p>How the <a class="reference internal" href="../method/model-and-fitting.html#estimation-of-snp-error-rates"><span class="std std-ref">pollen reads that set the SNP error rates</span></a> are chosen</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20000</span></code></p></td>
-<td><p>About how many leaf molecules the joint fit’s <a class="reference internal" href="../method/model-and-fitting.html#leaf-reads-in-the-joint-fit"><span class="std std-ref">first leaf fit</span></a> starts from</p></td>
+<td><p>About how many leaf molecules the joint fit’s <a class="reference internal" href="../method/model-and-fitting.html#estimation-of-leaf-derived-parameters-in-the-joint-model"><span class="std std-ref">first leaf fit</span></a> starts from</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.01</span></code></p></td>
@@ -250,7 +250,7 @@
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">marker_selection</span></code>, <code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span></code> and <code class="docutils literal notranslate"><span class="pre">alignment_model</span></code> apply to analyses from reads and are refused for imported models and results, which carry their own calibration. Settings that reproduce earlier analyses are on the <a class="reference internal" href="earlier-versions.html#settings-for-reproducing-earlier-analyses"><span class="std std-ref">earlier versions page</span></a>. <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code> cannot be combined with <code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code>.</p>
-<p>By default the joint fit chooses its leaf sample by comparing fits: it fits the starting sample and one twice as large, and accepts the larger when at most <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> of the called reads move more than 0.01 outside the larger fit’s 5th to 95th percentile parameter bands (<a class="reference internal" href="../method/model-and-fitting.html#leaf-reads-in-the-joint-fit"><span class="std std-ref">how</span></a>). The defaults suit analyses with ample, accurate leaf reads. Change them when:</p>
+<p>By default the joint fit chooses its leaf sample by comparing fits: it fits the starting sample and one twice as large, and accepts the larger when at most <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> of the called reads move more than 0.01 outside the larger fit’s 5th to 95th percentile parameter bands (<a class="reference internal" href="../method/model-and-fitting.html#estimation-of-leaf-derived-parameters-in-the-joint-model"><span class="std std-ref">how</span></a>). The defaults suit analyses with ample, accurate leaf reads. Change them when:</p>
 <ul class="simple">
 <li><p>the leaf reads come from several libraries or runs, or are unusually short or error-prone, in which case raising <code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code>, for example to 40,000, lets the first fit see enough molecules of each kind;</p></li>
 <li><p>a quick exploratory analysis matters more than precision, in which case <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> can be raised, for example to 0.03, or the sample fixed with <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code>, whose estimate and warning still report what a larger sample would change;</p></li>

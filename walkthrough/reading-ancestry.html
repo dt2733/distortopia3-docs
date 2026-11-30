@@ -54,26 +54,91 @@
       
   <section class="tex2jax_ignore mathjax_ignore" id="inferring-haplotype-ancestry">
 <h1>Inferring haplotype ancestry<a class="headerlink" href="#inferring-haplotype-ancestry" title="Link to this heading">¶</a></h1>
-<section id="ancestry-markers">
-<h2>Ancestry markers<a class="headerlink" href="#ancestry-markers" title="Link to this heading">¶</a></h2>
-<p>A marker is a difference between the haplotypes that can be read reliably, and Distortopia3 uses two kinds. A <strong>SNP marker</strong> is a single position at which A and B carry different bases. Reading it requires <strong>alignment</strong>, which finds where a read matches each haplotype, after which the base at that position indicates the haplotype of origin. A <strong>marker k-mer</strong> is a 21-base sequence present in one haplotype and absent from the other, so its presence in a read indicates the haplotype without alignment. One SNP changes every k-mer that overlaps it, and the program avoids <a class="reference internal" href="../method/markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">counting such a difference more than once</span></a>.</p>
+<p>Distortopia3 identifies potential crossovers by examining the ancestry of different segments of individual pollen reads. This requires sequence differences that distinguish the two haplotypes of the pollen donor, as well as information about the genomic positions from which the observed sequences originate.</p>
+<section id="haplotype-specific-markers">
+<h2>Haplotype-specific markers<a class="headerlink" href="#haplotype-specific-markers" title="Link to this heading">¶</a></h2>
+<p>Sequence differences between the two haplotypes provide markers of ancestry. Distortopia3 uses two types of markers: single-nucleotide polymorphisms (SNPs) and haplotype-specific k-mers. Both provide information about the haplotype of origin but differ in how they are identified within sequencing reads.</p>
+<section id="snp-markers">
+<h3>SNP markers<a class="headerlink" href="#snp-markers" title="Link to this heading">¶</a></h3>
+<p>A single-nucleotide polymorphism is a position at which the two haplotypes differ by a single nucleotide. For example, haplotype A might carry an adenine at a particular genomic position, whereas haplotype B carries a guanine.</p>
+<p>To identify the nucleotide carried by a sequencing read at this position, the read must first be aligned to the haplotype reference sequences. The alignment establishes the correspondence between positions within the read and positions within the reference. The nucleotide observed in the read can then be compared with those of the two haplotypes to infer its ancestry at that position.</p>
 </section>
-<section id="the-example-read">
-<h2>The example read<a class="headerlink" href="#the-example-read" title="Link to this heading">¶</a></h2>
-<p>Consider an invented read of about 15,000 bases with seven markers, at positions 1,200, 4,800, 7,600, 10,200, 10,650, 12,900 and 14,100. The first four match haplotype A and the last three haplotype B, a pattern written AAAABBB.</p>
+<section id="haplotype-specific-k-mers">
+<h3>Haplotype-specific k-mers<a class="headerlink" href="#haplotype-specific-k-mers" title="Link to this heading">¶</a></h3>
+<p>A k-mer is a nucleotide sequence of length <em>k</em>. Distortopia3 uses 21-base sequences that are present in one haplotype and absent from the other as markers of haplotype ancestry.</p>
+<p>Unlike SNP observations, which require an alignment to establish the genomic position of a nucleotide, k-mer observations can be obtained directly by searching the sequence of a read for haplotype-specific sequences.</p>
+<p>SNPs and k-mers do not necessarily provide independent evidence. A single nucleotide difference between haplotypes can generate multiple overlapping haplotype-specific k-mers. Treating each of these observations as independent would exaggerate the amount of evidence supporting a particular haplotype.</p>
+<p>Distortopia3 accounts for this dependence when combining marker observations. See <a class="reference internal" href="../method/markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">Dependence between ancestry marker observations</span></a> for details.</p>
+</section>
+</section>
+<section id="identifying-a-change-in-haplotype-ancestry">
+<h2>Identifying a change in haplotype ancestry<a class="headerlink" href="#identifying-a-change-in-haplotype-ancestry" title="Link to this heading">¶</a></h2>
+<p>Consider a synthetic pollen read approximately 15 kb in length containing seven informative markers:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>Position within read (bp)</p></th>
+<th class="head text-center"><p>Haplotype</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>1,200</p></td>
+<td class="text-center"><p>A</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>4,800</p></td>
+<td class="text-center"><p>A</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>7,600</p></td>
+<td class="text-center"><p>A</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>10,200</p></td>
+<td class="text-center"><p>A</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>10,650</p></td>
+<td class="text-center"><p>B</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>12,900</p></td>
+<td class="text-center"><p>B</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>14,100</p></td>
+<td class="text-center"><p>B</p></td>
+</tr>
+</tbody>
+</table>
+<p>The first four markers support ancestry from haplotype A, whereas the remaining three support ancestry from haplotype B. The resulting sequence of marker observations, AAAABBB, is consistent with a single crossover between the two haplotypes.</p>
 <p><img alt="A 15,000-base read with seven markers, four reading A and then three reading B, its two parts placed on haplotypes A and B at corresponding positions." src="../_images/example-read.png" /></p>
-<p><em>The example read. Its ancestry changes between the markers at 10,200 and 10,650, and its two segments align at corresponding positions on the two haplotypes.</em></p>
-<p>If a crossover caused the change, its breakpoint lies between the last A marker and the first B marker. No marker falls between them, so the read cannot place the breakpoint more precisely than this 450-base <strong>breakpoint interval</strong>.</p>
+<p><em>The example pollen read contains four markers associated with haplotype A followed by three associated with haplotype B. The two segments align to corresponding genomic regions of the respective haplotypes.</em></p>
+<p>If the observed change in ancestry results from a crossover, the breakpoint must lie between the last marker supporting haplotype A and the first marker supporting haplotype B.</p>
+<p>These markers occur at positions 10,200 and 10,650 within the read, defining a <strong>breakpoint interval</strong> of 450 bp. Because no informative markers occur within this interval, the marker observations alone cannot establish the precise position of the crossover.</p>
+<p>The resolution with which a crossover can be localized therefore depends on the spacing of informative markers surrounding the breakpoint.</p>
 </section>
-<section id="positional-correspondence-between-read-segments">
-<h2>Positional correspondence between read segments<a class="headerlink" href="#positional-correspondence-between-read-segments" title="Link to this heading">¶</a></h2>
-<p>A crossover exchanges corresponding segments of homologous chromosomes. If the example read spans a crossover, its B segment should therefore come from the position on haplotype B corresponding to where its A segment would have continued. An accidental join between two DNA molecules can also produce A markers followed by B markers, but the joined pieces can come from unrelated positions. Their positions can therefore help distinguish an exchange from an accidental join.</p>
-<p>Distortopia3 identifies the haplotype matched by most of the read’s markers and calls its longest run of markers the <strong>near side</strong>. The longest run from the other haplotype is the <strong>far side</strong>. In the example, the four A markers form the near side and the three B markers form the far side.</p>
-<p>The program aligns the two haplotypes to identify corresponding positions. Where they align one-to-one, pairs of matching positions <a class="reference internal" href="../method/markers-and-read-evidence.html#predicting-the-far-side-position"><span class="std std-ref">translate coordinates</span></a> from one haplotype to the other. The program uses the near side to predict where the far side should lie if the read spans a crossover, then compares the prediction with the observed position. In the example, the B segment lies at the predicted position. An accidental join can also connect nearly corresponding positions, so agreement does not establish a crossover on its own.</p>
+<section id="establishing-positional-correspondence">
+<h2>Establishing positional correspondence<a class="headerlink" href="#establishing-positional-correspondence" title="Link to this heading">¶</a></h2>
+<p>A meiotic crossover exchanges corresponding segments of homologous chromosomes. Consequently, the two segments of a crossover-spanning read should originate from corresponding genomic regions of the two haplotypes.</p>
+<p>A chimeric DNA molecule formed during library preparation can also contain sequence from both haplotypes and produce a pattern of marker observations such as AAAABBB. However, the joined sequences may originate from entirely different genomic regions.</p>
+<p>The genomic positions of the two segments therefore provide additional evidence for distinguishing genuine crossovers from artificial joins.</p>
+<section id="identifying-the-two-segments-of-a-read">
+<h3>Identifying the two segments of a read<a class="headerlink" href="#identifying-the-two-segments-of-a-read" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 identifies the haplotype supported by the majority of markers within a read. The longest consecutive series of markers associated with this haplotype defines the <strong>near side</strong>, while the longest consecutive series associated with the alternative haplotype defines the <strong>far side</strong>.</p>
+<p>In the example read, the four consecutive A markers define the near side, and the three consecutive B markers define the far side.</p>
+<p>The near side provides a genomic reference position from which the expected location of the far side can be predicted under the hypothesis that the read contains a genuine crossover.</p>
 </section>
-<section id="marker-reliability">
-<h2>Marker reliability<a class="headerlink" href="#marker-reliability" title="Link to this heading">¶</a></h2>
-<p>Repeated sequence and imperfect assembly make some apparent markers unreliable, so the program tests markers against leaf reads from the same plant. It removes marker k-mers that often disagree with the other markers on their reads and estimates an error rate for each SNP marker. Because any marker can report the wrong haplotype, one marker is weak evidence, whereas a consistent series of markers is much stronger.</p>
+<section id="predicting-the-position-of-the-far-side">
+<h3>Predicting the position of the far side<a class="headerlink" href="#predicting-the-position-of-the-far-side" title="Link to this heading">¶</a></h3>
+<p>Distortopia3 aligns the two haplotype assemblies to establish correspondence between their genomic coordinates. Within regions that exhibit one-to-one alignment, positions on one haplotype can be translated into corresponding positions on the other.</p>
+<p>If the example read contains a genuine crossover, its B-derived segment should originate from the region of haplotype B corresponding to the continuation of its A-derived segment on haplotype A.</p>
+<p>Distortopia3 uses the position of the near side and the correspondence between haplotypes to predict the expected genomic position of the far side. It then compares this prediction with the observed position of the far side.</p>
+<p>In the example, the observed position of the B-derived segment agrees with the position predicted under the crossover hypothesis.</p>
+<p>Such agreement supports the crossover hypothesis but does not establish that a crossover occurred. Chimeric molecules can also arise from DNA fragments originating at nearby or corresponding genomic positions. Positional correspondence must therefore be evaluated alongside the other evidence available for the read.</p>
+<p>See <a class="reference internal" href="../method/markers-and-read-evidence.html#predicting-the-far-side-position"><span class="std std-ref">Predicting the far-side position</span></a> for the coordinate translation and placement calculations.</p>
+</section>
+</section>
+<section id="assessing-marker-reliability">
+<h2>Assessing marker reliability<a class="headerlink" href="#assessing-marker-reliability" title="Link to this heading">¶</a></h2>
+<p>The reliability of ancestry markers varies across the genome. Repetitive sequences, assembly errors, sequencing errors and ambiguous alignments can cause individual markers to incorrectly indicate the haplotype of origin.</p>
+<p>Distortopia3 uses leaf sequencing reads from the pollen donor to characterize these errors. Because leaf reads do not contain crossovers arising from the meiotic events sampled in the pollen libraries, inconsistent ancestry observations within these reads provide information about sources of false crossover evidence.</p>
+<p>Haplotype-specific k-mers that frequently disagree with other marker observations within leaf reads are removed from the marker catalogue. For SNP markers, Distortopia3 estimates site-specific observation error rates, allowing differences in marker reliability to be incorporated into the statistical model.</p>
+<p>An isolated marker supporting an alternative haplotype may therefore provide relatively weak evidence of recombination. A consistent series of reliable markers supporting a change in ancestry provides stronger evidence, particularly when the two segments originate from corresponding genomic positions.</p>
+<p>Nevertheless, even a well-supported change in haplotype ancestry can arise from processes other than meiotic recombination. Distinguishing among these alternative explanations requires characterizing the patterns of sequence evidence produced by different sources of technical error.</p>
 </section>
 </section>
 
@@ -91,10 +156,18 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Inferring haplotype ancestry</a><ul>
-<li><a class="reference internal" href="#ancestry-markers">Ancestry markers</a></li>
-<li><a class="reference internal" href="#the-example-read">The example read</a></li>
-<li><a class="reference internal" href="#positional-correspondence-between-read-segments">Positional correspondence between read segments</a></li>
-<li><a class="reference internal" href="#marker-reliability">Marker reliability</a></li>
+<li><a class="reference internal" href="#haplotype-specific-markers">Haplotype-specific markers</a><ul>
+<li><a class="reference internal" href="#snp-markers">SNP markers</a></li>
+<li><a class="reference internal" href="#haplotype-specific-k-mers">Haplotype-specific k-mers</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#identifying-a-change-in-haplotype-ancestry">Identifying a change in haplotype ancestry</a></li>
+<li><a class="reference internal" href="#establishing-positional-correspondence">Establishing positional correspondence</a><ul>
+<li><a class="reference internal" href="#identifying-the-two-segments-of-a-read">Identifying the two segments of a read</a></li>
+<li><a class="reference internal" href="#predicting-the-position-of-the-far-side">Predicting the position of the far side</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#assessing-marker-reliability">Assessing marker reliability</a></li>
 </ul>
 </li>
 </ul>
