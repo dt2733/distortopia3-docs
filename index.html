@@ -47,8 +47,12 @@
 <span id="mapping-meiotic-crossovers-from-pooled-pollen-with-distortopia3"></span><h1>Mapping meiotic crossovers from pooled pollen with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
 <p>Distortopia3 uses long-read sequencing of pooled pollen to map meiotic crossover breakpoints along a plant’s chromosomes. A single sequencing run can sample DNA from thousands of pollen grains produced by the same plant, allowing researchers to study many products of meiosis without raising a large mapping population.</p>
 <p>During meiosis, a crossover exchanges DNA between homologous chromosomes. A pollen grain can inherit a chromosome whose sequence follows one of the plant’s two haplotypes up to the breakpoint and the other haplotype beyond it. A read spanning that exchange can reveal the switch. The closest informative markers on either side indicate where the breakpoint could lie.</p>
+<p><img alt="Four reads sample different parts of a recombinant chromosome. Two lie entirely on one haplotype. Of the two spanning the crossover, only one has enough markers on both sides to reveal it." src="_images/read-sampling.svg" /></p>
+<section id="from-individual-reads-to-a-recombination-map">
+<h2>From individual reads to a recombination map<a class="headerlink" href="#from-individual-reads-to-a-recombination-map" title="Link to this heading">¶</a></h2>
 <p>An accidental join between DNA fragments can produce a similar switch. Distortopia3 weighs these and other explanations to estimate the probability that a candidate read spans a crossover. Across reads, it combines these probabilities with the amount of informative sequence examined to estimate how the recombination rate varies along each chromosome.</p>
 <p>Each molecule samples only a short stretch of one chromosome, so many crossovers go unsampled. Pooling also means that crossovers on separate molecules generally cannot be traced to the same pollen grain. Sequencing grains individually preserves the information needed to reconstruct which crossovers a particular grain inherited.</p>
+</section>
 <section id="what-data-do-i-need">
 <h2>What data do I need?<a class="headerlink" href="#what-data-do-i-need" title="Link to this heading">¶</a></h2>
 <p>We recommend PacBio HiFi sequencing of pooled pollen and diploid leaf tissue from the same plant. The pollen reads provide evidence of meiotic crossovers. Leaf cells carry the same two haplotypes and did not undergo the meioses that produced the pollen. Their reads help identify reliable markers and measure how often errors or other processes produce an apparent crossover.</p>
@@ -65,7 +69,7 @@
 </section>
 <section id="what-an-analysis-does">
 <span id="overview-of-the-analysis-pipeline"></span><h2>Overview of the analysis pipeline<a class="headerlink" href="#what-an-analysis-does" title="Link to this heading">¶</a></h2>
-<p><img alt="Seven analysis steps grouped under the commands assemble, check-leaf and run, from preparing donor haplotypes to producing maps." src="_images/overview.png" /></p>
+<p><img alt="Seven analysis steps grouped under the commands assemble, check-leaf and run, from preparing donor haplotypes to producing maps." src="_images/overview.svg" /></p>
 <p><em>With leaf reads you can prepare the donor haplotypes and check whether informative markers cover the chromosomes of interest. The grey cross in step 3 marks a site where ancestry could not be read. Add pollen reads from the same donor to measure read evidence, fit the model and test which calls can be reported.</em></p>
 <p>Find a stage from a run log in <a class="reference internal" href="guide/stages.html"><span class="std std-doc">the pipeline</span></a>, an option or output column in the <a class="reference internal" href="reference/index.html"><span class="std std-doc">reference</span></a>, and the code behind a stage in <a class="reference internal" href="developer/architecture.html"><span class="std std-doc">package organization</span></a>.</p>
 <div class="toctree-wrapper compound">
@@ -87,6 +91,7 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Mapping meiotic crossovers from pooled pollen with Distortopia3</a><ul>
+<li><a class="reference internal" href="#from-individual-reads-to-a-recombination-map">From individual reads to a recombination map</a></li>
 <li><a class="reference internal" href="#what-data-do-i-need">What data do I need?</a></li>
 <li><a class="reference internal" href="#where-to-start">Getting started</a></li>
 <li><a class="reference internal" href="#what-an-analysis-does">Overview of the analysis pipeline</a></li>
