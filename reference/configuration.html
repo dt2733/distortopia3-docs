@@ -9,7 +9,7 @@
     <title>Analysis configuration &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Reference" href="index.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -51,6 +51,34 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Analysis configuration</a><ul>
+<li><a class="reference internal" href="#what-the-identifiers-mean">What the identifiers mean</a></li>
+<li><a class="reference internal" href="#top-level">Top level</a></li>
+<li><a class="reference internal" href="#resources"><code class="docutils literal notranslate"><span class="pre">[resources]</span></code></a></li>
+<li><a class="reference internal" href="#pollen-donors"><code class="docutils literal notranslate"><span class="pre">[[pollen_donors]]</span></code></a><ul>
+<li><a class="reference internal" href="#haplotypes-and-references">Haplotypes and references</a></li>
+<li><a class="reference internal" href="#method-settings">Method settings</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leaf-libraries-and-pollen-libraries"><code class="docutils literal notranslate"><span class="pre">[[leaf_libraries]]</span></code> and <code class="docutils literal notranslate"><span class="pre">[[pollen_libraries]]</span></code></a></li>
+<li><a class="reference internal" href="#imported-alignments-models-and-results">Imported alignments, models and results</a><ul>
+<li><a class="reference internal" href="#alignment-imports"><code class="docutils literal notranslate"><span class="pre">[[alignment_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#model-imports"><code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#result-imports"><code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code></a></li>
+<li><a class="reference internal" href="#control-receipts"><code class="docutils literal notranslate"><span class="pre">[control_receipts]</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#external-programs">External programs</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="analysis-configuration">
@@ -475,6 +503,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

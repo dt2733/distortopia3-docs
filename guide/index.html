@@ -9,34 +9,34 @@
     <title>Run an analysis &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="The analysis pipeline" href="stages.html" />
+    <link rel="next" title="Running an analysis" href="running.html" />
     <link rel="prev" title="Detecting meiotic crossovers with Distortopia3" href="../index.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
     <a class="home" href="../index.html">Overview</a>
     <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Run an analysis</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="stages.html">The pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
 <li class="toctree-l2"><a class="reference internal" href="running.html">Run your own plant</a></li>
-<li class="toctree-l2"><a class="reference internal" href="storage.html">Saved results and disk space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stages.html">The analysis pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Managing results and disk space</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
@@ -47,18 +47,18 @@
 
   </nav>
   <main id="page">
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="run-an-analysis">
 <h1>Run an analysis<a class="headerlink" href="#run-an-analysis" title="Link to this heading">¶</a></h1>
-<p>Before analysing your own reads, check what the default <a class="reference internal" href="storage.html"><span class="std std-doc">storage policy</span></a> will delete or compress.</p>
-<p>These pages take you from the program’s commands to your own maps. Read them in this order the first time.</p>
-<ol class="arabic simple cards">
-<li><p><a class="reference internal" href="stages.html"><span class="std std-doc">The pipeline</span></a> The commands, the seven steps they run and where a run can stop.</p></li>
-<li><p><a class="reference internal" href="tutorial.html"><span class="std std-doc">Try the examples</span></a> Two small synthetic analyses to run on your own computer.</p></li>
-<li><p><a class="reference internal" href="running.html"><span class="std std-doc">Run your own plant</span></a> Inputs, the configuration file, watching a run and reading the results.</p></li>
-<li><p><a class="reference internal" href="storage.html"><span class="std std-doc">Managing results and disk space</span></a> What a run keeps, compresses and deletes, and how to change that.</p></li>
-</ol>
+<p>With leaf reads alone you can assess the donor haplotypes and marker coverage. A crossover analysis also needs pollen reads from the same plant. Before a full run, choose where to store the results. The default policy compresses or deletes selected intermediate files after publication. <a class="reference internal" href="storage.html"><span class="std std-doc">Managing results and disk space</span></a></p>
+<ul class="cards simple">
+<li><p><a class="reference internal" href="running.html"><span class="std std-doc">Run your own plant</span></a> Choose a reference, describe the libraries, run the checks and inspect the results.</p></li>
+<li><p><a class="reference internal" href="tutorial.html"><span class="std std-doc">Try the examples</span></a> Look up a read with a withheld confidence label, or inspect the evidence saved by a run that stopped.</p></li>
+<li><p><a class="reference internal" href="stages.html"><span class="std std-doc">The analysis pipeline</span></a> Trace a stage in a plan or log to its inputs, output and place in the analysis.</p></li>
+<li><p><a class="reference internal" href="storage.html"><span class="std std-doc">Managing results and disk space</span></a> Choose what to retain, preview a storage plan or restore files.</p></li>
+</ul>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -68,7 +68,7 @@
     
     <nav class="steps" aria-label="Previous and next page">
       <a class="previous" href="../index.html"><span>Previous</span>Detecting meiotic crossovers with Distortopia3</a>
-      <a class="next" href="stages.html"><span>Next</span>The analysis pipeline</a>
+      <a class="next" href="running.html"><span>Next</span>Running an analysis</a>
     </nav>
     
   </main>
@@ -76,6 +76,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

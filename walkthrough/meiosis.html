@@ -9,7 +9,7 @@
     <title>Sampling meiotic crossovers in pollen &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -21,14 +21,14 @@
     <link rel="prev" title="Biological basis and data requirements" href="problem.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -52,53 +52,54 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Sampling meiotic crossovers in pollen</a><ul>
+<li><a class="reference internal" href="#recombinant-chromatids">Formation of recombinant chromosomes</a></li>
+<li><a class="reference internal" href="#sampling-the-products-of-meiosis">Sampling the products of meiosis</a></li>
+<li><a class="reference internal" href="#sampling-crossover-breakpoints">Sampling crossover breakpoints</a></li>
+<li><a class="reference internal" href="#detecting-crossover-breakpoints">Detecting crossover breakpoints</a></li>
+<li><a class="reference internal" href="#from-crossover-detection-to-recombination-rates">From crossover detection to recombination rates</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="sampling-meiotic-crossovers-in-pollen">
 <h1>Sampling meiotic crossovers in pollen<a class="headerlink" href="#sampling-meiotic-crossovers-in-pollen" title="Link to this heading">¶</a></h1>
-<section id="formation-of-recombinant-chromosomes">
-<h2>Formation of recombinant chromosomes<a class="headerlink" href="#formation-of-recombinant-chromosomes" title="Link to this heading">¶</a></h2>
-<p>Before meiosis, DNA replication produces two identical sister chromatids from each chromosome. A pair of homologous chromosomes, corresponding here to haplotypes A and B, therefore consists of four chromatids.</p>
-<p>During meiotic prophase I, a crossover exchanges corresponding segments between two non-sister chromatids. If a single crossover occurs between the homologues, two chromatids become recombinant while the remaining two retain their original haplotype sequences.</p>
-<p>The subsequent meiotic divisions distribute these four chromatids among the four haploid products of meiosis. Consequently, a single crossover produces two recombinant chromosomes and two non-recombinant chromosomes.</p>
-<p><img alt="Two chromatids from haplotype A and two from B, with one crossover between non-sisters, producing two recombinant and two parental chromosomes." src="../_images/meiosis.png" /></p>
-<p><em>A single crossover between non-sister chromatids produces two recombinant chromatids, each containing sequence from both parental haplotypes. The remaining two chromatids retain their original haplotype sequences.</em></p>
+<section id="recombinant-chromatids">
+<span id="formation-of-recombinant-chromosomes"></span><h2>Formation of recombinant chromosomes<a class="headerlink" href="#recombinant-chromatids" title="Link to this heading">¶</a></h2>
+<p>Before meiosis, each homologous chromosome is copied into two sister chromatids. The chromosome pair therefore contains two chromatids with haplotype A and two with haplotype B. A single crossover exchanges DNA between <strong>two non-sister chromatids</strong>, one from A and one from B. One recombinant chromatid carries A sequence followed by B, and its partner carries B followed by A. The other two chromatids retain their original sequences.</p>
+<p>The two meiotic divisions distribute these chromatids among four haploid products. Each product inherits one copy of this chromosome, so two of the four inherit a recombinant copy.</p>
+<p><img alt="Two chromatids from A and two from B, with an exchange between non-sisters. Two of the four products are recombinant." src="../_images/meiosis.png" /></p>
+<p><em>The four products of a meiosis with one crossover on this chromosome pair. Each product inherits one chromatid.</em></p>
 </section>
 <section id="sampling-the-products-of-meiosis">
 <h2>Sampling the products of meiosis<a class="headerlink" href="#sampling-the-products-of-meiosis" title="Link to this heading">¶</a></h2>
-<p>Pollen grains develop from the haploid products of meiosis. A sample of pooled pollen therefore contains chromosomes derived from many independent meiotic events, with crossover breakpoints distributed throughout the genome.</p>
-<p>Long-read sequencing of pooled pollen allows individual crossover events to be detected without isolating or sequencing individual pollen grains. Each sequencing read represents a DNA molecule sampled from a chromosome inherited through meiosis.</p>
-<p>Although pooled sequencing preserves information about the frequency and genomic distribution of crossovers, it does not preserve the identity of the pollen grain from which each DNA molecule originated. Crossovers detected in separate reads therefore cannot generally be assigned to the same chromosome or meiotic event.</p>
+<p>A pollen grain develops from one of these haploid products. Pooling pollen lets us sample chromosomes from many meioses without isolating individual grains. A single DNA molecule preserves the order of its markers. Once the pollen is pooled, however, separate molecules generally cannot be traced back to the same grain. The data can reveal where crossovers occur across a plant’s pollen even when the combination of crossovers in an individual gamete is unknown.</p>
 </section>
 <section id="sampling-crossover-breakpoints">
 <h2>Sampling crossover breakpoints<a class="headerlink" href="#sampling-crossover-breakpoints" title="Link to this heading">¶</a></h2>
-<p>A sequencing read represents only a small fraction of the length of a chromosome. Consequently, even when a chromosome is recombinant, most reads originating from it do not span a crossover breakpoint.</p>
-<p>Consider a chromosome that is 50 Mb in length and a sequencing read that is 10 kb in length. The read covers approximately 1/5,000 of the chromosome. If the chromosome contains a single crossover breakpoint, a randomly sampled read has approximately a 1 in 5,000 probability of spanning that breakpoint.</p>
-<p>This approximation assumes that reads are sampled uniformly along the chromosome and that the breakpoint is sufficiently distant from the chromosome ends.</p>
-<p>Now suppose that exactly one crossover occurs between this pair of homologous chromosomes during every meiosis. Because each crossover involves only two of the four chromatids, half of the chromosomes inherited by the pollen grains will be recombinant.</p>
-<p>The probability that a randomly sampled read from this chromosome spans a crossover breakpoint is therefore approximately:</p>
+<p>Suppose a chromosome is 50 Mb long and has one crossover in every meiosis. Half the pollen products inherit a recombinant copy. Even on that copy, a 10-kb read covers only about 1/5,000 of its length. If reads sample positions evenly and the breakpoint lies away from the chromosome ends, about one in 5,000 reads from the <strong>recombinant copies</strong> spans the junction.</p>
+<p>For a read drawn from the whole pollen pool to span the exchange, it must come from a recombinant copy and cover the junction on that copy. Multiplying the two probabilities gives</p>
 <div class="math notranslate nohighlight">
-\[\frac{1}{2}\times\frac{10{,}000}{50{,}000{,}000}
-=0.0001\]</div>
-<p>Under these conditions, only about 100 reads per million would span a genuine crossover breakpoint.</p>
-<p>Most reads originating from recombinant chromosomes contain sequence entirely on one side of a breakpoint and are therefore indistinguishable from reads originating from non-recombinant chromosomes.</p>
-<p>The rarity of crossover-spanning reads has important consequences for crossover detection. Even technical artifacts that occur at relatively low frequencies can produce as many apparent changes in haplotype ancestry as genuine meiotic crossovers.</p>
+\[\frac{1}{2} \times \frac{10{,}000}{50{,}000{,}000} = 0.0001.\]</div>
+<p>In this example, about 100 of a million reads from the chromosome span the exchange. A read sampled entirely to either side can look just like a read from an unrecombined chromosome.</p>
 </section>
 <section id="detecting-crossover-breakpoints">
 <h2>Detecting crossover breakpoints<a class="headerlink" href="#detecting-crossover-breakpoints" title="Link to this heading">¶</a></h2>
-<p>Spanning a crossover breakpoint does not guarantee that a read contains sufficient evidence to detect it. Detection also depends on the presence of informative sequence differences between the two haplotypes.</p>
-<p>These differences, referred to as <strong>haplotype-specific markers</strong>, allow Distortopia3 to infer the ancestry of different segments of a read. A crossover can be detected only when sufficient reliable markers occur on both sides of the breakpoint.</p>
-<p><img alt="A recombinant chromosome with markers along it and four reads. Only a read that spans the crossover with markers on both sides reveals it." src="../_images/read-sampling.png" /></p>
-<p><em>Detection of a crossover requires a sequencing read that spans the breakpoint and contains informative markers on both sides. Reads that do not span the breakpoint, or that lack sufficient markers to establish a change in haplotype ancestry, provide no detectable evidence of that crossover.</em></p>
-<p>The probability of detecting a crossover therefore varies across the genome. Longer reads are more likely to span a breakpoint and contain informative markers on both sides. Similarly, crossovers occurring in regions with abundant haplotype-specific markers are more readily detected than those occurring in regions where the haplotypes are nearly identical.</p>
+<p>Even a read that spans the breakpoint needs reliable markers on both sides to reveal a change of ancestry. A longer read has more opportunity to span the exchange and reach informative differences on either side. In a region where A and B are nearly identical, a read of the same length may carry too few markers to score.</p>
+<p><img alt="Four reads along a recombinant chromosome. Only one spans the exchange and carries markers on both sides." src="../_images/read-sampling.png" /></p>
+<p><em>The exchange is a property of the inherited chromosome. Which reads reveal it depends on where they begin and end and where the haplotypes differ.</em></p>
 </section>
 <section id="from-crossover-detection-to-recombination-rates">
 <h2>From crossover detection to recombination rates<a class="headerlink" href="#from-crossover-detection-to-recombination-rates" title="Link to this heading">¶</a></h2>
-<p>The number of crossovers detected within a genomic region depends on both the underlying frequency of meiotic recombination and the opportunity to detect those events.</p>
-<p>A region may contain few detected crossovers because recombination is infrequent, because relatively little sequence was sampled, or because insufficient informative markers were available to identify changes in haplotype ancestry.</p>
-<p>Distortopia3 accounts for variation in sequencing coverage, read length and marker availability using a measure of <strong>marker-spanned exposure</strong>. This measure quantifies the amount of sampled sequence over which crossover detection is possible. A plant-wide recovery factor additionally accounts for incomplete recovery of crossovers.</p>
-<p>These adjustments do not eliminate all variation in crossover detectability. Local differences in recovery can remain, and estimated recombination rates should therefore be interpreted alongside information about marker availability and crossover recovery.</p>
-<p>See <a class="reference internal" href="maps.html#marker-spanned-exposure"><span class="std std-ref">Recombination maps</span></a> for the calculation of marker-spanned exposure and its use in recombination rate estimation.</p>
+<p>A window with few crossover calls might have little recombination, little sequencing coverage or few informative markers. Distortopia3 measures the lengths of the intervals within reads where markers could reveal an exchange. This <a class="reference internal" href="maps.html#marker-spanned-exposure"><span class="std std-ref">marker-spanned exposure</span></a> forms the basis of the map denominator. To see what makes an interval informative, consider <a class="reference internal" href="reading-ancestry.html"><span class="std std-doc">the markers on one pollen read</span></a>.</p>
 </section>
 </section>
 
@@ -116,7 +117,7 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Sampling meiotic crossovers in pollen</a><ul>
-<li><a class="reference internal" href="#formation-of-recombinant-chromosomes">Formation of recombinant chromosomes</a></li>
+<li><a class="reference internal" href="#recombinant-chromatids">Formation of recombinant chromosomes</a></li>
 <li><a class="reference internal" href="#sampling-the-products-of-meiosis">Sampling the products of meiosis</a></li>
 <li><a class="reference internal" href="#sampling-crossover-breakpoints">Sampling crossover breakpoints</a></li>
 <li><a class="reference internal" href="#detecting-crossover-breakpoints">Detecting crossover breakpoints</a></li>
@@ -128,6 +129,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

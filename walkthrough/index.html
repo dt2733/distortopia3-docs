@@ -9,7 +9,7 @@
     <title>How it works &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Managing results and disk space" href="../guide/storage.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -50,20 +50,20 @@
 
   </nav>
   <main id="page">
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="how-it-works">
 <h1>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h1>
-<p>This walkthrough introduces the biological principles and statistical methods underlying crossover detection in Distortopia3. Using a synthetic pollen sequencing read as a worked example, it illustrates how haplotype-specific sequence variation provides evidence of meiotic recombination, how the model distinguishes genuine crossovers from technical artifacts, and how individual read probabilities are used to estimate recombination rates along chromosomes.</p>
-<p>The seven sections follow the analytical workflow, introducing the statistical concepts through numerical examples. A formal description of the model, its assumptions and validation criteria is provided in the <a class="reference internal" href="../method/index.html"><span class="std std-doc">Statistical methods</span></a> section.</p>
+<p>Four markers on a pollen read match one of the donor’s haplotypes. The next three match the other. What would make that switch convincing evidence of a crossover? The same invented read appears throughout the walkthrough, from the exchange it might have spanned to the fraction of an expected crossover it can contribute to a chromosome map.</p>
 <ol class="arabic simple cards">
-<li><p><a class="reference internal" href="problem.html"><span class="std std-doc">Biological basis and data requirements</span></a> The principles of crossover detection from long-read sequencing and the data required to distinguish parental haplotypes.</p></li>
-<li><p><a class="reference internal" href="meiosis.html"><span class="std std-doc">Sampling meiotic crossovers in pollen</span></a> The formation of recombinant chromosomes during meiosis and their representation in pooled pollen sequencing data.</p></li>
-<li><p><a class="reference internal" href="reading-ancestry.html"><span class="std std-doc">Inferring haplotype ancestry</span></a> Using SNPs and haplotype-specific k-mers to infer the parental ancestry of sequence segments within individual reads.</p></li>
-<li><p><a class="reference internal" href="other-explanations.html"><span class="std std-doc">Sources of false crossover evidence</span></a> How assembly errors, sequencing errors, ambiguous alignments and chimeric molecules can produce apparent changes in haplotype ancestry.</p></li>
-<li><p><a class="reference internal" href="weighing.html"><span class="std std-doc">Probabilistic inference of crossovers</span></a> Integrating sequence evidence and evaluating alternative explanations to estimate the probability that a read contains a genuine crossover.</p></li>
-<li><p><a class="reference internal" href="checking.html"><span class="std std-doc">Validation and confidence labels</span></a> Evaluating model performance using control reads and establishing criteria for confidence classification.</p></li>
-<li><p><a class="reference internal" href="maps.html"><span class="std std-doc">Recombination maps</span></a> Combining crossover probabilities, breakpoint positions and callable sequence exposure to estimate the genomic distribution of recombination.</p></li>
+<li><p><a class="reference internal" href="problem.html"><span class="std std-doc">The pollen donor and the data</span></a> Why compare the pollen with leaf DNA from the same plant?</p></li>
+<li><p><a class="reference internal" href="meiosis.html"><span class="std std-doc">Sampling the products of meiosis</span></a> How often will a read span an exchange?</p></li>
+<li><p><a class="reference internal" href="reading-ancestry.html"><span class="std std-doc">Reading ancestry along a molecule</span></a> Which chromosome copy contributed each segment, and where do the segments align?</p></li>
+<li><p><a class="reference internal" href="other-explanations.html"><span class="std std-doc">Other causes of a switch</span></a> What else could produce four A markers followed by three B markers?</p></li>
+<li><p><a class="reference internal" href="weighing.html"><span class="std std-doc">Weighing the explanations</span></a> How can the same read give different probabilities for an exchange and for its location?</p></li>
+<li><p><a class="reference internal" href="checking.html"><span class="std std-doc">Checking the calls</span></a> What can the donor’s control reads tell us about false calls and missed crossovers?</p></li>
+<li><p><a class="reference internal" href="maps.html"><span class="std std-doc">Reading a recombination map</span></a> How much informative sequence did we examine where crossovers appear scarce?</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 </div>
@@ -82,6 +82,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

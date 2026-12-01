@@ -9,7 +9,7 @@
     <title>Detecting meiotic crossovers with Distortopia3 &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=395b263c" />
     <script src="_static/documentation_options.js?v=5bbdea78"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -18,14 +18,14 @@
     <link rel="next" title="Run an analysis" href="guide/index.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="#">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -40,31 +40,27 @@
 
   </nav>
   <main id="page">
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="detecting-meiotic-crossovers-with-distortopia3">
 <h1>Detecting meiotic crossovers with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 is a computational pipeline for detecting meiotic crossovers and estimating recombination rates from long-read sequencing of pooled pollen. It enables researchers to characterize the genomic distribution of crossovers in individual plants without generating mapping populations, genotyping offspring or sequencing individual pollen grains.</p>
-<p>During meiosis, crossovers exchange DNA between homologous chromosomes, producing recombinant chromosomes that contain sequence from both parental haplotypes. Long sequencing reads obtained from pollen can span these crossover breakpoints, allowing recombination events to be identified from changes in haplotype ancestry along individual DNA molecules.</p>
-<p>However, distinguishing genuine crossovers from technical artifacts presents a substantial analytical challenge. Genome assembly errors, sequencing errors, ambiguous alignments and chimeric molecules generated during library preparation can all produce apparent changes in haplotype ancestry.</p>
-<p>Distortopia3 addresses this problem by integrating two complementary sources of sequence evidence: single-nucleotide polymorphisms (SNPs) and haplotype-specific k-mers. Using matched leaf and pollen sequencing data, the pipeline characterizes sources of error, estimates the probability that individual pollen reads contain genuine crossovers, and evaluates the reliability of these estimates using control reads.</p>
-<p>The resulting crossover catalogue records estimated probabilities, breakpoint positions and confidence classifications. These results are used to construct chromosome-level crossover maps and estimate the spatial distribution of meiotic recombination.</p>
-<section id="getting-started">
-<h2>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h2>
+<p>Distortopia3 estimates where crossovers occur along the chromosomes of a pollen donor. A long read from pooled pollen can span an exchange between the donor’s two chromosome copies. Differences between those copies reveal a change of ancestry along the read. An accidental join between DNA fragments can produce the same pattern. Distortopia3 uses matched leaf reads, the positions of the two segments and controls made from the donor’s reads to evaluate the evidence.</p>
+<p>The outputs include a catalogue of candidate reads and a recombination map. Pooling lets you survey many pollen grains from one plant. It generally leaves you unable to tell which crossovers on different reads came from the same meiosis.</p>
+<section id="where-to-start">
+<span id="getting-started"></span><h2>Getting started<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
 <ul class="cards routes simple">
-<li><p><a class="reference internal" href="guide/index.html"><span class="std std-doc">User guide</span></a> Installation, configuration, example datasets, execution of the analysis pipeline and management of computational resources.</p></li>
-<li><p><a class="reference internal" href="walkthrough/index.html"><span class="std std-doc">Methodological walkthrough</span></a> An illustrated explanation of crossover detection, following an individual sequencing read through the analysis.</p></li>
-<li><p><a class="reference internal" href="method/index.html"><span class="std std-doc">Statistical methods</span></a> Model formulation, probability estimation, validation criteria and recombination rate calculations.</p></li>
-<li><p><a class="reference internal" href="reference/index.html"><span class="std std-doc">Technical reference</span></a> Configuration settings, storage commands, output formats and terminology.</p></li>
+<li><p><a class="reference internal" href="guide/running.html"><span class="std std-doc">Run your own plant</span></a> Choose the inputs for your assembly, check the configuration and examine the first result.</p></li>
+<li><p><a class="reference internal" href="guide/tutorial.html"><span class="std std-doc">Try the examples</span></a> Inspect three saved reads or follow a small analysis from sequencing reads to its first scientific stop.</p></li>
+<li><p><a class="reference internal" href="walkthrough/index.html"><span class="std std-doc">How it works</span></a> Follow seven markers on one pollen read from a change of ancestry to a probability and a contribution to the map.</p></li>
+<li><p><a class="reference internal" href="method/index.html"><span class="std std-doc">Calculations and validation</span></a> Look up the assumptions, equations and control tests behind a result.</p></li>
 </ul>
 </section>
-<section id="overview-of-the-analysis-pipeline">
-<h2>Overview of the analysis pipeline<a class="headerlink" href="#overview-of-the-analysis-pipeline" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 organizes the analysis into seven steps, beginning with haplotype assembly and marker identification and concluding with crossover detection, validation and mapping.</p>
-<p>The pipeline supports incremental analysis. Haplotype assembly and marker assessment can be completed using leaf sequencing data alone, allowing researchers to assess the suitability of a plant for crossover detection before sequencing its pollen. Once pollen sequencing data become available, the remaining stages can be executed without repeating completed computations.</p>
-<p><img alt="Seven analysis steps from building haplotypes to mapping, grouped under the commands assemble, check-leaf and run." src="_images/overview.png" /></p>
-<p><em>The Distortopia3 workflow, from sequencing reads to chromosome-level crossover maps. The <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> commands execute the initial stages using leaf sequencing data. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command executes the complete analysis using matched leaf and pollen sequencing data. Grey crosses represent markers for which haplotype identity could not be determined.</em></p>
-<p>See <a class="reference internal" href="guide/stages.html"><span class="std std-doc">The analysis pipeline</span></a> for a detailed description of each analytical step and its constituent computational stages.</p>
+<section id="what-an-analysis-does">
+<span id="overview-of-the-analysis-pipeline"></span><h2>Overview of the analysis pipeline<a class="headerlink" href="#what-an-analysis-does" title="Link to this heading">¶</a></h2>
+<p><img alt="Seven analysis steps grouped under the commands assemble, check-leaf and run, from preparing donor haplotypes to producing maps." src="_images/overview.png" /></p>
+<p><em>With leaf reads you can prepare the donor haplotypes and check whether informative markers cover the chromosomes of interest. The grey cross in step 3 marks a site where ancestry could not be read. Add pollen reads from the same donor to measure read evidence, fit the model and test which calls can be reported.</em></p>
+<p>Find a stage from a run log in <a class="reference internal" href="guide/stages.html"><span class="std std-doc">the pipeline</span></a>, an option or output column in the <a class="reference internal" href="reference/index.html"><span class="std std-doc">reference</span></a>, and the code behind a stage in <a class="reference internal" href="developer/architecture.html"><span class="std std-doc">package organization</span></a>.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -84,8 +80,8 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Detecting meiotic crossovers with Distortopia3</a><ul>
-<li><a class="reference internal" href="#getting-started">Getting started</a></li>
-<li><a class="reference internal" href="#overview-of-the-analysis-pipeline">Overview of the analysis pipeline</a></li>
+<li><a class="reference internal" href="#where-to-start">Getting started</a></li>
+<li><a class="reference internal" href="#what-an-analysis-does">Overview of the analysis pipeline</a></li>
 </ul>
 </li>
 </ul>
@@ -93,6 +89,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

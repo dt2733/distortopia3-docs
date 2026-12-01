@@ -9,7 +9,7 @@
     <title>Control reads &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Markers and read-level evidence" href="markers-and-read-evidence.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -50,131 +50,108 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Control reads</a><ul>
+<li><a class="reference internal" href="#construction-of-control-reads">Construction of control reads</a></li>
+<li><a class="reference internal" href="#representativeness-of-synthetic-controls">Representativeness and limitations of control reads</a><ul>
+<li><a class="reference internal" href="#synthetic-recombinants">Synthetic recombinants</a></li>
+<li><a class="reference internal" href="#synthetic-chimeras">Synthetic chimeras</a></li>
+<li><a class="reference internal" href="#leaf-negative-controls">Leaf negative controls</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#separation-of-calibration-and-validation-data">Separation of calibration and validation data</a><ul>
+<li><a class="reference internal" href="#calibration">Calibration</a></li>
+<li><a class="reference internal" href="#preliminary-validation">Preliminary validation</a></li>
+<li><a class="reference internal" href="#final-validation">Final validation</a></li>
+<li><a class="reference internal" href="#residual-dependence-between-datasets">Residual dependence between datasets</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#chromosome-roles">Chromosome roles</a><ul>
+<li><a class="reference internal" href="#allocation-of-leaf-reads">Allocation of leaf reads</a></li>
+<li><a class="reference internal" href="#interpretation-of-chromosome-roles">Interpretation of chromosome roles</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="control-reads">
 <h1>Control reads<a class="headerlink" href="#control-reads" title="Link to this heading">¶</a></h1>
-<p>Calibration of the statistical model requires information about the patterns of sequence evidence expected under genuine meiotic crossovers and alternative explanations. Validation subsequently requires observations against which the predictions of the fitted model can be evaluated. Because the true origin of ancestry changes within individual pollen reads is unknown, pollen sequencing data alone cannot provide this information directly.</p>
-<p>Distortopia3 addresses this problem using <strong>control reads</strong> constructed from the pollen donor’s own sequencing data. The construction of these controls establishes known properties, such as the position of an introduced breakpoint or the non-meiotic origin of an artificial junction, against which the model’s predictions can be evaluated.</p>
-<p>Controls are generated separately for each plant during execution of <code class="docutils literal notranslate"><span class="pre">run</span></code>. This allows their sequence characteristics to reflect the donor’s haplotypes, marker distribution, sequencing read lengths and library-specific properties.</p>
+<p>The true origin of an ancestry switch in a pollen read is usually unknown. For each donor, Distortopia3 constructs reads in which it knows how a particular junction arose, or knows that the molecule came from leaf tissue. These controls retain sequence and errors from the donor’s own reads. Some establish what the model should expect under each explanation. Others test how the fitted model scores an introduced breakpoint or a false switch.</p>
 <section id="construction-of-control-reads">
 <h2>Construction of control reads<a class="headerlink" href="#construction-of-control-reads" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 generates three types of control reads to characterize the evidence associated with crossovers and alternative sources of ancestry changes.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Control type</p></th>
-<th class="head"><p>Construction</p></th>
-<th class="head"><p>Known property</p></th>
+<tr class="row-odd"><th class="head"><p>Control</p></th>
+<th class="head"><p>How it is made</p></th>
+<th class="head"><p>What the construction establishes</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>Synthetic recombinant</strong></p></td>
-<td><p>Segments of two pollen reads from the same sequencing library, originating from different haplotypes at corresponding genomic positions, are joined.</p></td>
-<td><p>An introduced crossover-like breakpoint at a known position.</p></td>
+<tr class="row-even"><td><p>Synthetic recombinant (<em>planted crossover</em>)</p></td>
+<td><p>Join two pollen-read segments from the same library and opposite haplotypes at corresponding positions.</p></td>
+<td><p>The read contains an introduced crossover-like breakpoint at a known position.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Synthetic chimera</strong></p></td>
-<td><p>Segments of reads from different haplotypes and unrelated genomic positions are joined at randomly selected positions or within a short shared sequence.</p></td>
-<td><p>An introduced ancestry switch that does not result from meiotic recombination.</p></td>
+<tr class="row-odd"><td><p>Synthetic chimera (<em>artificial join</em>)</p></td>
+<td><p>Join segments from different haplotypes and unrelated positions at a random cut or within a short shared sequence.</p></td>
+<td><p>The introduced switch arose from the artificial join.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Leaf negative control</strong></p></td>
-<td><p>Leaf reads are partitioned into consecutive segments with lengths sampled from the pollen read-length distribution.</p></td>
-<td><p>Absence of crossovers arising from the meioses sampled in the pollen libraries.</p></td>
+<tr class="row-even"><td><p>Leaf negative control</p></td>
+<td><p>Cut matched leaf reads into consecutive pieces using lengths drawn from the pollen read-length distribution.</p></td>
+<td><p>An apparent switch in a leaf piece arose independently of the meioses that produced the pollen.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Synthetic recombinants provide a means of assessing crossover detection and breakpoint localization. Synthetic chimeras and leaf negative controls provide complementary assessments of false crossover evidence.</p>
-<p>The length of a sequencing read influences both the number of informative markers it contains and the opportunity for spurious changes in haplotype ancestry. Matching the length distribution of leaf negative controls to that of pollen reads therefore reduces differences in false crossover detection attributable to read length.</p>
-<p>Some diagnostic reports refer to synthetic recombinants as <em>planted crossovers</em> and synthetic chimeras as <em>artificial joins</em>.</p>
+<p>For a synthetic recombinant, the introduced break lets us ask whether the model detects a crossover and whether its estimated breakpoint interval contains the introduced position. The two negative controls test different routes to a false call. A synthetic chimera tests a junction between unrelated segments. A leaf piece tests whether sequence from the donor’s somatic tissue can itself be mistaken for a pollen crossover.</p>
+<p>Matching leaf pieces to pollen read lengths makes the comparison more informative. Long molecules can carry more ancestry markers than short ones and provide more opportunities for a false switch.</p>
 </section>
-<section id="representativeness-and-limitations-of-control-reads">
-<h2>Representativeness and limitations of control reads<a class="headerlink" href="#representativeness-and-limitations-of-control-reads" title="Link to this heading">¶</a></h2>
-<p>Constructing controls from observed sequencing reads rather than entirely simulated sequences preserves many characteristics of the original data, including sequence composition, sequencing errors and read-length distributions.</p>
-<p>Nevertheless, the controls represent particular classes of recombination events and technical artifacts. Their construction does not reproduce the full range of processes that may generate ancestry changes in pollen sequencing reads.</p>
+<section id="representativeness-of-synthetic-controls">
+<span id="representativeness-and-limitations-of-control-reads"></span><h2>Representativeness and limitations of control reads<a class="headerlink" href="#representativeness-of-synthetic-controls" title="Link to this heading">¶</a></h2>
 <section id="synthetic-recombinants">
 <h3>Synthetic recombinants<a class="headerlink" href="#synthetic-recombinants" title="Link to this heading">¶</a></h3>
-<p>Synthetic recombinant breakpoints are introduced according to predefined sampling designs rather than the natural distribution of meiotic crossovers.</p>
-<p>During calibration, synthetic recombinant breakpoints are distributed uniformly. Validation controls instead include recombinants constructed near existing crossover calls, within particular sequence contexts, or with an additional short sequence segment adjacent to the introduced breakpoint.</p>
-<p>These differences in construction influence the difficulty of recovering synthetic recombinants and should be considered when interpreting recovery estimates.</p>
-<p>The original pollen reads used to construct synthetic recombinants are not screened for pre-existing changes in haplotype ancestry. Although the introduced breakpoint is known, the complete ancestry history of the resulting control molecule is therefore not necessarily known.</p>
+<p>Different families of synthetic recombinants sample different breakpoint locations. One calibration-only family samples eligible locations uniformly. Other families target particular sequence contexts or windows near crossover calls, or add a short sequence patch beside the breakpoint. Recovery depends on the family examined. A percentage recovered from planted crossovers estimates performance for that sampling design.</p>
+<p>The source pollen reads are not screened for pre-existing ancestry switches. The introduced junction has a known position, while the source sequences on either side can have their own ancestry changes.</p>
 </section>
 <section id="synthetic-chimeras">
 <h3>Synthetic chimeras<a class="headerlink" href="#synthetic-chimeras" title="Link to this heading">¶</a></h3>
-<p>Synthetic chimeras are constructed from source reads that support a single haplotype and do not exhibit split alignments. Each segment of the resulting chimeric molecule must be at least 2 kb long.</p>
-<p>Consequently, chimeras containing shorter DNA fragments are not represented by these controls.</p>
-<p>The construction procedure also excludes joins between genomic positions separated by less than 1 Mb after accounting for correspondence between the haplotypes.</p>
-<p>This restriction has an important consequence for validation. A chimera joining DNA fragments from nearly corresponding positions on homologous chromosomes may produce both the marker pattern and genomic placement expected of a genuine crossover. Such molecules are absent from the synthetic chimera controls.</p>
-<p>Successful rejection of synthetic chimeras therefore demonstrates performance against the types of artificial joins represented by the construction procedure. It does not establish that the model can distinguish every type of library chimera from a meiotic crossover.</p>
+<p>The source reads must support a single haplotype and lack split alignments. Each piece must be at least 2 kb long. The generator joins pieces from unrelated positions, excluding joins within 1 Mb of the corresponding position on the other haplotype. A library chimera between nearly corresponding positions could agree with a crossover in both its marker pattern and its placement. The synthetic chimera test cannot measure the frequency with which the model would mistake those molecules for crossovers.</p>
 </section>
 <section id="leaf-negative-controls">
 <h3>Leaf negative controls<a class="headerlink" href="#leaf-negative-controls" title="Link to this heading">¶</a></h3>
-<p>Leaf negative controls preserve sequence characteristics and errors present in the original leaf reads, but are assigned constant base-quality values during construction.</p>
-<p>Although these controls cannot contain crossovers arising from the sampled meioses, they may contain somatic genetic changes, assembly-related discrepancies and other sources of apparent changes in haplotype ancestry.</p>
+<p>Leaf pieces can carry somatic changes, alignment errors and sequence that the assembly represents poorly. These are precisely the kinds of non-meiotic signals a negative control can expose. Constructed leaf controls receive constant base-quality values.</p>
 </section>
 </section>
 <section id="separation-of-calibration-and-validation-data">
 <h2>Separation of calibration and validation data<a class="headerlink" href="#separation-of-calibration-and-validation-data" title="Link to this heading">¶</a></h2>
-<p>Evaluating a statistical model using observations that contributed to its parameter estimates can produce overly optimistic assessments of performance. This form of dependence between model fitting and evaluation is commonly referred to as <strong>data leakage</strong>.</p>
-<p>Distortopia3 reduces this dependence by constructing separate sets of calibration and validation controls and partitioning constructed controls into two subsets, designated half 0 and half 1.</p>
-<p>Assignment to a subset is determined by the identifier of the first source read used to construct each control.</p>
+<p>A model tested on the controls used to fit it can appear more reliable than it will be on other molecules. Distortopia3 constructs training and validation families separately and assigns each constructed control to half 0 or half 1 by hashing its <strong>first source molecule’s identifier</strong>. Two pieces derived from the same first source stay together.</p>
 <section id="calibration">
 <h3>Calibration<a class="headerlink" href="#calibration" title="Link to this heading">¶</a></h3>
-<p>Most calibration measurements are obtained from half-0 controls. These measurements characterize the patterns of ancestry evidence and genomic placement expected under the competing explanations represented in the statistical model.</p>
-<p>A separate set of synthetic recombinants is constructed exclusively for calibration. Some placement likelihood estimates use controls from both halves of this calibration-only dataset.</p>
+<p>Half 0 of the standard training families and the leaf calibration controls supply most measurements. Some estimates of where a recombinant’s two segments should align use both halves of a separate calibration-only recombinant family.</p>
 </section>
 <section id="preliminary-validation">
 <h3>Preliminary validation<a class="headerlink" href="#preliminary-validation" title="Link to this heading">¶</a></h3>
-<p>After model fitting, preliminary validation evaluates the fitted model using separately constructed half-0 controls together with the leaf negative controls used during calibration.</p>
-<p>This assessment, also referred to as the rehearsal, determines whether the analysis can proceed to final validation.</p>
-<p>The model parameters are not adjusted in response to the preliminary validation results.</p>
+<p>In the <em>rehearsal</em>, the fitted model scores half 0 of the validation families and reuses the original calibration leaf controls. The rehearsal determines whether the final test can proceed.</p>
 </section>
 <section id="final-validation">
 <h3>Final validation<a class="headerlink" href="#final-validation" title="Link to this heading">¶</a></h3>
-<p>If preliminary validation passes, Distortopia3 evaluates the fitted model using newly constructed half-1 controls.</p>
-<p>The results of final validation determine which confidence labels can be assigned to pollen reads.</p>
-<p>Additional leaf negative controls are constructed specifically for validation rather than reused from calibration.</p>
-<p>The allocation of controls across the three analytical phases is summarized below.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Analytical phase</p></th>
-<th class="head"><p>Purpose</p></th>
-<th class="head"><p>Control datasets</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Calibration</p></td>
-<td><p>Estimation of model parameters and the expected evidence under competing explanations.</p></td>
-<td><p>Calibration-only synthetic recombinants, synthetic chimeras and half-0 leaf negative controls. Most measurements use half 0; selected placement estimates use both halves of the calibration-only recombinant dataset.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Preliminary validation</p></td>
-<td><p>Assessment of whether the fitted model satisfies the criteria required to proceed to final validation.</p></td>
-<td><p>Separately constructed half-0 controls and leaf negative controls previously used during calibration.</p></td>
-</tr>
-<tr class="row-even"><td><p>Final validation</p></td>
-<td><p>Assessment of the fitted model against additional controls to determine eligibility for confidence classification.</p></td>
-<td><p>Newly constructed half-1 controls.</p></td>
-</tr>
-</tbody>
-</table>
+<p>The program measures and scores the reserved half-1 validation controls only after the rehearsal passes. These include additional controls cut from leaf reads. The result determines where confidence labels may be assigned.</p>
 </section>
 <section id="residual-dependence-between-datasets">
 <h3>Residual dependence between datasets<a class="headerlink" href="#residual-dependence-between-datasets" title="Link to this heading">¶</a></h3>
-<p>Partitioning controls according to the first source read does not establish complete independence between calibration and validation datasets.</p>
-<p>Synthetic recombinants and chimeras are constructed from two source reads. Although the first source read determines the subset to which a control is assigned, the second source read can contribute to controls in either subset.</p>
-<p>Consequently, calibration and final-validation controls may contain overlapping sequence segments and share sequencing errors inherited from the same original molecules.</p>
-<p>The interpretation of validation results is subject to three additional limitations:</p>
-<ul class="simple">
-<li><p>Source molecules are not partitioned before control construction, and pollen reads used to construct controls remain available for model fitting.</p></li>
-<li><p>Chromosomes, sequencing libraries and plants are not withheld from model fitting. Validation therefore assesses performance within the dataset being analysed rather than generalization to previously unseen chromosomes, libraries or individuals.</p></li>
-<li><p>Final-validation controls are evaluated after the fitted model has passed preliminary validation. However, the procedure does not prevent a subsequently modified model from being evaluated against the same final-validation controls.</p></li>
-</ul>
-<p>Distortopia3 fits and validates the model separately for each pollen donor. Passing validation therefore provides evidence of model performance under the specified control construction and evaluation procedures, rather than an assessment of performance on an entirely independent dataset.</p>
+<p>A recombinant or chimera has two source reads. Its <strong>second</strong> source can also contribute to a control in the other half, so controls in different halves can share sequence and errors. Pollen molecules used to construct controls also remain available for model fitting. Each donor is tested on controls derived from its own libraries. The test holds out neither a whole chromosome nor a sequencing library.</p>
+<p>A passing final test supports the fitted model on these control families. Whether it transfers to another donor or detects a class of artifacts absent from the controls requires other evidence. The software also permits a revised model to be tested on the same final controls, so repeated use should be reported when interpreting the test. For the decisions each test controls, see <a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">validation and confidence labels</span></a>.</p>
 </section>
 </section>
 <section id="chromosome-roles">
 <h2>Chromosome roles<a class="headerlink" href="#chromosome-roles" title="Link to this heading">¶</a></h2>
-<p>Leaf sequencing reads contribute to several components of the analysis, including marker filtering, estimation of observation error rates and assessment of false changes in haplotype ancestry.</p>
-<p>Distortopia3 allows the contribution of leaf reads from individual chromosomes to be specified through a chromosome roles table. This table must contain an entry for every placed chromosome in the haplotype-A assembly.</p>
-<p>The assigned role determines whether leaf reads from a chromosome contribute to marker filtering and how they are allocated to the <strong>leaf check set</strong> and <strong>leaf evaluation set</strong> used during leaf-based assessments and calibration.</p>
+<p>The chromosome roles table has one row for every placed chromosome in the haplotype-A assembly. The role determines which leaf reads from that chromosome enter the leaf check and evaluation sets used to assess and calibrate the method. These leaf sets are a separate partition from the two halves of the constructed control families.</p>
 <section id="allocation-of-leaf-reads">
 <h3>Allocation of leaf reads<a class="headerlink" href="#allocation-of-leaf-reads" title="Link to this heading">¶</a></h3>
 <table class="docutils align-default">
@@ -183,45 +160,40 @@
 <th class="head"><p>Marker filtering</p></th>
 <th class="head"><p>Leaf check set</p></th>
 <th class="head"><p>Leaf evaluation set</p></th>
-<th class="head"><p>Calibration</p></th>
+<th class="head"><p>Contributes leaf calibration controls</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ordinary</span></code></p></td>
 <td><p>Yes</p></td>
-<td><p>Half of the reads, assigned using a hash of the read identifier</p></td>
+<td><p>Half, by a hash of the read identifier</p></td>
 <td><p>Remaining half</p></td>
 <td><p>Yes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">holdout</span></code></p></td>
 <td><p>Yes</p></td>
-<td><p>All reads</p></td>
+<td><p>All</p></td>
 <td><p>None</p></td>
 <td><p>Yes</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tuning</span></code></p></td>
 <td><p>Yes</p></td>
 <td><p>None</p></td>
-<td><p>Half of the reads</p></td>
+<td><p>Half</p></td>
 <td><p>Yes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reserved</span></code></p></td>
 <td><p>No</p></td>
 <td><p>None</p></td>
 <td><p>None</p></td>
-<td><p>No leaf controls</p></td>
+<td><p>No</p></td>
 </tr>
 </tbody>
 </table>
-<p>For chromosomes assigned the <code class="docutils literal notranslate"><span class="pre">ordinary</span></code> role, deterministic partitioning based on read identifiers divides the leaf reads between the check and evaluation sets.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">holdout</span></code> and <code class="docutils literal notranslate"><span class="pre">tuning</span></code> roles modify the allocation of reads to these sets. The <code class="docutils literal notranslate"><span class="pre">reserved</span></code> role excludes the corresponding chromosome’s leaf reads from both sets and from marker filtering.</p>
 </section>
 <section id="interpretation-of-chromosome-roles">
 <h3>Interpretation of chromosome roles<a class="headerlink" href="#interpretation-of-chromosome-roles" title="Link to this heading">¶</a></h3>
-<p>The chromosome role names describe how leaf reads are allocated within the analytical procedure. They should not be interpreted as indicating conventional partitions into independent training, tuning and test datasets.</p>
-<p>In particular, chromosomes assigned the <code class="docutils literal notranslate"><span class="pre">holdout</span></code> role are not excluded from model calibration. Their leaf reads enter the check set, which contributes to calibration measurements.</p>
-<p>Chromosomes assigned the <code class="docutils literal notranslate"><span class="pre">reserved</span></code> role are additionally excluded from the estimation of marker-specific k-mer error frequencies and from the construction of leaf decoys. They nevertheless contribute to the comparison model based exclusively on marker k-mer evidence.</p>
-<p>Consequently, none of these roles establishes a chromosome-level dataset that is completely independent of model fitting and evaluation.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">ordinary</span></code> to divide the chromosome’s eligible leaf reads between the two sets. A <code class="docutils literal notranslate"><span class="pre">holdout</span></code> chromosome still contributes to model calibration through the check set. A <code class="docutils literal notranslate"><span class="pre">reserved</span></code> chromosome is excluded from marker-specific k-mer error estimation and leaf-decoy construction, but still contributes to the k-mer-only comparison model. None of the four assignments withholds an entire chromosome from the analysis as an independent test.</p>
 </section>
 </section>
 </section>
@@ -241,7 +213,7 @@
     <ul>
 <li><a class="reference internal" href="#">Control reads</a><ul>
 <li><a class="reference internal" href="#construction-of-control-reads">Construction of control reads</a></li>
-<li><a class="reference internal" href="#representativeness-and-limitations-of-control-reads">Representativeness and limitations of control reads</a><ul>
+<li><a class="reference internal" href="#representativeness-of-synthetic-controls">Representativeness and limitations of control reads</a><ul>
 <li><a class="reference internal" href="#synthetic-recombinants">Synthetic recombinants</a></li>
 <li><a class="reference internal" href="#synthetic-chimeras">Synthetic chimeras</a></li>
 <li><a class="reference internal" href="#leaf-negative-controls">Leaf negative controls</a></li>
@@ -266,6 +238,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

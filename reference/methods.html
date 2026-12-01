@@ -9,7 +9,7 @@
     <title>Interpreting a pollen crossover analysis &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Pooled pollen crossover terminology" href="glossary.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -51,23 +51,41 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Interpreting a pollen crossover analysis</a><ul>
+<li><a class="reference internal" href="#from-a-molecule-to-a-fitted-probability">From a molecule to a fitted probability</a></li>
+<li><a class="reference internal" href="#when-a-confidence-label-is-available">When a confidence label is available</a></li>
+<li><a class="reference internal" href="#reading-the-outputs">Reading the outputs</a></li>
+<li><a class="reference internal" href="#assembly-junctions">Assembly junctions</a></li>
+<li><a class="reference internal" href="#donor-inputs">Donor inputs</a></li>
+<li><a class="reference internal" href="#library-chimeras">Library chimeras</a></li>
+<li><a class="reference internal" href="#sensitivity-to-the-chimera-rate">Sensitivity to the chimera rate</a></li>
+<li><a class="reference internal" href="#recovery-on-the-maps">Recovery on the maps</a></li>
+<li><a class="reference internal" href="#probability-reliability">Probability reliability</a></li>
+<li><a class="reference internal" href="#which-settings-travel-to-a-new-plant">Which settings travel to a new plant</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="interpreting-a-pollen-crossover-analysis">
 <h1>Interpreting a pollen crossover analysis<a class="headerlink" href="#interpreting-a-pollen-crossover-analysis" title="Link to this heading">¶</a></h1>
-<p>A pollen crossover analysis estimates which reads contain a meiotic exchange and how crossover rates vary along a donor’s chromosomes. The <a class="reference internal" href="../walkthrough/problem.html"><span class="std std-doc">walkthrough</span></a> follows these steps from one read; the <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html"><span class="std std-doc">calculation pages</span></a> give the full rules.</p>
-<p>A long read from pooled pollen follows one DNA molecule. If the first part carries markers from one donor haplotype and the second part carries markers from its homolog, a meiotic crossover is one possible explanation. Two fragments joined during library preparation can produce the same pattern. The program uses the sequence on both sides, the consistency of their genomic placements, and controls from the same donor to compare these explanations.</p>
+<p>A strong change of ancestry on a pollen molecule can support a crossover, but it can also come from two fragments joined during library preparation. To report a candidate, look up what the model inferred for that read and what the donor’s controls support. To compare chromosome regions, also check how much sequence in each region could have revealed an exchange.</p>
 <section id="from-a-molecule-to-a-fitted-probability">
 <h2>From a molecule to a fitted probability<a class="headerlink" href="#from-a-molecule-to-a-fitted-probability" title="Link to this heading">¶</a></h2>
-<p>The program reads ancestry in two ways. It aligns reads to the haplotypes to find alleles at informative SNPs, and it searches reads for 21-base marker k-mers that distinguish the haplotypes. When a SNP lies inside a matching k-mer, the model records one shared observation and whether the two readings agree. Leaf reads provide estimates of how often the two measurements make errors together or separately. A molecule with unusable k-mer evidence can still contribute alignment evidence.</p>
-<p>The program scores a read for a crossover when it has at least two ancestry-marker observations from each haplotype. Reads without that pattern also contain information about how much sequence was examined for crossovers. The fit therefore includes weighted samples of those reads as well. When a donor has several pollen libraries, the libraries share crossover rates but have separate accidental-join rates.</p>
-<p>For each interval between markers the model considers both directions of ancestry change. A longer eligible interval gives a crossover more opportunity to occur. The observed alleles, marker k-mers and placements affect how likely each explanation is. The model combines those likelihoods with the expected frequencies of the different events. The numerator of <code class="docutils literal notranslate"><span class="pre">p_co</span></code> sums the weighted crossover contribution across eligible intervals and directions. The denominator includes the competing explanations, among them uninterrupted ancestry, an accidental join, an error stretch, a short tract and a crossover-like background event measured in leaf. A read can strongly support an ancestry change while its cause remains uncertain.</p>
+<p>The program scores a read for a crossover when it has at least two ancestry-marker observations from each haplotype. Reads without that pattern also contain information about how much sequence was examined for crossovers. The fit therefore includes weighted samples of those reads as well.</p>
+<p>For a scored read, examine <code class="docutils literal notranslate"><span class="pre">p_co</span></code> alongside the strongest competing explanation. A library chimera can produce the same switch from A to B as a crossover. If the two segments align at corresponding positions on the donor’s haplotypes, that placement generally favors a crossover. How much probability the crossover receives also depends on how often chimeras occur in that library. The <a class="reference internal" href="../walkthrough/weighing.html"><span class="std std-doc">worked example</span></a> shows how those frequencies and the evidence on one molecule determine its score. The <a class="reference internal" href="../method/model-and-fitting.html"><span class="std std-doc">fitting chapter</span></a> explains how the event rates are estimated.</p>
 </section>
 <section id="when-a-confidence-label-is-available">
 <h2>When a confidence label is available<a class="headerlink" href="#when-a-confidence-label-is-available" title="Link to this heading">¶</a></h2>
-<p>A simpler SNP caller tests false switches in two separate sets of leaf pieces. For each set, it counts false calls and the total length on which its rules could have made a call. The one-sided 95% upper limit on the false-call rate must be at or below 0.5 cM/Mb in each set before the analysis proceeds to the dependent fit. A small sample can fail this test even with no observed false calls. The synthetic tutorial demonstrates this outcome. A separate comparison model using only marker k-mers also has a leaf calibration check.</p>
-<p>After fitting, the program scores controls whose construction is recorded. Synthetic source reads may contain earlier ancestry changes. The G1 test checks for false crossover calls in leaf controls. G2 checks for false calls on synthetic chimeras, made by joining unrelated pieces of real sequence, including pieces that share a sequence anchor. G3 asks how often the model detects synthetic recombinants and compares that recovery with the marker-k-mer-only model. G3 evaluates one-to-one and other aligned sequence separately and reports recovery in poorly matching sequence. Preliminary and final validation use separately constructed controls, but can share original source reads. See <a class="reference internal" href="../method/control-reads.html#separation-of-calibration-and-validation-data"><span class="std std-ref">control separation</span></a>.</p>
-<p>The validation results determine which reads can receive confidence labels. For eligible reads, a point probability of at least 0.9 earns a high label and 0.5 to below 0.9 earns a moderate label. The placement rule (S22) accepts O0, a read with no k-mer correspondence observation. Reads in placement classes O1 and O2 require reciprocal agreement within 20 kb and a qualifying majority placement on the far side. Classes O3–O5 fall outside this rule. The donor control tests still apply. A failed donor test can leave a map with zero validated ticks even when individual reads have high fitted probabilities.</p>
+<p>Check the plant’s validation judgement, then the read’s placement and <code class="docutils literal notranslate"><span class="pre">scope_reasons</span></code>. A <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.92 can remain in the catalogue with its label withheld. G1 tests false calls in leaf controls, G2 tests false calls on artificial joins, and G3 compares recovery of planted crossovers with a k-mer-only model. Report the outcome for the applicable sequence class and the placement rule as well as the score. The <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">validation criteria</span></a> specify which failures apply to the plant, the sequence class or the individual read.</p>
+<p>A run can also stop before a catalogue exists. For the first leaf test, each of two sets of leaf pieces must put the one-sided 95% upper limit on the false-call rate at or below 0.5 cM/Mb. If either set has too little eligible sequence, even zero false calls cannot demonstrate that bound. The <a class="reference internal" href="../guide/tutorial.html"><span class="std std-doc">synthetic reads example</span></a> shows which evidence remains available.</p>
 </section>
 <section id="reading-the-outputs">
 <h2>Reading the outputs<a class="headerlink" href="#reading-the-outputs" title="Link to this heading">¶</a></h2>
@@ -95,19 +113,16 @@
 </tr>
 </tbody>
 </table>
-<p>The single-reference map marks validated reads and shows crossover rates along the chromosomes. For a displayed group of 1-Mb windows, the program sums the crossover probabilities of reads in scope and divides that sum by the windows’ combined effective exposure. It multiplies the result by <code class="docutils literal notranslate"><span class="pre">1e8</span></code> to report cM/Mb. Effective exposure adjusts the sequence examined for crossovers by a plant-wide recovery factor. That factor compares the summed probabilities of in-scope reads with the number of crossovers expected from the six fitted rates. The simpler SNP caller uses a separate denominator and can be inspected independently.</p>
-<p>In the synthetic reporting example the first window on <code class="docutils literal notranslate"><span class="pre">alpha</span></code> has an in-scope probability sum of 0.96 and 4,000,000 bases of effective exposure, giving 24 cM/Mb. The adjacent window has zero exposure, so its rate is undefined. The paired map shows where a validated molecule falls on both haplotypes when the partner can be placed. The exported paired table distinguishes a measured partner endpoint, a projection, and a tick without a placed partner.</p>
-<p>To reproduce these examples, follow the <a class="reference internal" href="../guide/tutorial.html"><span class="std std-doc">tutorial</span></a>. The <a class="reference internal" href="configuration.html"><span class="std std-doc">configuration guide</span></a> describes physical libraries, storage, accepted inputs and reusable intermediates. The <a class="reference internal" href="output-fields.html"><span class="std std-doc">output field dictionary</span></a> gives the units and interpretation of the catalogue, window and paired-position columns.</p>
-<p>For a developer benchmark of the routine probability bands, refit independent source-molecule samples and evaluate the same held-out reads in each replicate. The <a class="reference internal" href="../developer/uncertainty.html"><span class="std std-doc">uncertainty benchmark guide</span></a> describes the input tables, physical-source roster and interpretation.</p>
+<p>For the first window of <code class="docutils literal notranslate"><span class="pre">alpha</span></code> in the <a class="reference internal" href="../guide/tutorial.html"><span class="std std-doc">saved-results tutorial</span></a>, an in-scope probability sum of 0.96 over 4,000,000 effective bp gives 24 cM/Mb. The adjacent window has zero exposure and its rate is undefined. The <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">map calculation</span></a> explains how multiple 1-Mb windows contribute to a displayed rate. The simpler SNP-only caller has its own exposure denominator.</p>
+<p>On a paired map the second endpoint may come from a measured placement or from translating a position between haplotypes. Look at <code class="docutils literal notranslate"><span class="pre">partner_position_source</span></code> before reporting that both positions were observed. The <a class="reference internal" href="output-fields.html"><span class="std std-doc">output fields</span></a> give the coordinate systems and units. For an independent assessment of the routine parameter bands, the <a class="reference internal" href="../developer/uncertainty.html"><span class="std std-doc">uncertainty benchmark</span></a> refits source-molecule samples and evaluates held-out reads.</p>
 </section>
 <section id="assembly-junctions">
 <h2>Assembly junctions<a class="headerlink" href="#assembly-junctions" title="Link to this heading">¶</a></h2>
-<p>An apparent switch between parental haplotypes can come from a contig assembled across unrelated chromosomes. The wrong-join check calculates, from the flanking read lengths and depth, how many leaf reads should have crossed the shortest uncrossed stretch near each candidate, and looks for a pile-up of clipped read ends there. It examines both competitive primary placements and a second view that retains secondary alignments. Confirmation requires at least ten expected crossings in both views and clipped ends at the junction. Control sites test how often this rule would cut supported sequence.</p>
-<p>For supplied haplotypes, give the matching primary assembly plus parental references or the original ancestry tables. A reported missing check leaves the junction unassessed. An approved cut needs the information to assign the resulting pieces.</p>
+<p>A switch near a suspect assembly join merits a look at the assembly report. Did the leaf alignments span the sequence, and were enough reads long enough to do so? Clipped ends and a shortfall of expected crossings in both alignment views support a misjoin. A <code class="docutils literal notranslate"><span class="pre">supported</span></code> classification can occur when few reads could span the interval. A missing check with supplied haplotypes leaves the join unassessed. The <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html"><span class="std std-doc">assembly chapter</span></a> gives the control thresholds and repair rules.</p>
 </section>
 <section id="donor-inputs">
 <h2>Donor inputs<a class="headerlink" href="#donor-inputs" title="Link to this heading">¶</a></h2>
-<p>Each donor uses the assembly, leaf reads and pollen reads assigned to it in the configuration. Parental species references identify the ancestry of the donor’s contigs.</p>
+<p>Identify the plant, its reference assembly and the matched leaf and pollen libraries. If the pipeline sorted the donor’s primary contigs, record the two parental references. Several pollen libraries from one donor can share crossover rates while differing substantially in their rate of accidental joins. <a class="reference internal" href="configuration.html"><span class="std std-doc">Analysis configuration</span></a></p>
 </section>
 <section id="library-chimeras">
 <h2>Library chimeras<a class="headerlink" href="#library-chimeras" title="Link to this heading">¶</a></h2>
@@ -116,16 +131,12 @@
 </section>
 <section id="sensitivity-to-the-chimera-rate">
 <h2>Sensitivity to the chimera rate<a class="headerlink" href="#sensitivity-to-the-chimera-rate" title="Link to this heading">¶</a></h2>
-<p>Some pollen reads can be recognised as chimeras because they have a clean marker switch and their two parts map to different chromosomes. The model uses their count to estimate the library’s overall chimera rate, including chimeras that are not recognisable this way. To make that estimate, it needs the fraction of chimeras that would be recognised.</p>
-<p>The default calibration (<code class="docutils literal notranslate"><span class="pre">historical-v2.2</span></code>) estimates that fraction from where synthetic chimeras are placed. It does not include all losses at the clean-switch step.</p>
-<p>The opt-in <code class="docutils literal notranslate"><span class="pre">join-survival-1</span></code> calibration measures how many synthetic chimeras pass the full sequence of requirements before the pollen model is fitted. For each pollen library it follows synthetic joins through candidate admission, marker placement, the clean switch and assignment to different chromosomes. Within each join design it measures the fraction of marker exposure that reaches the final step. It gives the random and anchor join designs equal weight.</p>
-<p>A smaller passing fraction implies a higher inferred chimera rate for the same observed count in pollen. Synthetic joins without a measured row are retained in the counts and contribute zero measured exposure. The parameter bands treat the measured passing fraction as fixed; they do not include its sampling uncertainty.</p>
-<p>The sensitivity report asks how changing the estimated chimera rate would affect reads originally labelled high or moderate and the expected false-call counts used in validation. It flags the donor for review if more than 2% of those labels change or an expected false-call count changes by more than 25%. This report rescores the existing fit; it does not change the labels. Evaluating a pollen fit made with the alternative rate from the outset requires a separate comparison.</p>
+<p>When a pollen read has a clean switch between chromosomes, it enters the observable subset used to estimate the library’s chimera rate. The two <a class="reference internal" href="../method/model-and-fitting.html#estimation-of-library-specific-chimera-rates"><span class="std std-ref">rate estimators</span></a> extrapolate differently from that subset. Report which estimator was used. A smaller estimated fraction of detectable chimeras gives a larger inferred rate for the same observed count and exposure.</p>
+<p>The sensitivity report rescores the existing fit and flags a donor if more than 2% of its high and moderate labels change or an expected false-call count changes by more than 25%. The flags leave the published estimates intact. Fitting the model with the alternative rate from the outset requires a separate run.</p>
 </section>
 <section id="recovery-on-the-maps">
 <h2>Recovery on the maps<a class="headerlink" href="#recovery-on-the-maps" title="Link to this heading">¶</a></h2>
-<p>Final validation scores synthetic recombinants made by joining reads at corresponding positions. Their constructed joins are crossover-like, but they are not observed meiotic crossovers. For each kind of sequence, the program reports the fraction reaching probabilities 0.5 and 0.9. The denominator is the number of synthetic recombinants constructed in that sequence category. An out-of-scope control contributes no in-scope recovery.</p>
-<p>Both figures and the rates and paired-position tables carry the counts and recovery for one-to-one, lined-up and poorly matching sequence. A chromosome window can contain all three, so the export includes the three measurements separately. Recovery can be low in poorly matching sequence, so a sparse map there may have limited power. Older judgements sometimes retain only the 0.5 result or lack the counts. The report identifies each missing measurement.</p>
+<p>For one-to-one, lined-up and poorly matching sequence, inspect the number of eligible planted crossovers and the fraction recovered at 0.5 and 0.9. Where reporting is restricted by placement, a plant’s out-of-scope controls stay in the denominator. The map and table exports attach the same three class-level measurements to each window. They cannot tell you how many real crossovers were missed in a particular window. Older judgements may retain only the 0.5 measurement or omit the counts. <a class="reference internal" href="../method/rates-and-maps.html#interpreting-spatial-variation-in-recombination"><span class="std std-ref">Window exposure and recovery</span></a></p>
 </section>
 <section id="probability-reliability">
 <h2>Probability reliability<a class="headerlink" href="#probability-reliability" title="Link to this heading">¶</a></h2>
@@ -195,6 +206,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

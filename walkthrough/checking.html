@@ -9,7 +9,7 @@
     <title>Validation and confidence labels &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -21,14 +21,14 @@
     <link rel="prev" title="Probabilistic inference of crossovers" href="weighing.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -52,108 +52,106 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Validation and confidence labels</a><ul>
+<li><a class="reference internal" href="#control-reads">Construction of control reads</a><ul>
+<li><a class="reference internal" href="#synthetic-recombinants">Synthetic recombinants</a></li>
+<li><a class="reference internal" href="#synthetic-chimeras">Synthetic chimeras</a></li>
+<li><a class="reference internal" href="#leaf-negative-controls">Leaf negative controls</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#calibration-and-validation">Calibration and validation</a><ul>
+<li><a class="reference internal" href="#model-calibration">Model calibration</a></li>
+<li><a class="reference internal" href="#separation-of-calibration-and-validation-controls">Separation of calibration and validation controls</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#validation-tests">Evaluating model performance</a><ul>
+<li><a class="reference internal" href="#assessing-probability-calibration">Assessing probability calibration</a></li>
+<li><a class="reference internal" href="#assessing-crossover-recovery">Assessing crossover recovery</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#preliminary-and-final-validation">Preliminary and final validation</a><ul>
+<li><a class="reference internal" href="#interpretation-of-validation-results">Interpretation of validation results</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#confidence-labels">Assigning confidence labels</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="validation-and-confidence-labels">
 <h1>Validation and confidence labels<a class="headerlink" href="#validation-and-confidence-labels" title="Link to this heading">¶</a></h1>
-<p>The posterior probability assigned to a pollen read depends on how accurately the statistical model represents the processes that generate the observed sequence evidence. Although the example read has an estimated crossover probability of 0.84, the actual origin of the change in haplotype ancestry is unknown.</p>
-<p>Distortopia3 evaluates the reliability of its predictions using control reads constructed from the pollen donor’s own sequencing data. The construction of these controls establishes known properties against which model predictions can be evaluated. For example, synthetic recombinant reads contain an introduced breakpoint at a known position, whereas leaf-derived controls cannot contain crossovers arising from the meioses sampled in the pollen libraries.</p>
-<p>Because the controls are constructed from observed sequencing reads rather than simulated entirely from reference sequences, they retain characteristics of the original sequencing data, including sequencing errors and potentially pre-existing changes in haplotype ancestry.</p>
-<section id="construction-of-control-reads">
-<h2>Construction of control reads<a class="headerlink" href="#construction-of-control-reads" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 constructs three types of control reads, each serving a different purpose in the assessment of crossover detection.</p>
+<p>The example pollen read has a crossover probability of 0.84, but its true history is unknown. Distortopia3 tests for false calls and missed crossovers using controls made from the donor’s own sequencing reads.</p>
+<ol class="arabic simple">
+<li><p><strong>Leaf controls (G1).</strong> Leaf DNA did not pass through the meioses that produced the sampled pollen. Are more leaf reads called as crossovers than the model’s probabilities would predict?</p></li>
+<li><p><strong>Artificial joins (G2).</strong> The program joins fragments from unrelated positions. Does the model mistake more of these junctions for crossovers than its probabilities would predict?</p></li>
+<li><p><strong>Synthetic recombinants (G3).</strong> Does the joint model recover nearly as many introduced crossover-like junctions as a simpler model using haplotype-specific k-mers alone?</p></li>
+</ol>
+<section id="control-reads">
+<span id="construction-of-control-reads"></span><h2>Construction of control reads<a class="headerlink" href="#control-reads" title="Link to this heading">¶</a></h2>
 <section id="synthetic-recombinants">
 <h3>Synthetic recombinants<a class="headerlink" href="#synthetic-recombinants" title="Link to this heading">¶</a></h3>
-<p>Synthetic recombinant reads are constructed by joining segments of pollen reads originating from different haplotypes at corresponding genomic positions.</p>
-<p>The resulting molecule contains an introduced change in haplotype ancestry that resembles a meiotic crossover. Because the position of the introduced breakpoint is known, these controls provide a means of assessing the ability of the model to detect and localize crossovers.</p>
+<p>Distortopia3 joins pieces of two pollen reads from different haplotypes at corresponding genomic positions. The introduced junction resembles a crossover and has a known position. Its source reads could already contain ancestry changes, so the known junction is the part of the molecule whose history the construction establishes.</p>
 </section>
 <section id="synthetic-chimeras">
 <h3>Synthetic chimeras<a class="headerlink" href="#synthetic-chimeras" title="Link to this heading">¶</a></h3>
-<p>Synthetic chimeric reads are constructed by joining segments of reads originating from unrelated genomic positions.</p>
-<p>The introduced junction represents an artificial join rather than a meiotic crossover. These controls allow the model’s ability to distinguish recombination from chimeric molecules to be evaluated.</p>
+<p>Joining pieces from unrelated positions creates an artificial junction. A model that often calls these joins crossovers may also mistake chimeras in pollen libraries for recombinant molecules. These controls leave an important gap. A library chimera between <em>nearly corresponding</em> positions can resemble a crossover more closely than the artificial joins used for this test.</p>
 </section>
 <section id="leaf-negative-controls">
 <h3>Leaf negative controls<a class="headerlink" href="#leaf-negative-controls" title="Link to this heading">¶</a></h3>
-<p>Leaf negative controls are constructed by extracting segments of leaf sequencing reads with lengths representative of the pollen reads.</p>
-<p>Because leaf cells have not undergone the meiotic divisions that produced the sampled pollen, these controls cannot contain crossovers arising from those meiotic events. They nevertheless retain sources of false crossover evidence present in the original leaf sequencing data.</p>
-<p>Together, the three control types allow Distortopia3 to assess both its ability to recover crossover-like events and its susceptibility to false crossover detection.</p>
-<p><img alt="Construction of synthetic recombinants, synthetic chimeras and leaf negative controls, and their division into two halves." src="../_images/control-reads.png" /></p>
-<p><em>Construction of synthetic recombinants, synthetic chimeras and leaf negative controls, and partitioning of the controls into subsets used during calibration and validation.</em></p>
+<p>The program cuts segments from leaf reads to match the lengths sampled in pollen. These segments retain real sequencing errors and apparent switches in the donor’s leaf DNA. None acquired a crossover in the meioses that produced the sampled pollen.</p>
+<p><img alt="Construction of synthetic recombinants, synthetic chimeras and cut leaf pieces, with the two control halves." src="../_images/control-reads.png" /></p>
+<p><em>The synthetic junction in a recombinant tests recovery. An artificial join and a leaf segment test two different sources of false crossover evidence.</em></p>
 </section>
 </section>
 <section id="calibration-and-validation">
 <h2>Calibration and validation<a class="headerlink" href="#calibration-and-validation" title="Link to this heading">¶</a></h2>
-<p>Control reads are used at two distinct points in the analysis.</p>
-<p>During <strong>calibration</strong>, measurements obtained from control reads contribute to the estimation of model parameters. During <strong>validation</strong>, the fitted model is applied to additional control reads to evaluate its performance.</p>
 <section id="model-calibration">
 <h3>Model calibration<a class="headerlink" href="#model-calibration" title="Link to this heading">¶</a></h3>
-<p>Synthetic recombinants and chimeras provide information about the genomic placement expected under their respective explanations.</p>
-<p>For each control read, Distortopia3 compares the observed position of the far side with the position predicted from the near side under the crossover hypothesis. The frequencies of the resulting placement classes are used to estimate the placement likelihoods associated with different explanations.</p>
-<p>Control reads also contribute to estimates of how frequently an evidence channel fails to provide reliable ancestry information across an entire read, and how frequently chimeric molecules contain segments originating from different chromosomes.</p>
-<p>These measurements help establish the statistical properties of the competing explanations before the joint model is fitted to the pollen reads.</p>
+<p>For each type of synthetic junction, the program measures how often the far side aligns where the near side predicts. These frequencies help estimate the placement likelihoods used in <a class="reference internal" href="weighing.html#likelihood-of-genomic-placement"><span class="std std-ref">scoring an individual read</span></a>. Controls also help estimate how often an evidence channel fails across a whole read and how often a chimera connects different chromosomes. This use of controls to estimate model quantities is called <strong>calibration</strong>.</p>
 </section>
 <section id="separation-of-calibration-and-validation-controls">
 <h3>Separation of calibration and validation controls<a class="headerlink" href="#separation-of-calibration-and-validation-controls" title="Link to this heading">¶</a></h3>
-<p>To reduce the dependence between model calibration and validation, Distortopia3 constructs separate sets of controls and partitions constructed controls into two subsets according to the identifier of their first source read.</p>
-<p>Preliminary validation uses controls assigned to half 0, whereas final validation uses newly constructed controls assigned to half 1.</p>
-<p>This separation is not complete. Some calibration parameters are estimated using half-1 controls from a separate calibration-only dataset. Furthermore, controls assigned to different subsets can share original source reads.</p>
-<p>The validation datasets therefore provide additional observations against which model performance can be assessed, but they are not entirely independent of the data used for calibration.</p>
-<p>See <a class="reference internal" href="../method/control-reads.html#separation-of-calibration-and-validation-data"><span class="std std-ref">Separation of calibration and validation data</span></a> for details of control construction and partitioning.</p>
+<p><strong>Validation</strong> tests the fitted model on additional controls. The program assigns a constructed control to one of two halves using its first source read’s identifier, so two controls with the same first source stay together. Preliminary validation uses half 0 of the validation families and reuses the calibration leaf controls. Half 1 of the validation set is reserved unmeasured until the preliminary tests pass.</p>
+<p>The split reduces dependence, but a second source read can contribute sequence to controls in both halves. Some calibration estimates also use both halves of a separate calibration-only recombinant set. The <a class="reference internal" href="../method/control-reads.html#separation-of-calibration-and-validation-data"><span class="std std-ref">control design</span></a> describes which observations enter each step. Passing these tests provides evidence about controls constructed from this donor.</p>
 </section>
 </section>
-<section id="evaluating-model-performance">
-<h2>Evaluating model performance<a class="headerlink" href="#evaluating-model-performance" title="Link to this heading">¶</a></h2>
-<p>A useful crossover detection model must distinguish genuine crossovers from alternative sources of ancestry changes without sacrificing an excessive proportion of detectable recombination events.</p>
-<p>Distortopia3 evaluates these properties through three validation tests:</p>
-<ol class="arabic simple">
-<li><p><strong>False crossover evidence in leaf controls:</strong> Are crossover probabilities assigned to leaf negative controls consistent with their known negative status?</p></li>
-<li><p><strong>False crossover evidence in synthetic chimeras:</strong> Are crossover probabilities assigned to synthetic chimeras consistent with the non-recombinant origin of their introduced junctions?</p></li>
-<li><p><strong>Recovery of synthetic recombinants:</strong> Does the joint model recover nearly as many synthetic recombinants as a simpler model based exclusively on haplotype-specific k-mers?</p></li>
-</ol>
-<p>The first two tests assess whether the model assigns excessive probability to the crossover explanation for negative controls. The third evaluates whether incorporating additional evidence into the joint model substantially reduces crossover recovery.</p>
+<section id="validation-tests">
+<span id="evaluating-model-performance"></span><h2>Evaluating model performance<a class="headerlink" href="#validation-tests" title="Link to this heading">¶</a></h2>
 <section id="assessing-probability-calibration">
 <h3>Assessing probability calibration<a class="headerlink" href="#assessing-probability-calibration" title="Link to this heading">¶</a></h3>
-<p>A well-calibrated model assigns probabilities that correspond to the observed frequencies of events. For example, among a representative collection of reads assigned a crossover probability of 0.9, approximately 90% should contain crossovers and 10% should not.</p>
-<p>Evaluating this property requires a mixture of positive and negative observations. A collection consisting entirely of negative controls cannot directly establish whether the estimated probabilities are calibrated because every introduced negative event is non-recombinant, regardless of the probability assigned to it.</p>
-<p>Distortopia3 therefore evaluates leaf negative controls and synthetic chimeras separately, combining each type of negative control with synthetic recombinants. The synthetic recombinants are weighted to represent the expected abundance of genuine crossover reads relative to the corresponding negative controls.</p>
-<p>For each read in the resulting mixture, the estimated probability that it does not contain a crossover is:</p>
-<div class="math notranslate nohighlight">
-\[1-p_{\mathrm{co}}.\]</div>
-<p>Summing these probabilities across the mixture, accounting for the weights assigned to synthetic recombinants, gives the number of negative observations expected under the model.</p>
-<p>This expected number is compared with the known number of negative controls. If the model predicts substantially fewer negative observations than are actually present, it is assigning excessive probability to the crossover explanation.</p>
-<p>See <a class="reference internal" href="../method/validation-and-labels.html#false-crossover-detection-on-negative-controls"><span class="std std-ref">False calls on negative controls</span></a> for the weighting procedure and statistical criteria used in these tests.</p>
+<p>A model that assigns ten representative reads a crossover probability of 0.9 predicts about one false call among them. To test a prediction like that, the controls must include both positives and negatives. In a set made entirely of negatives, every call is necessarily false, irrespective of its score.</p>
+<p>Distortopia3 makes a separate comparison for <strong>leaf negative controls (G1)</strong> and <strong>artificial joins (G2)</strong>. In each, it adds synthetic recombinants and weights them to represent the expected abundance of crossovers relative to that type of negative. Each negative has weight one. The tests examine reads scoring <strong>0.5 to below 0.9</strong> and <strong>0.9 to 1</strong> separately.</p>
+<p>Within one score range, a read with score <span class="math notranslate nohighlight">\(p\)</span> contributes <span class="math notranslate nohighlight">\(1-p\)</span> to the predicted number of false calls, multiplied by its weight. Summing over <strong>both</strong> kinds of read gives the number of negatives expected in that range. The observed count is the number of actual negative controls in the same range. If that count is unusually large under a Poisson distribution with the predicted mean (upper-tail probability below 0.01), the test fails. The <a class="reference internal" href="../method/validation-and-labels.html#worked-example"><span class="std std-ref">worked example</span></a> shows how five leaf controls and 160 weighted synthetic recombinants enter one such comparison.</p>
 </section>
 <section id="assessing-crossover-recovery">
 <h3>Assessing crossover recovery<a class="headerlink" href="#assessing-crossover-recovery" title="Link to this heading">¶</a></h3>
-<p>A model could reduce false crossover detections simply by assigning low crossover probabilities to most reads. Although this would reduce the number of false calls, it would also reduce the recovery of genuine crossovers.</p>
-<p>Distortopia3 therefore compares the recovery of synthetic recombinants by the joint model with their recovery by a simpler model that uses only haplotype-specific k-mer evidence.</p>
-<p>This comparison assesses whether incorporating additional evidence into the joint model results in a substantial reduction in crossover recovery.</p>
-<p>Because the test evaluates relative rather than absolute recovery, it can pass even when both models recover relatively few synthetic recombinants. Distortopia3 therefore also reports the absolute proportion of synthetic recombinants recovered.</p>
+<p>A model could avoid most false calls by assigning low scores to almost everything. <strong>G3</strong> asks what proportion of synthetic recombinants receive a score of at least 0.5 from the joint model, compared with a model using marker k-mers alone. The joint model can fall at most three percentage points behind the comparison model in each of two sequence classes, <em>one-to-one</em> and <em>lined-up</em>. Recovery in the poorly matching class is also reported.</p>
+<p>If both models recover only 20% of the planted events, they agree but miss most of them. The absolute recovery fraction and its denominator are therefore worth reading alongside the pass or fail decision.</p>
 </section>
 </section>
 <section id="preliminary-and-final-validation">
 <h2>Preliminary and final validation<a class="headerlink" href="#preliminary-and-final-validation" title="Link to this heading">¶</a></h2>
-<p>Validation is performed in two phases.</p>
-<p>The preliminary validation assesses whether the fitted model satisfies the required performance criteria before the analysis proceeds to the final validation. If the preliminary assessment fails, Distortopia3 does not publish a crossover catalogue.</p>
-<p>If preliminary validation passes, the model is evaluated using the additional controls constructed for final validation. The outcome of this assessment determines which confidence classifications can be assigned to individual pollen reads.</p>
-<p>Failure of the final validation does not necessarily prevent publication of the crossover catalogue. Instead, Distortopia3 withholds the confidence labels that are not supported by the validation results.</p>
+<p>If the preliminary tests fail, Distortopia3 retains the fitted scores for diagnosis and stops before measuring the reserved controls or publishing a catalogue. If they pass, it measures the reserved controls and tests the model again. The final decisions govern which pollen reads can receive confidence labels. For the artificial-join test, the binding comparison is restricted to the permitted placements.</p>
 <section id="interpretation-of-validation-results">
 <h3>Interpretation of validation results<a class="headerlink" href="#interpretation-of-validation-results" title="Link to this heading">¶</a></h3>
-<p>Passing validation indicates that the control reads did not reveal a failure of the model under the specified assessment criteria.</p>
-<p>It does not establish that every estimated crossover probability is accurate, nor does it guarantee that the model will correctly classify reads containing artifacts that are poorly represented by the controls.</p>
-<p>The interpretation of crossover probabilities and confidence classifications therefore remains conditional on how adequately the controls represent the processes generating false crossover evidence in the pollen sequencing data.</p>
+<p>A pass means that these controls did not show an excess of false calls or a loss of recovery large enough to fail the corresponding test. Small control sets may miss a problem. Even a large control set can say little about a type of artifact absent from its design.</p>
 </section>
 </section>
-<section id="assigning-confidence-labels">
-<h2>Assigning confidence labels<a class="headerlink" href="#assigning-confidence-labels" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 distinguishes between the posterior probability that an individual read contains a crossover and the confidence classification assigned to that read.</p>
-<p>The posterior probability, <code class="docutils literal notranslate"><span class="pre">p_co</span></code>, is the statistical model’s estimate based on the observed sequence evidence and the estimated frequencies of the competing explanations.</p>
-<p>Confidence labels additionally depend on the results of final validation and the genomic placement of the inferred recombinant segments.</p>
-<p>Three probability ranges define eligibility for confidence classification:</p>
+<section id="confidence-labels">
+<span id="assigning-confidence-labels"></span><h2>Assigning confidence labels<a class="headerlink" href="#confidence-labels" title="Link to this heading">¶</a></h2>
+<p>The example read’s <code class="docutils literal notranslate"><span class="pre">p_co</span></code> of 0.84 places it in the <code class="docutils literal notranslate"><span class="pre">moderate</span></code> probability range. It receives that label if its placement and the final control results support reporting it.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Crossover probability (<code class="docutils literal notranslate"><span class="pre">p_co</span></code>)</p></th>
-<th class="head"><p>Potential confidence label</p></th>
+<tr class="row-odd"><th class="head"><p>Fitted <code class="docutils literal notranslate"><span class="pre">p_co</span></code></p></th>
+<th class="head"><p>Label when reporting is supported</p></th>
 </tr>
 </thead>
 <tbody>
@@ -168,11 +166,8 @@
 </tr>
 </tbody>
 </table>
-<p>A read receives the corresponding label only when the relevant final validation criteria are satisfied and the read meets the applicable placement rule.</p>
-<p>Consequently, a high posterior crossover probability does not necessarily result in a high-confidence classification. A read may receive no confidence label if the available validation results do not support its classification or if its genomic placement does not satisfy the required criteria.</p>
-<p>The example read has a posterior crossover probability of 0.84 and is therefore eligible for the <code class="docutils literal notranslate"><span class="pre">moderate</span></code> label. Whether this label is assigned depends on the final validation results and the placement of its inferred recombinant segments.</p>
-<p>The distinction between probabilities and confidence labels allows Distortopia3 to retain the statistical evidence associated with individual reads while identifying classifications that are not adequately supported by the validation results.</p>
-<p>See <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">Validation and confidence labels</span></a> for the formal validation tests, placement rules and classification criteria.</p>
+<p>A failed final G1 or restricted G2 withholds labels plant-wide. A failed G3 withholds them in the affected sequence class and for reads without a class. A read can also fail the placement rule individually. A scored read with a withheld label keeps its probability. An unscored read has no <code class="docutils literal notranslate"><span class="pre">p_co</span></code>. The <a class="reference internal" href="../method/validation-and-labels.html#conditions-for-withholding-confidence-labels"><span class="std std-ref">validation rules</span></a> give the reporting conditions in full.</p>
+<p>These decisions affect <a class="reference internal" href="maps.html#estimating-crossover-counts"><span class="std std-ref">how a read contributes to a recombination map</span></a>. An eligible read with a low probability can still contribute to the count in its window.</p>
 </section>
 </section>
 
@@ -190,7 +185,7 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Validation and confidence labels</a><ul>
-<li><a class="reference internal" href="#construction-of-control-reads">Construction of control reads</a><ul>
+<li><a class="reference internal" href="#control-reads">Construction of control reads</a><ul>
 <li><a class="reference internal" href="#synthetic-recombinants">Synthetic recombinants</a></li>
 <li><a class="reference internal" href="#synthetic-chimeras">Synthetic chimeras</a></li>
 <li><a class="reference internal" href="#leaf-negative-controls">Leaf negative controls</a></li>
@@ -201,7 +196,7 @@
 <li><a class="reference internal" href="#separation-of-calibration-and-validation-controls">Separation of calibration and validation controls</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#evaluating-model-performance">Evaluating model performance</a><ul>
+<li><a class="reference internal" href="#validation-tests">Evaluating model performance</a><ul>
 <li><a class="reference internal" href="#assessing-probability-calibration">Assessing probability calibration</a></li>
 <li><a class="reference internal" href="#assessing-crossover-recovery">Assessing crossover recovery</a></li>
 </ul>
@@ -210,7 +205,7 @@
 <li><a class="reference internal" href="#interpretation-of-validation-results">Interpretation of validation results</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#assigning-confidence-labels">Assigning confidence labels</a></li>
+<li><a class="reference internal" href="#confidence-labels">Assigning confidence labels</a></li>
 </ul>
 </li>
 </ul>
@@ -218,6 +213,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

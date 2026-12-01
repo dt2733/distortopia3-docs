@@ -9,7 +9,7 @@
     <title>Leaf evidence for diagnostic markers &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Interpreting a pollen crossover analysis" href="methods.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -51,6 +51,19 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Leaf evidence for diagnostic markers</a><ul>
+<li><a class="reference internal" href="#reading-the-measurements">Reading the measurements</a></li>
+<li><a class="reference internal" href="#retrieving-evidence">Retrieving evidence</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="leaf-evidence-for-diagnostic-markers">
@@ -85,14 +98,18 @@
 </section>
 <section id="retrieving-evidence">
 <h2>Retrieving evidence<a class="headerlink" href="#retrieving-evidence" title="Link to this heading">¶</a></h2>
+<p>To examine marker coverage on a chromosome, first look up the donor’s diagnostic results. Then query the interval on the appropriate haplotype. The examples below request the first megabase on each ruler. Substitute the donor and chromosome names from your analysis.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>diagnostics<span class="w"> </span>config.toml<span class="w"> </span>--donor<span class="w"> </span>plant
 distortopia3<span class="w"> </span>region<span class="w"> </span>config.toml<span class="w"> </span>chr1<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1000000</span><span class="w"> </span>--axis<span class="w"> </span>reference
 distortopia3<span class="w"> </span>region<span class="w"> </span>config.toml<span class="w"> </span>partner1<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1000000</span><span class="w"> </span>--axis<span class="w"> </span>partner-reference
-distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>config.toml<span class="w"> </span>run-id/read-id
-distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>marker-visibility<span class="w"> </span>-o<span class="w"> </span>marker-visibility.tsv
 </pre></div>
 </div>
 <p>A region query returns the whole overlapping windows. The accompanying donor totals identify how many unplaced marker k-mers belong to each ruler and how many assembly bases were excluded. Their locations within a requested window are unknown.</p>
+<p>To examine the flanking markers on one molecule, look up its read ID. To compare marker coverage across all windows, export the marker-visibility table.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>inspect-read<span class="w"> </span>config.toml<span class="w"> </span>run-id/read-id
+distortopia3<span class="w"> </span><span class="nb">export</span><span class="w"> </span>config.toml<span class="w"> </span>--table<span class="w"> </span>marker-visibility<span class="w"> </span>-o<span class="w"> </span>marker-visibility.tsv
+</pre></div>
+</div>
 <p>A read with a scored MAP breakpoint reports the nearest retained marker k-mer on each side, in forward molecule orientation. An alignment-only observation can flank the model interval, so the nearest retained marker k-mer may lie farther out. Each side gives its marker ID, read centre, original contig interval, haplotype, observed concordant and discordant hits, assessability and mask flag. A missing side or an unavailable MAP interval has its own status.</p>
 <p>The one-ruler map displays the A-axis assessment. The paired map displays the A track and the B track on each represented partner’s own ruler, including reversed partners. The colour scale runs from pale to dark orange for 0–100% assessable marker k-mers. Grey indicates a window with no placed marker k-mers. The TSV provides the exact denominator behind each plotted window. This measurement describes leaf assessment of the marker dictionary. Callable pollen exposure and rates use separate denominators.</p>
 <p>Completed evidence can support the diagnostic even when a later scientific prerequisite fails. A portable donor bundle carries the window measurements and its catalogue traces. A saved-table import may supply a matching <code class="docutils literal notranslate"><span class="pre">marker_visibility</span></code> JSON artifact in <code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code>. For archived catalogues that lack the matched counts, the reader, region query and figure identify the assessment as unavailable.</p>
@@ -122,6 +139,16 @@ distortopia3<span class="w"> </span><span class="nb">export</span><span class="w
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

@@ -9,7 +9,7 @@
     <title>Statistical model and parameter estimation &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -21,14 +21,14 @@
     <link rel="prev" title="Control reads" href="control-reads.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -52,12 +52,78 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Statistical model and parameter estimation</a><ul>
+<li><a class="reference internal" href="#competing-explanations">Competing explanations</a></li>
+<li><a class="reference internal" href="#likelihood-of-the-observed-evidence">Likelihood of the observed evidence</a><ul>
+<li><a class="reference internal" href="#marker-likelihoods">Marker likelihoods</a></li>
+<li><a class="reference internal" href="#breakpoint-intervals">Breakpoint intervals</a></li>
+<li><a class="reference internal" href="#worked-example">Worked example</a></li>
+<li><a class="reference internal" href="#marginal-likelihood-of-a-crossover">Marginal likelihood of a crossover</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#priors-from-rates-per-base-pair">Prior probabilities and event rates</a></li>
+<li><a class="reference internal" href="#sequence-contexts">Genomic variation in crossover rates</a><ul>
+<li><a class="reference internal" href="#sequence-correspondence-classes">Sequence correspondence classes</a></li>
+<li><a class="reference internal" href="#chromosomal-position">Chromosomal position</a></li>
+<li><a class="reference internal" href="#regions-excluded-from-crossover-inference">Regions excluded from crossover inference</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leaf-like-switches">Leaf-like switches</a><ul>
+<li><a class="reference internal" href="#recurrent-ancestry-switches">Recurrent ancestry switches</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#sources-of-parameter-estimates">Sources of parameter estimates</a><ul>
+<li><a class="reference internal" href="#illustrative-mixture-model">Illustrative mixture model</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pollen-reads-that-set-the-snp-error-rates">Estimation of SNP error rates</a><ul>
+<li><a class="reference internal" href="#selection-of-pollen-reads">Selection of pollen reads</a></li>
+<li><a class="reference internal" href="#iterative-estimation">Iterative estimation</a></li>
+<li><a class="reference internal" href="#detection-of-cycling">Detection of cycling</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leaf-reads-in-the-joint-fit">Estimation of leaf-derived parameters in the joint model</a><ul>
+<li><a class="reference internal" href="#sampling-leaf-molecules">Sampling leaf molecules</a></li>
+<li><a class="reference internal" href="#adaptive-selection-of-sample-size">Adaptive selection of sample size</a></li>
+<li><a class="reference internal" href="#comparing-successive-fits">Comparing successive fits</a></li>
+<li><a class="reference internal" href="#increasing-the-sample-size">Increasing the sample size</a></li>
+<li><a class="reference internal" href="#recording-and-reusing-sample-fits">Recording and reusing sample fits</a></li>
+<li><a class="reference internal" href="#refinement-of-leaf-like-switch-rates">Refinement of leaf-like switch rates</a></li>
+<li><a class="reference internal" href="#fixed-leaf-sampling">Fixed leaf sampling</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#library-chimera-rates">Estimation of library-specific chimera rates</a><ul>
+<li><a class="reference internal" href="#estimating-chimera-abundance">Estimating chimera abundance</a></li>
+<li><a class="reference internal" href="#identifying-recognizable-chimeras">Identifying recognizable chimeras</a></li>
+<li><a class="reference internal" href="#estimating-interchromosomal-placement-probabilities">Estimating interchromosomal placement probabilities</a></li>
+<li><a class="reference internal" href="#historical-chimera-rate-estimation">Historical chimera rate estimation</a></li>
+<li><a class="reference internal" href="#estimation-using-join-survival">Estimation using join survival</a></li>
+<li><a class="reference internal" href="#limitations-of-chimera-rate-estimation">Limitations of chimera rate estimation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#estimating-rates">Estimation of crossover rates and pollen-specific parameters</a><ul>
+<li><a class="reference internal" href="#likelihood-of-the-complete-dataset">Likelihood of the complete dataset</a></li>
+<li><a class="reference internal" href="#sampling-pollen-reads-for-model-fitting">Sampling pollen reads for model fitting</a></li>
+<li><a class="reference internal" href="#parameters-estimated-from-pollen-reads">Parameters estimated from pollen reads</a></li>
+<li><a class="reference internal" href="#optimization-and-convergence">Optimization and convergence</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#identifiability-and-interpretation-of-fitted-rates">Identifiability and interpretation of fitted rates</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="statistical-model-and-parameter-estimation">
-<h1>Statistical model and parameter estimation<a class="headerlink" href="#statistical-model-and-parameter-estimation" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 estimates the probability that a pollen sequencing read contains a meiotic crossover by comparing alternative explanations for its observed sequence evidence. Each explanation specifies the expected pattern of haplotype ancestry along the read and, where applicable, the expected genomic placement of its constituent segments.</p>
-<p>The probability assigned to an explanation depends on both its ability to account for the observed evidence and the estimated frequency of the process it represents. Parameters governing marker reliability, genomic placement and event frequencies are estimated using complementary information from leaf reads, pollen reads and constructed controls.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="the-model-and-its-fitting">
+<span id="statistical-model-and-parameter-estimation"></span><h1>Statistical model and parameter estimation<a class="headerlink" href="#the-model-and-its-fitting" title="Link to this heading">¶</a></h1>
+<p>A run of A markers followed by B markers could reflect a change in ancestry on the molecule. To estimate the probability that a crossover caused the pattern, the model needs two quantities for each possible explanation. How often would it produce the observed markers and placements? How often would it occur in the length of sequence examined? The first supplies the likelihood and the second the prior weight.</p>
 <section id="competing-explanations">
 <h2>Competing explanations<a class="headerlink" href="#competing-explanations" title="Link to this heading">¶</a></h2>
 <p>The statistical model represents seven categories of explanation for the evidence observed within a sequencing read. These categories describe patterns of sequence evidence rather than necessarily corresponding to distinct physical mechanisms. Several biological or technical processes may produce similar observations, and a single process may generate different patterns of evidence.</p>
@@ -101,19 +167,14 @@
 </table>
 <p>In the output names, <code class="docutils literal notranslate"><span class="pre">K</span></code> denotes haplotype-specific k-mer evidence and <code class="docutils literal notranslate"><span class="pre">A</span></code> denotes alignment-derived SNP evidence.</p>
 <p>The model allows a single event per read. Reads containing multiple crossovers are not represented by a separate explanation.</p>
-<p>The explanations differ in their expected patterns of marker observations and genomic placement. A genuine crossover connects corresponding regions of homologous chromosomes, whereas a library chimera typically joins fragments originating from distant genomic positions or different chromosomes. An error stretch extending to the end of a read can produce a single apparent ancestry switch even though the underlying molecule originates entirely from one haplotype.</p>
-<p>Some explanations cannot be distinguished using particular components of the observed evidence. For example, a chimera joining nearly corresponding genomic positions may exhibit the <a class="reference internal" href="markers-and-read-evidence.html#predicting-the-far-side-position"><span class="std std-ref">positional correspondence</span></a> expected of a crossover.</p>
-<p>See <a class="reference internal" href="../walkthrough/other-explanations.html#competing-explanations-in-the-statistical-model"><span class="std std-ref">Sources of false crossover evidence</span></a> in the methodological walkthrough for an introduction to these explanations.</p>
+<p>Both a crossover and an accidental join can connect nearly corresponding positions. An error stretch can produce a switch at the end of an uninterrupted molecule. The <a class="reference internal" href="../walkthrough/other-explanations.html"><span class="std std-doc">worked read</span></a> shows how the markers and positions constrain these alternatives.</p>
 </section>
 <section id="likelihood-of-the-observed-evidence">
 <h2>Likelihood of the observed evidence<a class="headerlink" href="#likelihood-of-the-observed-evidence" title="Link to this heading">¶</a></h2>
 <section id="marker-likelihoods">
 <h3>Marker likelihoods<a class="headerlink" href="#marker-likelihoods" title="Link to this heading">¶</a></h3>
-<p>Each explanation specifies a pattern of underlying haplotype ancestry along a read. The probability of the observed marker pattern depends on the correspondence between the expected ancestry at each marker and the ancestry indicated by its observed sequence.</p>
-<p>For a marker with error probability <span class="math notranslate nohighlight">\(\varepsilon_i\)</span>, the probability of observing the correct haplotype is <span class="math notranslate nohighlight">\(1-\varepsilon_i\)</span>, whereas the probability of observing the incorrect haplotype is <span class="math notranslate nohighlight">\(\varepsilon_i\)</span>.</p>
-<p>If marker errors are conditionally independent under a given explanation, the likelihood of the observed marker pattern is obtained by multiplying the probabilities of the individual observations.</p>
-<p>For example, the synthetic read introduced in the methodological walkthrough contains seven markers with the ancestry pattern AAAABBB. Assuming an error probability of 0.01 for every marker and equal prior probabilities of originating from either haplotype, its marker likelihood under the no-event explanation is approximately <span class="math notranslate nohighlight">\(4.9\times10^{-7}\)</span>.</p>
-<p>The full model allows marker error probabilities to differ among SNP sites and between evidence channels. It also accounts for several sources of dependence between observations, as described in <a class="reference internal" href="markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">Markers and read-level evidence</span></a>.</p>
+<p>Suppose marker <span class="math notranslate nohighlight">\(i\)</span> reports the wrong haplotype with probability <span class="math notranslate nohighlight">\(\varepsilon_i\)</span>. Under an explanation that predicts A at that marker, an A observation contributes <span class="math notranslate nohighlight">\(1-\varepsilon_i\)</span> to the marker likelihood and a B observation contributes <span class="math notranslate nohighlight">\(\varepsilon_i\)</span>. If the errors are independent given the true ancestry, multiply those probabilities along the read.</p>
+<p>For AAAABBB, a constant error probability of 0.01 and equally likely starting haplotypes give a marker likelihood of about <span class="math notranslate nohighlight">\(4.9\times10^{-7}\)</span> under uninterrupted ancestry. The <a class="reference internal" href="../walkthrough/weighing.html"><span class="std std-doc">walkthrough</span></a> calculates both orientations. The fitted model also allows error rates to vary by site and channel and accounts for <a class="reference internal" href="markers-and-read-evidence.html#dependence-between-ancestry-marker-observations"><span class="std std-ref">dependence between observations</span></a>.</p>
 </section>
 <section id="breakpoint-intervals">
 <h3>Breakpoint intervals<a class="headerlink" href="#breakpoint-intervals" title="Link to this heading">¶</a></h3>
@@ -186,12 +247,10 @@
 </tr>
 </tbody>
 </table>
-<p>Although interval 4 is the shortest and therefore receives the smallest prior weight, a crossover within this interval accounts for all seven marker observations without requiring any marker errors.</p>
-<p>A crossover in any other interval requires at least one erroneous marker observation. The greater likelihood of the observed marker pattern under interval 4 therefore outweighs its smaller prior weight.</p>
-<p>Conditional on the occurrence of a crossover, approximately 90% of the breakpoint probability falls within the interval between positions 10,200 and 10,650.</p>
-<p>If the read instead begins on haplotype B, the likelihoods of the observed marker pattern are below <span class="math notranslate nohighlight">\(10^{-8}\)</span> for all six intervals.</p>
+<p>Interval 4 receives the smallest prior weight because it is only 450 bp long. An A-to-B crossover in this interval accounts for all seven markers without requiring an error. A crossover in either neighbouring interval requires one erroneous marker observation. For the reverse orientation the six likelihoods are each below <span class="math notranslate nohighlight">\(10^{-8}\)</span>.</p>
+<p>To obtain the last column, consider the contribution of interval 4. The probability of starting on A is <span class="math notranslate nohighlight">\(1/2\)</span>, the interval occupies <span class="math notranslate nohighlight">\(450/12{,}900\)</span> of the marker-spanned sequence, and the probability of seven correct marker observations is <span class="math notranslate nohighlight">\(0.99^7\)</span>. Their product is 0.01626. Including the reverse orientation changes it by less than the rounding shown. Adding the corresponding contributions for all six intervals gives 0.01804. Conditional on a crossover, interval 4 therefore receives <span class="math notranslate nohighlight">\(0.01626/0.01804\approx90\%\)</span> of the breakpoint probability.</p>
 <p><img alt="Bar chart of the probability that the breakpoint lies in each of six intervals of the example read, with about 0.90 in the interval from 10,200 to 10,650." src="../_images/breakpoint.png" /></p>
-<p><em>Conditional probability of each breakpoint interval for the example read. Although the interval between positions 10,200 and 10,650 is relatively short, it receives most of the breakpoint probability because it accounts for all observed markers without requiring errors.</em></p>
+<p><em>The most probable interval is also the shortest. The bars sum to one among the possible locations of a crossover on this read.</em></p>
 </section>
 <section id="marginal-likelihood-of-a-crossover">
 <h3>Marginal likelihood of a crossover<a class="headerlink" href="#marginal-likelihood-of-a-crossover" title="Link to this heading">¶</a></h3>
@@ -238,17 +297,12 @@ w_j
 </tr>
 </tbody>
 </table>
-<p>For the example read, this calculation gives a marker likelihood of approximately 0.018.</p>
-<p>The full likelihood additionally incorporates the probability of the observed genomic placement.</p>
-<p>The implemented model extends this illustrative formulation by allowing marker-specific error probabilities, different error properties for SNP and k-mer evidence, failure of an evidence channel across an entire read, and dependence among runs of marker hits supporting alternative genomic locations.</p>
-<p>Error stretches are represented as separate explanations rather than as independent errors at individual markers. The likelihoods of the remaining explanations are constructed using their respective expected patterns of haplotype ancestry.</p>
+<p>For the seven markers the sum is approximately 0.018. This is the likelihood of the observed marker sequence under a crossover. Scoring the read also requires the placement likelihood and the weights for competing explanations. The full model accommodates SNP-specific error rates, dependence between SNPs and k-mers, and failure of an entire evidence channel. Error stretches have their own explanation and likelihood.</p>
 </section>
 </section>
-<section id="prior-probabilities-and-event-rates">
-<h2>Prior probabilities and event rates<a class="headerlink" href="#prior-probabilities-and-event-rates" title="Link to this heading">¶</a></h2>
-<p>The prior probability that a sequencing read contains a particular event depends on the frequency of that event and the amount of sequence over which it could occur.</p>
-<p>Most event frequencies are expressed as rates per base pair. Error stretches extending to a read boundary are instead assigned probabilities per read end.</p>
-<p>For events described by rates per base pair, the model calculates a relative prior weight by multiplying the applicable rate by the length of sequence between informative markers over which the event could occur.</p>
+<section id="priors-from-rates-per-base-pair">
+<span id="prior-probabilities-and-event-rates"></span><h2>Prior probabilities and event rates<a class="headerlink" href="#priors-from-rates-per-base-pair" title="Link to this heading">¶</a></h2>
+<p>A longer marker-spanned interval offers more opportunity for a crossover. For events with rates per base pair, the model sums rate times eligible length to get the relative prior weight on each read. Error stretches that reach a read boundary instead carry a probability per read end.</p>
 <p>For example, the crossover weight of a read containing intervals with lengths <span class="math notranslate nohighlight">\(\ell_j\)</span> and crossover rates <span class="math notranslate nohighlight">\(r_j\)</span> is:</p>
 <div class="math notranslate nohighlight">
 \[W_{\mathrm{CO}}
@@ -277,8 +331,8 @@ w_j
 <p>This corresponds to a prior probability of approximately three in 10,000 when the combined weights of alternative events are small.</p>
 <p>Relative prior weights can be used directly when calculating posterior probabilities because normalization divides each weighted likelihood by the sum across explanations.</p>
 </section>
-<section id="genomic-variation-in-crossover-rates">
-<h2>Genomic variation in crossover rates<a class="headerlink" href="#genomic-variation-in-crossover-rates" title="Link to this heading">¶</a></h2>
+<section id="sequence-contexts">
+<span id="genomic-variation-in-crossover-rates"></span><h2>Genomic variation in crossover rates<a class="headerlink" href="#sequence-contexts" title="Link to this heading">¶</a></h2>
 <p>Recombination rates and the correspondence between homologous sequences vary across the genome. Distortopia3 therefore estimates separate crossover rates for genomic regions differing in sequence correspondence and chromosomal position.</p>
 <section id="sequence-correspondence-classes">
 <h3>Sequence correspondence classes<a class="headerlink" href="#sequence-correspondence-classes" title="Link to this heading">¶</a></h3>
@@ -341,7 +395,7 @@ w_j
 </section>
 <section id="sources-of-parameter-estimates">
 <h2>Sources of parameter estimates<a class="headerlink" href="#sources-of-parameter-estimates" title="Link to this heading">¶</a></h2>
-<p>Leaf sequencing reads, pollen sequencing reads and constructed controls provide complementary information about the processes represented in the model.</p>
+<p>A pollen read’s prior crossover probability depends on a rate that is itself unknown. The distribution of evidence across many reads can identify this rate even if the origins of individual switches remain uncertain. Leaf reads and constructed controls constrain what the competing explanations can produce.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Data source</p></th>
@@ -363,13 +417,28 @@ w_j
 </tr>
 </tbody>
 </table>
-<p>The estimation procedures described below establish these quantities before or during fitting of the joint model.</p>
+<section id="illustrative-mixture-model">
+<h3>Illustrative mixture model<a class="headerlink" href="#illustrative-mixture-model" title="Link to this heading">¶</a></h3>
+<p>Consider a simplified model containing only two explanations: crossover and no crossover.</p>
+<p>Suppose a particular pattern of sequence evidence occurs in 80% of reads containing a crossover and 10% of reads without a crossover.</p>
+<p>If <span class="math notranslate nohighlight">\(\pi\)</span> denotes the proportion of reads containing crossovers, the expected proportion exhibiting the pattern is:</p>
+<div class="math notranslate nohighlight">
+\[P(\mathrm{pattern})
+=
+0.8\pi+0.1(1-\pi).\]</div>
+<p>When <span class="math notranslate nohighlight">\(\pi=0.2\)</span>, the expected proportion is:</p>
+<div class="math notranslate nohighlight">
+\[0.8(0.2)+0.1(0.8)=0.24.\]</div>
+<p>When <span class="math notranslate nohighlight">\(\pi=0.5\)</span>, the expected proportion increases to 0.45.</p>
+<p>If 24 of 100 observed reads exhibit this pattern, the likelihood of the observations is maximized at <span class="math notranslate nohighlight">\(\pi=0.2\)</span>.</p>
+<p>At this frequency the mixture predicts the observed proportion. The individual reads producing the pattern could still have either origin.</p>
+<p><img alt="The log likelihood of the crossover share when 24 of 100 reads show the pattern, peaking at 0.2." src="../_images/mixture.png" /></p>
+<p><em>Relative log likelihood for 24 observations of the pattern in 100 reads, with the maximum set to zero. The crossover frequency and detection probabilities in this example are illustrative.</em></p>
 </section>
-<section id="estimation-of-snp-error-rates">
-<h2>Estimation of SNP error rates<a class="headerlink" href="#estimation-of-snp-error-rates" title="Link to this heading">¶</a></h2>
-<p>SNP observation error rates are initially estimated from leaf sequencing reads. However, the error properties of pollen sequencing reads may differ from those of leaf reads, requiring the initial estimates to be refined.</p>
-<p>Direct estimation from all pollen reads would introduce a potential source of bias. If a read contains a genuine crossover, markers beyond the breakpoint may be incorrectly interpreted as observation errors relative to the predominant haplotype.</p>
-<p>Distortopia3 therefore restricts SNP error estimation to pollen reads considered unlikely to contain crossovers.</p>
+</section>
+<section id="pollen-reads-that-set-the-snp-error-rates">
+<span id="estimation-of-snp-error-rates"></span><h2>Estimation of SNP error rates<a class="headerlink" href="#pollen-reads-that-set-the-snp-error-rates" title="Link to this heading">¶</a></h2>
+<p>Leaf reads provide initial estimates of how often individual SNPs report the wrong haplotype. Errors may occur at different rates in pollen, but treating all discordant pollen markers as errors would also count the far side of genuine crossovers. The program refines SNP error rates using pollen reads unlikely to span an exchange.</p>
 <section id="selection-of-pollen-reads">
 <h3>Selection of pollen reads<a class="headerlink" href="#selection-of-pollen-reads" title="Link to this heading">¶</a></h3>
 <p>A pollen read is included in SNP error estimation when either of the following conditions is satisfied:</p>
@@ -405,79 +474,46 @@ w_j
 <p><a class="reference internal" href="../reference/earlier-versions.html"><span class="std std-doc">Earlier versions</span></a> of the alignment model selected excluded reads using a previously fitted model rather than the iterative procedure described here.</p>
 </section>
 </section>
-<section id="estimation-of-leaf-derived-parameters-in-the-joint-model">
-<h2>Estimation of leaf-derived parameters in the joint model<a class="headerlink" href="#estimation-of-leaf-derived-parameters-in-the-joint-model" title="Link to this heading">¶</a></h2>
-<p>The joint model is fitted in two phases. Parameters describing false crossover evidence are first estimated using the leaf negative controls designated for calibration. These estimates are then held fixed during fitting of the pollen data, except for the pollen-specific scaling parameters described below.</p>
-<p>Fitting the leaf data can account for a substantial proportion of the total computational cost. Distortopia3 therefore supports subsampling of leaf source molecules, with an adaptive procedure for determining whether increasing the sample size materially affects the crossover probabilities assigned to pollen reads.</p>
+<section id="leaf-reads-in-the-joint-fit">
+<span id="estimation-of-leaf-derived-parameters-in-the-joint-model"></span><h2>Estimation of leaf-derived parameters in the joint model<a class="headerlink" href="#leaf-reads-in-the-joint-fit" title="Link to this heading">¶</a></h2>
+<p>The initial fit estimates how leaf reads acquire false ancestry switches. Fitting all leaf molecules can be expensive. The default procedure asks whether more leaf data would materially change the crossover probabilities of pollen reads.</p>
 <section id="sampling-leaf-molecules">
 <h3>Sampling leaf molecules<a class="headerlink" href="#sampling-leaf-molecules" title="Link to this heading">¶</a></h3>
-<p>Leaf controls derived from the same source molecule are sampled together. This preserves the association among segments originating from the same leaf read.</p>
-<p>A deterministic hash of the source read identifier selects approximately one source molecule in every <span class="math notranslate nohighlight">\(m\)</span>, where <span class="math notranslate nohighlight">\(m\)</span> is the sampling modulus. Every control segment derived from a selected molecule is included.</p>
-<p>The sampling procedure generates nested datasets, allowing the sample size to increase without discarding previously selected molecules.</p>
+<p>The sampling unit is a source molecule. Its leaf segments enter the fit together. A modulus <span class="math notranslate nohighlight">\(m\)</span> selects roughly one molecule in <span class="math notranslate nohighlight">\(m\)</span> by its integer identifier. Halving <span class="math notranslate nohighlight">\(m\)</span> retains the original sample and adds molecules to it.</p>
 </section>
 <section id="adaptive-selection-of-sample-size">
 <h3>Adaptive selection of sample size<a class="headerlink" href="#adaptive-selection-of-sample-size" title="Link to this heading">¶</a></h3>
-<p>By default, Distortopia3 selects the sampling modulus by comparing model fits obtained from progressively larger samples.</p>
-<p>The initial modulus is the largest power of two that retains approximately 20,000 or more source molecules. This target is controlled by:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">leaf_sample_molecules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20000</span>
-</pre></div>
-</div>
-<p>After fitting the initial sample, Distortopia3 fits a larger sample containing the original molecules. The first increase reduces the modulus from <span class="math notranslate nohighlight">\(m\)</span> to <span class="math notranslate nohighlight">\(m/2\)</span>, approximately doubling the sample size.</p>
-<p>The comparison evaluates the effect of additional leaf data on the posterior crossover probabilities assigned to pollen reads, rather than requiring individual leaf-derived parameter estimates to remain unchanged.</p>
+<p>The program starts with the largest power-of-two modulus that leaves about <code class="docutils literal notranslate"><span class="pre">leaf_sample_molecules</span></code> molecules (default 20,000), or uses every molecule when the data are too small to subsample. If the first fit used a subset, it fits a second sample about twice the size, then compares the resulting pollen probabilities.</p>
 </section>
 <section id="comparing-successive-fits">
 <h3>Comparing successive fits<a class="headerlink" href="#comparing-successive-fits" title="Link to this heading">¶</a></h3>
-<p>The comparison includes every pollen read with a posterior crossover probability of at least 0.5 under either fit.</p>
-<p>A read is classified as having changed materially when its probability under the smaller-sample fit lies more than 0.01 outside the 5th–95th percentile <a class="reference internal" href="probabilities-and-uncertainty.html#sensitivity-to-fitted-model-parameters"><span class="std std-ref">parameter uncertainty band</span></a> obtained from the larger-sample fit.</p>
-<p>Let <span class="math notranslate nohighlight">\(p_s\)</span> denote the probability obtained from the smaller sample, and let <span class="math notranslate nohighlight">\([q_{0.05},q_{0.95}]\)</span> denote the uncertainty band obtained from the larger sample.</p>
-<p>A read satisfies the criterion for a material change when:</p>
+<p>Compare reads with <span class="math notranslate nohighlight">\(p_{\mathrm{co}}\geq 0.5\)</span> under either fit. For each read, compare its smaller-sample probability <span class="math notranslate nohighlight">\(p_s\)</span> with the <a class="reference internal" href="probabilities-and-uncertainty.html#sensitivity-to-fitted-model-parameters"><span class="std std-ref">5th–95th percentile parameter band</span></a> from the larger fit. Count the read as moved if</p>
 <div class="math notranslate nohighlight">
-\[p_s&lt;q_{0.05}-0.01\]</div>
-<p>or</p>
-<div class="math notranslate nohighlight">
-\[p_s&gt;q_{0.95}+0.01.\]</div>
-<p>The larger sample is accepted when no more than 1% of the compared reads satisfy this criterion, with at least one changed read permitted.</p>
-<p>The permitted proportion is controlled by:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">leaf_sample_tolerance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.01</span>
-</pre></div>
-</div>
-<p>This criterion evaluates the difference between the two sample sizes examined. It does not establish that further increases in sample size would produce identical results.</p>
+\[p_s &lt; q_{0.05}-0.01 \quad\text{or}\quad p_s &gt; q_{0.95}+0.01.\]</div>
+<p>For example, if the larger fit gives a band of 0.70–0.80, a smaller-sample score of 0.68 counts as a move. A score of 0.71 falls inside the band. The comparison accepts the larger sample if the number of moves is at most 1% of the compared reads, rounded down, with one move always allowed. The setting <code class="docutils literal notranslate"><span class="pre">leaf_sample_tolerance</span></code> controls that proportion.</p>
 </section>
 <section id="increasing-the-sample-size">
 <h3>Increasing the sample size<a class="headerlink" href="#increasing-the-sample-size" title="Link to this heading">¶</a></h3>
-<p>If the comparison fails, Distortopia3 increases the sample size again.</p>
-<p>When the number of materially changed reads exceeds four times the permitted number, the sample size is increased approximately fourfold. Otherwise, it is approximately doubled.</p>
-<p>The procedure continues until the comparison criterion is satisfied or all available source molecules have been included. When all molecules are included, no further comparison is required.</p>
-<p>The selected sample size therefore depends on the properties of the sequencing data and the configured sampling and tolerance settings.</p>
+<p>If too many reads moved, the next sample doubles. It grows fourfold if the number that moved was more than four times the allowance. Sampling ends when a comparison passes or all molecules have entered the fit. A passing comparison measures the effect of the last increase. A later increase could still change a read’s score.</p>
 </section>
 <section id="recording-and-reusing-sample-fits">
 <h3>Recording and reusing sample fits<a class="headerlink" href="#recording-and-reusing-sample-fits" title="Link to this heading">¶</a></h3>
-<p>Both optimization starting points are retained for each fit.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">leaf-sample.json</span></code> record contains the results of individual fits and sample comparisons, including the total number of materially changed reads and up to 20 of those reads.</p>
-<p>If joint model fitting is interrupted and subsequently restarted, previously completed sample fits can be reused when their calibration inputs, sampled molecules and fitting code remain unchanged.</p>
+<p>Each trial retains both optimization starts. After an interruption, the program can reuse a completed trial with matching calibration inputs, sample and fitting code. In <code class="docutils literal notranslate"><span class="pre">leaf-sample.json</span></code>, each comparison gives the total number of moves and lists up to 20 reads furthest outside their bands.</p>
 </section>
 <section id="refinement-of-leaf-like-switch-rates">
 <h3>Refinement of leaf-like switch rates<a class="headerlink" href="#refinement-of-leaf-like-switch-rates" title="Link to this heading">¶</a></h3>
-<p>Before fitting the pollen data, Distortopia3 re-estimates the three leaf-like switch rates using all weighted leaf reads.</p>
-<p>The remaining leaf-derived parameters are held at the estimates obtained from the selected sample.</p>
-<p>This final refinement uses the available leaf evidence to estimate the frequencies of crossover-like ancestry switches without repeating the complete leaf parameter optimization.</p>
-<p>Posterior crossover probabilities obtained using a subsampled leaf dataset may nevertheless differ slightly from those obtained by fitting all leaf molecules.</p>
+<p>Before fitting pollen reads, the model re-estimates the three leaf-like switch rates from all weighted leaf reads. The other leaf parameters come from the selected sample. Their sampling uncertainty can still affect pollen probabilities.</p>
 </section>
 <section id="fixed-leaf-sampling">
 <h3>Fixed leaf sampling<a class="headerlink" href="#fixed-leaf-sampling" title="Link to this heading">¶</a></h3>
-<p>The adaptive sampling procedure can be replaced by specifying a fixed value of <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code>.</p>
-<p>When a fixed modulus is used, Distortopia3 does not perform the comparison with a larger fitted sample. Instead, it estimates how many pollen reads might change materially if all leaf molecules were included.</p>
-<p>This diagnostic uses the component of leaf parameter uncertainty expected to be reduced by increasing the sample size. The estimated uncertainty at the current sample size is compared with the uncertainty expected from the full dataset, obtained by scaling the likelihood curvature to the full sample size while retaining the prior contribution.</p>
-<p>Leaf parameters are sampled from the estimated reducible component of uncertainty, and the resulting changes in pollen crossover probabilities are evaluated using the same criterion applied during adaptive sampling.</p>
-<p>The analysis summary reports a warning when the estimated proportion of materially changed reads exceeds the configured tolerance.</p>
-<p>Because this procedure does not fit the complete leaf dataset, its result should be interpreted as an estimate of the potential effect of increasing the sample size rather than a direct measurement of that effect.</p>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">leaf_molecule_modulus</span></code> fixes the sampling fraction. A value of 1 includes every molecule. With a fixed subsample, the program estimates how much its fitted leaf coefficients might change if all molecules were included.</p>
+<p>The fixed fit supplies an estimate of the uncertainty in those coefficients at the current sample size. To predict the uncertainty with all molecules, the program scales the contribution from the read data to the full sample size and keeps the contribution from the prior fixed. The difference between the two covariance estimates represents the uncertainty that sampling more molecules could remove. The program draws changes in the leaf coefficients using this difference and rescores the pollen reads. The three leaf-like switch rates already use all available leaf data.</p>
+<p>Among reads with fitted <span class="math notranslate nohighlight">\(p_{\mathrm{co}}\geq0.1\)</span>, the diagnostic counts moves outside the current fit’s band when the point or drawn probability reaches 0.5. It averages the count across draws and warns in <code class="docutils literal notranslate"><span class="pre">summary</span></code> if it exceeds the allowance. This is a prediction from the fixed fit. Only the adaptive procedure compares two fitted samples.</p>
 </section>
 </section>
-<section id="estimation-of-library-specific-chimera-rates">
-<h2>Estimation of library-specific chimera rates<a class="headerlink" href="#estimation-of-library-specific-chimera-rates" title="Link to this heading">¶</a></h2>
-<p>The frequency of chimeric DNA molecules can differ among independently prepared pollen sequencing libraries. Distortopia3 therefore estimates a separate chimera rate for each library.</p>
-<p>Although most chimeras cannot be identified unambiguously, a subset exhibits a strongly supported change in haplotype ancestry in which the far-side markers originate from a different chromosome.</p>
-<p>The frequency of this recognizable subset, together with estimates of its expected representation among chimeric molecules, provides a means of estimating the overall chimera rate.</p>
+<section id="library-chimera-rates">
+<span id="estimation-of-library-specific-chimera-rates"></span><h2>Estimation of library-specific chimera rates<a class="headerlink" href="#library-chimera-rates" title="Link to this heading">¶</a></h2>
+<p>A pollen library contains an unknown number of accidental joins. Some are conspicuous because a read changes haplotype and its far side maps to another chromosome. Distortopia3 counts these reads separately for each library and uses artificial joins to estimate what share of the library’s chimeras they represent.</p>
 <section id="estimating-chimera-abundance">
 <h3>Estimating chimera abundance<a class="headerlink" href="#estimating-chimera-abundance" title="Link to this heading">¶</a></h3>
 <p>Let <span class="math notranslate nohighlight">\(N_{\mathrm{O4}}\)</span> denote the weighted number of recognizable chimeric reads, and let <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span> denote the estimated probability that a chimera belongs to the relevant interchromosomal placement category.</p>
@@ -516,30 +552,11 @@ w_j
 </section>
 <section id="historical-chimera-rate-estimation">
 <h3>Historical chimera rate estimation<a class="headerlink" href="#historical-chimera-rate-estimation" title="Link to this heading">¶</a></h3>
-<p>The default procedure is specified by:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">chimera_rate_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;historical-v2.2&quot;</span>
-</pre></div>
-</div>
-<p>Under this procedure, the numerator and denominator of the chimera abundance estimate are obtained using slightly different selection criteria.</p>
-<p>The observed count <span class="math notranslate nohighlight">\(N_{\mathrm{O4}}\)</span> requires a clean ancestry switch, whereas the synthetic-control estimate of <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span> does not impose the same clean-switch requirement.</p>
-<p>Furthermore, chimeras that fail to satisfy candidate selection requirements contribute to neither quantity.</p>
-<p>The resulting estimate therefore depends on the relationship between these differently selected subsets of observed and synthetic chimeras.</p>
+<p>The default, <code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span> <span class="pre">=</span> <span class="pre">&quot;historical-v2.2&quot;</span></code>, counts only clean O4 switches in pollen. Its estimate of <span class="math notranslate nohighlight">\(P_{\mathrm{O4}}\)</span> also uses candidate synthetic chimeras without a clean switch. Chimeras that never become candidates contribute to neither quantity. Extrapolating to all chimeras depends on how well the synthetic subset represents the molecules counted in pollen.</p>
 </section>
 <section id="estimation-using-join-survival">
 <h3>Estimation using join survival<a class="headerlink" href="#estimation-using-join-survival" title="Link to this heading">¶</a></h3>
-<p>The alternative procedure,</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">chimera_rate_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;join-survival-1&quot;</span>
-</pre></div>
-</div>
-<p>estimates the probability that a synthetic chimera satisfies the complete sequence of selection requirements leading to its inclusion in the observed chimera count (<a class="reference internal" href="../reference/configuration.html"><span class="std std-doc">configuration</span></a>).</p>
-<p>For each library, Distortopia3 measures the fraction of synthetic chimeras that:</p>
-<ol class="arabic simple">
-<li><p>Satisfy candidate selection requirements.</p></li>
-<li><p>Exhibit a clean ancestry switch.</p></li>
-<li><p>Receive an interchromosomal far-side placement classification.</p></li>
-</ol>
-<p>This probability is estimated before fitting the pollen model and provides a scaling factor based on the full selection procedure.</p>
-<p>A <a class="reference internal" href="validation-and-labels.html#sensitivity-to-chimera-rate-estimation"><span class="std std-ref">sensitivity analysis</span></a> reports how high and moderate confidence classifications would differ under an alternative chimera rate estimate.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">chimera_rate_method</span> <span class="pre">=</span> <span class="pre">&quot;join-survival-1&quot;</span></code>, the program follows artificial joins through candidate selection, k-mer placement, the clean-switch filter and assignment to another chromosome. For each join design it divides the marker-spanned exposure of joins that pass every filter by the total measured exposure of generated joins. It gives equal weight to the two fractions, one for random joins and one for joins at shared sequence anchors. This average replaces the historical placement factor in the estimate of the library’s chimera rate. The <a class="reference internal" href="validation-and-labels.html#sensitivity-to-chimera-rate-estimation"><span class="std std-ref">sensitivity analysis</span></a> reports how an alternative rate affects calls.</p>
 </section>
 <section id="limitations-of-chimera-rate-estimation">
 <h3>Limitations of chimera rate estimation<a class="headerlink" href="#limitations-of-chimera-rate-estimation" title="Link to this heading">¶</a></h3>
@@ -548,29 +565,9 @@ w_j
 <p>Distortopia3 also reports a separate diagnostic based on the frequency of split alignments within each pollen library. This diagnostic identifies potentially unusual library preparations but does not contribute directly to the statistical model.</p>
 </section>
 </section>
-<section id="estimation-of-crossover-rates-and-pollen-specific-parameters">
-<h2>Estimation of crossover rates and pollen-specific parameters<a class="headerlink" href="#estimation-of-crossover-rates-and-pollen-specific-parameters" title="Link to this heading">¶</a></h2>
-<p>The crossover rate determines the prior probability that a read contains a crossover. However, this rate is itself unknown and must be estimated from pollen sequencing reads whose true ancestry histories are generally unavailable.</p>
-<p>Distortopia3 estimates event rates by evaluating how well the mixture of competing explanations accounts for the distribution of evidence across the sequencing dataset. Individual reads do not need to be classified before the event rates are estimated.</p>
-<section id="illustrative-mixture-model">
-<h3>Illustrative mixture model<a class="headerlink" href="#illustrative-mixture-model" title="Link to this heading">¶</a></h3>
-<p>Consider a simplified model containing only two explanations: crossover and no crossover.</p>
-<p>Suppose a particular pattern of sequence evidence occurs in 80% of reads containing a crossover and 10% of reads without a crossover.</p>
-<p>If <span class="math notranslate nohighlight">\(\pi\)</span> denotes the proportion of reads containing crossovers, the expected proportion exhibiting the pattern is:</p>
-<div class="math notranslate nohighlight">
-\[P(\mathrm{pattern})
-=
-0.8\pi+0.1(1-\pi).\]</div>
-<p>When <span class="math notranslate nohighlight">\(\pi=0.2\)</span>, the expected proportion is:</p>
-<div class="math notranslate nohighlight">
-\[0.8(0.2)+0.1(0.8)=0.24.\]</div>
-<p>When <span class="math notranslate nohighlight">\(\pi=0.5\)</span>, the expected proportion increases to 0.45.</p>
-<p>If 24 of 100 observed reads exhibit this pattern, the likelihood of the observations is maximized at <span class="math notranslate nohighlight">\(\pi=0.2\)</span>.</p>
-<p>The underlying crossover frequency can therefore be estimated from the aggregate distribution of evidence without determining which individual reads contain crossovers.</p>
-<p><img alt="The log likelihood of the crossover share when 24 of 100 reads show the pattern, peaking at 0.2." src="../_images/mixture.png" /></p>
-<p><em>Log likelihood of the crossover proportion in the illustrative mixture model. The likelihood is maximized at a crossover proportion of 0.2.</em></p>
-<p>The event frequencies in this example are chosen for illustration. The proportion of reads containing detectable meiotic crossovers is considerably smaller in empirical pollen sequencing datasets.</p>
-</section>
+<section id="estimating-rates">
+<span id="estimation-of-crossover-rates-and-pollen-specific-parameters"></span><h2>Estimation of crossover rates and pollen-specific parameters<a class="headerlink" href="#estimating-rates" title="Link to this heading">¶</a></h2>
+<p>Once the leaf parameters and each library’s chimera rate have been estimated, the model fits the pollen data jointly. As in the <a class="reference internal" href="#illustrative-mixture-model">two-component example</a>, it uses the distribution of evidence across reads to estimate rates.</p>
 <section id="likelihood-of-the-complete-dataset">
 <h3>Likelihood of the complete dataset<a class="headerlink" href="#likelihood-of-the-complete-dataset" title="Link to this heading">¶</a></h3>
 <p>The full model extends this mixture formulation to the complete set of competing explanations and the sequence evidence associated with individual reads.</p>
@@ -622,8 +619,7 @@ P(E_r\mid H_k)
 </tr>
 </tbody>
 </table>
-<p>Using the log likelihood avoids numerical underflow associated with multiplying large numbers of small probabilities. Maximizing the log likelihood gives the same parameter estimates as maximizing the likelihood itself.</p>
-<p>Distortopia3 uses the L-BFGS-B optimization algorithm to maximize this objective.</p>
+<p>Working with logarithms avoids underflow when many small probabilities are multiplied. The pollen fit uses bounded L-BFGS-B optimization.</p>
 </section>
 <section id="sampling-pollen-reads-for-model-fitting">
 <h3>Sampling pollen reads for model fitting<a class="headerlink" href="#sampling-pollen-reads-for-model-fitting" title="Link to this heading">¶</a></h3>
@@ -689,18 +685,12 @@ P(E_r\mid H_k)
 </section>
 <section id="optimization-and-convergence">
 <h3>Optimization and convergence<a class="headerlink" href="#optimization-and-convergence" title="Link to this heading">¶</a></h3>
-<p>If the optimizer does not converge, Distortopia3 reports a warning and retains the resulting parameter estimates.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">summary</span></code> command identifies fits that did not converge, and <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code> provides the corresponding optimization records.</p>
-<p>Posterior probabilities obtained from a non-converged fit should be interpreted with appropriate caution because the optimization procedure has not established convergence to a satisfactory solution.</p>
+<p>If the optimizer fails to converge, the program retains the estimates and flags the fit in <code class="docutils literal notranslate"><span class="pre">summary</span></code>. Consult <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code> before interpreting its scores.</p>
 </section>
 </section>
 <section id="identifiability-and-interpretation-of-fitted-rates">
 <h2>Identifiability and interpretation of fitted rates<a class="headerlink" href="#identifiability-and-interpretation-of-fitted-rates" title="Link to this heading">¶</a></h2>
-<p>Estimation of event frequencies depends on the extent to which the competing explanations predict distinguishable distributions of sequence evidence.</p>
-<p>When two explanations assign identical likelihoods to the observed evidence, their relative frequencies cannot be estimated independently from that evidence alone.</p>
-<p>The crossover and leaf-like switch explanations illustrate this limitation. Because they predict identical marker patterns and genomic placements, pollen sequencing reads cannot independently identify their respective frequencies. Distortopia3 therefore estimates leaf-like switch rates from leaf sequencing data and holds them fixed during pollen model fitting.</p>
-<p>More generally, the fitted event rates and resulting posterior probabilities depend on the adequacy of the competing explanations, the accuracy of the calibration estimates and the representativeness of the constructed controls.</p>
-<p>The fitted model provides the basis for read-level crossover probabilities, which are subsequently evaluated through the validation procedures described in the following sections.</p>
+<p>An excellent fit to a read does not by itself identify the event that produced it. A crossover and a leaf-like switch at the same position predict the same markers and placements. The <a class="reference internal" href="#leaf-like-switches">leaf-derived switch rates</a> constrain how the model divides support between them. A library with an unrepresented source of false switches could therefore yield confident but misleading scores. The <a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">control tests</span></a> examine this risk to the extent that the donor’s constructed controls reproduce it.</p>
 </section>
 </section>
 
@@ -726,8 +716,8 @@ P(E_r\mid H_k)
 <li><a class="reference internal" href="#marginal-likelihood-of-a-crossover">Marginal likelihood of a crossover</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#prior-probabilities-and-event-rates">Prior probabilities and event rates</a></li>
-<li><a class="reference internal" href="#genomic-variation-in-crossover-rates">Genomic variation in crossover rates</a><ul>
+<li><a class="reference internal" href="#priors-from-rates-per-base-pair">Prior probabilities and event rates</a></li>
+<li><a class="reference internal" href="#sequence-contexts">Genomic variation in crossover rates</a><ul>
 <li><a class="reference internal" href="#sequence-correspondence-classes">Sequence correspondence classes</a></li>
 <li><a class="reference internal" href="#chromosomal-position">Chromosomal position</a></li>
 <li><a class="reference internal" href="#regions-excluded-from-crossover-inference">Regions excluded from crossover inference</a></li>
@@ -737,14 +727,17 @@ P(E_r\mid H_k)
 <li><a class="reference internal" href="#recurrent-ancestry-switches">Recurrent ancestry switches</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#sources-of-parameter-estimates">Sources of parameter estimates</a></li>
-<li><a class="reference internal" href="#estimation-of-snp-error-rates">Estimation of SNP error rates</a><ul>
+<li><a class="reference internal" href="#sources-of-parameter-estimates">Sources of parameter estimates</a><ul>
+<li><a class="reference internal" href="#illustrative-mixture-model">Illustrative mixture model</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pollen-reads-that-set-the-snp-error-rates">Estimation of SNP error rates</a><ul>
 <li><a class="reference internal" href="#selection-of-pollen-reads">Selection of pollen reads</a></li>
 <li><a class="reference internal" href="#iterative-estimation">Iterative estimation</a></li>
 <li><a class="reference internal" href="#detection-of-cycling">Detection of cycling</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#estimation-of-leaf-derived-parameters-in-the-joint-model">Estimation of leaf-derived parameters in the joint model</a><ul>
+<li><a class="reference internal" href="#leaf-reads-in-the-joint-fit">Estimation of leaf-derived parameters in the joint model</a><ul>
 <li><a class="reference internal" href="#sampling-leaf-molecules">Sampling leaf molecules</a></li>
 <li><a class="reference internal" href="#adaptive-selection-of-sample-size">Adaptive selection of sample size</a></li>
 <li><a class="reference internal" href="#comparing-successive-fits">Comparing successive fits</a></li>
@@ -754,7 +747,7 @@ P(E_r\mid H_k)
 <li><a class="reference internal" href="#fixed-leaf-sampling">Fixed leaf sampling</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#estimation-of-library-specific-chimera-rates">Estimation of library-specific chimera rates</a><ul>
+<li><a class="reference internal" href="#library-chimera-rates">Estimation of library-specific chimera rates</a><ul>
 <li><a class="reference internal" href="#estimating-chimera-abundance">Estimating chimera abundance</a></li>
 <li><a class="reference internal" href="#identifying-recognizable-chimeras">Identifying recognizable chimeras</a></li>
 <li><a class="reference internal" href="#estimating-interchromosomal-placement-probabilities">Estimating interchromosomal placement probabilities</a></li>
@@ -763,8 +756,7 @@ P(E_r\mid H_k)
 <li><a class="reference internal" href="#limitations-of-chimera-rate-estimation">Limitations of chimera rate estimation</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#estimation-of-crossover-rates-and-pollen-specific-parameters">Estimation of crossover rates and pollen-specific parameters</a><ul>
-<li><a class="reference internal" href="#illustrative-mixture-model">Illustrative mixture model</a></li>
+<li><a class="reference internal" href="#estimating-rates">Estimation of crossover rates and pollen-specific parameters</a><ul>
 <li><a class="reference internal" href="#likelihood-of-the-complete-dataset">Likelihood of the complete dataset</a></li>
 <li><a class="reference internal" href="#sampling-pollen-reads-for-model-fitting">Sampling pollen reads for model fitting</a></li>
 <li><a class="reference internal" href="#parameters-estimated-from-pollen-reads">Parameters estimated from pollen reads</a></li>
@@ -779,6 +771,16 @@ P(E_r\mid H_k)
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

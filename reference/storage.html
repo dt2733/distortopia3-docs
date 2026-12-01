@@ -9,7 +9,7 @@
     <title>Storage settings and commands &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Analysis configuration" href="configuration.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -51,6 +51,35 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Storage settings and commands</a><ul>
+<li><a class="reference internal" href="#settings">Settings</a><ul>
+<li><a class="reference internal" href="#storage"><code class="docutils literal notranslate"><span class="pre">[storage]</span></code></a></li>
+<li><a class="reference internal" href="#storage-volumes"><code class="docutils literal notranslate"><span class="pre">[storage.volumes]</span></code></a></li>
+<li><a class="reference internal" href="#storage-lifecycle"><code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code></a></li>
+<li><a class="reference internal" href="#storage-lifecycle-kinds"><code class="docutils literal notranslate"><span class="pre">[storage.lifecycle.kinds]</span></code></a></li>
+<li><a class="reference internal" href="#storage-overrides"><code class="docutils literal notranslate"><span class="pre">[[storage_overrides]]</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#reads-read-in-place">Reads read in place</a></li>
+<li><a class="reference internal" href="#commands">Commands</a></li>
+<li><a class="reference internal" href="#kinds-of-saved-data">Kinds of saved data</a></li>
+<li><a class="reference internal" href="#what-the-actions-do">What the actions do</a></li>
+<li><a class="reference internal" href="#states">States</a></li>
+<li><a class="reference internal" href="#compression-and-restoring">Compression and restoring</a></li>
+<li><a class="reference internal" href="#checking-stored-results">Checking stored results</a></li>
+<li><a class="reference internal" href="#running-again-after-storage">Running again after storage</a></li>
+<li><a class="reference internal" href="#replicas">Replicas</a></li>
+<li><a class="reference internal" href="#retention-preview">Retention preview</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="storage-settings-and-commands">
@@ -111,22 +140,26 @@
 <td><p>CPUs for storage work, either the analysis’s allowance (<code class="docutils literal notranslate"><span class="pre">&quot;idle&quot;</span></code>) or a positive number</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">jobs_per_drive</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4</span></code></p></td>
 <td><p>Results read and written at once on each drive</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">effort</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checksums</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">apply</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">move</span></code> and the storage after a run compare SHA-256 checksums of what they read and write: each original against its manifest before it is archived, each archive file read back, each restored or moved file. Off, they compare sizes. A stage that uses a restored or moved file computes its checksum either way</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">effort</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;balanced&quot;</span></code></p></td>
 <td><p>Compression effort. <code class="docutils literal notranslate"><span class="pre">&quot;fast&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;balanced&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;small&quot;</span></code> use zstd levels 3, 12 and 19, and <code class="docutils literal notranslate"><span class="pre">&quot;small&quot;</span></code> also compresses CRAM harder</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">archive_volume</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">archive_volume</span></code></p></td>
 <td><p>not set</p></td>
 <td><p>A drive in <code class="docutils literal notranslate"><span class="pre">[storage.volumes]</span></code> that archived results move to. Without it they are compressed where they are</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">move_volume</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">move_volume</span></code></p></td>
 <td><p>not set</p></td>
 <td><p>A drive in <code class="docutils literal notranslate"><span class="pre">[storage.volumes]</span></code> for kinds set to <code class="docutils literal notranslate"><span class="pre">&quot;move&quot;</span></code>. Required if any kind is <code class="docutils literal notranslate"><span class="pre">&quot;move&quot;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">restore</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">restore</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;automatic&quot;</span></code></p></td>
 <td><p>With <code class="docutils literal notranslate"><span class="pre">&quot;ask&quot;</span></code>, a run or command that needs an archived result stops and names the restore command</p></td>
 </tr>
@@ -286,7 +319,7 @@
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">--plant</span></code> and <code class="docutils literal notranslate"><span class="pre">--kind</span></code> limit the listings and the plan, and <code class="docutils literal notranslate"><span class="pre">--json</span></code> prints them as data. <code class="docutils literal notranslate"><span class="pre">--threads</span></code> sets the CPUs for <code class="docutils literal notranslate"><span class="pre">apply</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span></code>. <code class="docutils literal notranslate"><span class="pre">--kind</span></code> takes a kind of data from the settings above, except <code class="docutils literal notranslate"><span class="pre">superseded</span></code>, or <code class="docutils literal notranslate"><span class="pre">products</span></code>, <code class="docutils literal notranslate"><span class="pre">models</span></code>, <code class="docutils literal notranslate"><span class="pre">references</span></code> and <code class="docutils literal notranslate"><span class="pre">read_index</span></code>, whose current results are always kept.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--plant</span></code> and <code class="docutils literal notranslate"><span class="pre">--kind</span></code> limit the listings and the plan, and <code class="docutils literal notranslate"><span class="pre">--json</span></code> prints them as data. <code class="docutils literal notranslate"><span class="pre">--threads</span></code> sets the CPUs for <code class="docutils literal notranslate"><span class="pre">apply</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span></code>, and <code class="docutils literal notranslate"><span class="pre">--checksums</span></code> has them compare checksums whatever <code class="docutils literal notranslate"><span class="pre">storage.lifecycle.checksums</span></code> says. <code class="docutils literal notranslate"><span class="pre">--kind</span></code> takes a kind of data from the settings above, except <code class="docutils literal notranslate"><span class="pre">superseded</span></code>, or <code class="docutils literal notranslate"><span class="pre">products</span></code>, <code class="docutils literal notranslate"><span class="pre">models</span></code>, <code class="docutils literal notranslate"><span class="pre">references</span></code> and <code class="docutils literal notranslate"><span class="pre">read_index</span></code>, whose current results are always kept.</p>
 </section>
 <section id="kinds-of-saved-data">
 <h2>Kinds of saved data<a class="headerlink" href="#kinds-of-saved-data" title="Link to this heading">¶</a></h2>
@@ -349,7 +382,7 @@
 <section id="what-the-actions-do">
 <h2>What the actions do<a class="headerlink" href="#what-the-actions-do" title="Link to this heading">¶</a></h2>
 <p>Each stored result is a folder. <code class="docutils literal notranslate"><span class="pre">remove</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span></code> act on the whole result, and <code class="docutils literal notranslate"><span class="pre">archive</span></code> compresses the result’s files of at least 1 MiB whose kind is set to <code class="docutils literal notranslate"><span class="pre">&quot;archive&quot;</span></code>. A result that also holds files that are always kept is not removed whole. Only its files set to <code class="docutils literal notranslate"><span class="pre">&quot;remove&quot;</span></code> are deleted, which the plan calls <code class="docutils literal notranslate"><span class="pre">drop</span></code>, and the stage writes them again into the same folder if a stage that computes needs them. An intake result keeps its read list in this way, so <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> and the diagnostics still find every read after its copy of the reads is deleted, and an evidence result keeps the marker catalogue’s files. An archived result that is later replaced is removed if <code class="docutils literal notranslate"><span class="pre">superseded</span> <span class="pre">=</span> <span class="pre">&quot;remove&quot;</span></code>, and with any other value stays archived.</p>
-<p>A plan holds, and leaves alone, the results of a plant that has a stage computing or has not published, and results that a computing stage reads. Between stages, and while a run only reuses results, nothing is held, so do not apply a plan during a run. <code class="docutils literal notranslate"><span class="pre">apply</span></code> uses the policy the plan was made with, and carries it out only if making it again gives the same actions, apart from results the plan had already started. Applying a plan again after it stopped part way skips what it finished and completes what it had started. Each result is changed under the same lock a stage takes. Several results are handled at once, at most <code class="docutils literal notranslate"><span class="pre">jobs_per_drive</span></code> on each drive, and a result that fails leaves the others to finish.</p>
+<p>A plan holds, and leaves alone, the results of a plant that has a stage computing or has not published, and results that a computing stage reads. Between stages, and while a run only reuses results, nothing is held, so do not apply a plan during a run. <code class="docutils literal notranslate"><span class="pre">apply</span></code> uses the policy the plan was made with, and carries it out only if making it again gives the same actions, apart from results the plan had already started. Applying a plan again after it stopped part way skips what it finished and completes what it had started. Each result is changed under the same lock a stage takes. Several results are handled at once, at most <code class="docutils literal notranslate"><span class="pre">jobs_per_drive</span></code> on each drive, with the CPUs divided between them, and a result that fails leaves the others to finish. Within a result, the files expected to take longest start first, and each gets CPUs in proportion to the work its compression is expected to need, up to what its method can use: many for an alignment, for a gzip table as many as one thread reading it keeps busy, and one for a small file. Files that the result shares with other results being archived (see below) get CPUs apart from its own files, after them.</p>
 <p>Storage acts only on a result’s own copy, never on a <a class="reference internal" href="#replicas">replica</a>, and refuses a folder that holds a different result.</p>
 </section>
 <section id="states">
@@ -382,8 +415,8 @@
 </section>
 <section id="compression-and-restoring">
 <h2>Compression and restoring<a class="headerlink" href="#compression-and-restoring" title="Link to this heading">¶</a></h2>
-<p>Alignments become CRAM 3.1 against the reference they were made against, in parts that are rebuilt in parallel, and the reference is then kept as long as the archive exists. This needs <code class="docutils literal notranslate"><span class="pre">samtools</span></code> and the <code class="docutils literal notranslate"><span class="pre">bam</span></code> extra on Linux or macOS. Gzip tables keep their decompressed text, compressed with zstd, and a list of their gzip members, so that the same bytes can be written again. Other files, and any file that a method cannot rebuild exactly, are compressed with zstd. The programs are found on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> or beside Python, or through <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_ZSTD</span></code> and <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_SAMTOOLS</span></code>.</p>
-<p>Archiving proves that each file restores to the SHA-256 recorded in the result’s manifest, records the archive in the result’s <code class="docutils literal notranslate"><span class="pre">archive.json</span></code> with the compressed files in <code class="docutils literal notranslate"><span class="pre">.archive/</span></code>, and only then deletes the original. Restoring rebuilds each file, checks it against the manifest and only then deletes the archive. Rebuilding CRAM and gzip files depends on pysam, htslib and zlib, so if a later version writes different bytes, the restore fails and the archive is kept. A stage that needs an archived file restores it, subject to <code class="docutils literal notranslate"><span class="pre">restore</span></code>. Dropped files have no compressed copy and are written again only by a run.</p>
+<p>Alignments become CRAM 3.1 against the reference they were made against, in parts that are rebuilt in parallel, and the reference is then kept as long as the archive exists. This needs <code class="docutils literal notranslate"><span class="pre">samtools</span></code> and the <code class="docutils literal notranslate"><span class="pre">bam</span></code> extra on Linux or macOS. Gzip tables keep their decompressed text, compressed with zstd, and a list of their gzip members, so that the same bytes can be written again; their members are compressed again on several CPUs at once, when archiving and when restoring. Other files, and any file that a method cannot rebuild exactly, are compressed with zstd. The programs are found on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> or beside Python, or through <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_ZSTD</span></code> and <code class="docutils literal notranslate"><span class="pre">DISTORTOPIA3_SAMTOOLS</span></code>.</p>
+<p>Archiving proves that each file restores to the SHA-256 recorded in the result’s manifest, records the archive in the result’s <code class="docutils literal notranslate"><span class="pre">archive.json</span></code> with the compressed files in <code class="docutils literal notranslate"><span class="pre">.archive/</span></code>, and only then deletes the original. A file that several results hold as hard links, as the evidence result holds the alignments it measured, is compressed once when one <code class="docutils literal notranslate"><span class="pre">apply</span></code> archives those results: the other results hard-link its compressed files into their own <code class="docutils literal notranslate"><span class="pre">.archive/</span></code> under their own file names, and their records say which result the files came from (<code class="docutils literal notranslate"><span class="pre">linked_from</span></code>), so that each result’s archive is still restored, checked and removed on its own. Restoring rebuilds each file, checks it against the manifest and only then deletes the archive. Rebuilding CRAM and gzip files depends on pysam, htslib and zlib, so if a later version writes different bytes, the restore fails and the archive is kept. A stage that needs an archived file restores it, subject to <code class="docutils literal notranslate"><span class="pre">restore</span></code>. Dropped files have no compressed copy and are written again only by a run.</p>
 <p>Moving copies a result to the same place below the new drive’s root, <code class="docutils literal notranslate"><span class="pre">&lt;drive&gt;/&lt;role&gt;/distortopia3/&lt;analysis&gt;/&lt;plant&gt;/&lt;stage&gt;/&lt;label&gt;</span></code>, reads the copy back and compares it with the original, records the new place, and only then deletes the original. When a result’s destination drive <a class="reference internal" href="#storage-volumes">is not mounted</a>, nothing is done to that result, not even compression in place, and applying the plan again once the drive is mounted finishes the work.</p>
 <p>Every step is recorded in the inventory. The plans that a run carries out are saved in the work folder’s <code class="docutils literal notranslate"><span class="pre">storage-plans/</span></code>, and <code class="docutils literal notranslate"><span class="pre">storage-map.md</span></code> is written again after each. A storage failure after a run does not fail the run.</p>
 </section>
@@ -403,11 +436,12 @@
 </section>
 <section id="retention-preview">
 <h2>Retention preview<a class="headerlink" href="#retention-preview" title="Link to this heading">¶</a></h2>
+<p>To see which files could be reclaimed under the configured retention policy, request a storage report. The second command previews what a <code class="docutils literal notranslate"><span class="pre">results-only</span></code> policy would retain. Both commands leave the files in place.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">distortopia3 storage config.toml --show-reclaimable</span>
 <span class="go">distortopia3 clean config.toml --preview --retention results-only</span>
 </pre></div>
 </div>
-<p>Both commands only report. <code class="docutils literal notranslate"><span class="pre">--retention</span></code> chooses a policy for one preview, and <code class="docutils literal notranslate"><span class="pre">retention</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage]</span></code> records the default.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--retention</span></code> chooses a policy for one preview, and <code class="docutils literal notranslate"><span class="pre">retention</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage]</span></code> records the default.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Policy</p></th>
@@ -470,6 +504,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

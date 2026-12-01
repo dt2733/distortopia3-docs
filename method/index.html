@@ -9,7 +9,7 @@
     <title>Statistical and computational methods &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Recombination maps" href="../walkthrough/maps.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -50,20 +50,20 @@
 
   </nav>
   <main id="page">
+    
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="statistical-and-computational-methods">
-<h1>Statistical and computational methods<a class="headerlink" href="#statistical-and-computational-methods" title="Link to this heading">¶</a></h1>
-<p>This section describes the computational procedures, statistical models and validation criteria underlying crossover detection and recombination rate estimation in Distortopia3. It provides the formal definitions, equations, assumptions and decision thresholds used throughout the analysis pipeline.</p>
-<p>The <a class="reference internal" href="../walkthrough/index.html"><span class="std std-doc">Methodological walkthrough</span></a> introduces the biological and statistical principles of the method through worked examples.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="calculations">
+<span id="statistical-and-computational-methods"></span><h1>Statistical and computational methods<a class="headerlink" href="#calculations" title="Link to this heading">¶</a></h1>
+<p>A pollen read can support an ancestry switch even when its cause is uncertain. The following calculations connect the measurements on a read to its fitted crossover probability, the controls that permit a confidence label, and the exposure used to estimate rates. The <a class="reference internal" href="../walkthrough/index.html"><span class="std std-doc">walkthrough</span></a> develops the reasoning with a single example read.</p>
 <ol class="arabic simple cards">
-<li><p><a class="reference internal" href="haplotypes-and-assembly-checks.html"><span class="std std-doc">Haplotype assemblies and misjoins</span></a> Construction of haplotype assemblies, assignment of parental ancestry and detection and repair of assembly misjoins.</p></li>
-<li><p><a class="reference internal" href="markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> Identification and filtering of SNP and k-mer markers, extraction of read-level ancestry evidence and assessment of genomic placement.</p></li>
-<li><p><a class="reference internal" href="control-reads.html"><span class="std std-doc">Control reads</span></a> Construction of synthetic recombinants, synthetic chimeras and leaf negative controls for model calibration and validation.</p></li>
-<li><p><a class="reference internal" href="model-and-fitting.html"><span class="std std-doc">Statistical model and parameter estimation</span></a> Formulation of competing explanations, specification of prior probabilities and likelihoods, and estimation of model parameters.</p></li>
-<li><p><a class="reference internal" href="probabilities-and-uncertainty.html"><span class="std std-doc">Posterior probabilities and uncertainty</span></a> Calculation of read-level posterior probabilities and assessment of their sensitivity to uncertainty in fitted model parameters.</p></li>
-<li><p><a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">Validation and confidence labels</span></a> Leaf-based assessments, evaluation of false crossover detection and recombinant recovery, and criteria for assigning confidence labels.</p></li>
-<li><p><a class="reference internal" href="rates-and-maps.html"><span class="std std-doc">Recombination rate estimation and mapping</span></a> Calculation of expected crossover counts, marker-spanned exposure, recovery corrections and genomic recombination rates in centimorgans per megabase.</p></li>
+<li><p><a class="reference internal" href="haplotypes-and-assembly-checks.html"><span class="std std-doc">Haplotype assemblies and misjoins</span></a> Assign donor contigs to parents and assess suspect joins against spanning leaf reads.</p></li>
+<li><p><a class="reference internal" href="markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> Select SNPs and marker k-mers, combine overlapping observations and locate the two sides of a switch.</p></li>
+<li><p><a class="reference internal" href="control-reads.html"><span class="std std-doc">Control reads</span></a> Construct known junctions and allocate reads to calibration and validation.</p></li>
+<li><p><a class="reference internal" href="model-and-fitting.html"><span class="std std-doc">Statistical model and parameter estimation</span></a> Compare explanations for a switch and fit event rates across reads.</p></li>
+<li><p><a class="reference internal" href="probabilities-and-uncertainty.html"><span class="std std-doc">Posterior probabilities and uncertainty</span></a> Distinguish support for a crossover, uncertainty in its location and sensitivity to fitted parameters.</p></li>
+<li><p><a class="reference internal" href="validation-and-labels.html"><span class="std std-doc">Validation and confidence labels</span></a> Test false calls and recovery, then determine which reads qualify for a label.</p></li>
+<li><p><a class="reference internal" href="rates-and-maps.html"><span class="std std-doc">Recombination rate estimation</span></a> Combine crossover probabilities, marker-spanned exposure and a donor-wide recovery adjustment.</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 </div>
@@ -82,6 +82,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

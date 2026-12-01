@@ -9,34 +9,34 @@
     <title>The analysis pipeline &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Running the synthetic examples" href="tutorial.html" />
-    <link rel="prev" title="Run an analysis" href="index.html" /> 
+    <link rel="next" title="Managing results and disk space" href="storage.html" />
+    <link rel="prev" title="Running the synthetic examples" href="tutorial.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
     <a class="home" href="../index.html">Overview</a>
     <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Run an analysis</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">The pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
 <li class="toctree-l2"><a class="reference internal" href="running.html">Run your own plant</a></li>
-<li class="toctree-l2"><a class="reference internal" href="storage.html">Saved results and disk space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">The analysis pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="storage.html">Managing results and disk space</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
@@ -47,365 +47,181 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">The analysis pipeline</a><ul>
+<li><a class="reference internal" href="#the-commands">Analysis commands</a></li>
+<li><a class="reference internal" href="#the-steps-and-their-stages">Steps and computational stages</a><ul>
+<li><a class="reference internal" href="#build-the-haplotypes">1. Haplotype assembly and assessment</a></li>
+<li><a class="reference internal" href="#choose-markers">2. Marker identification and assessment</a></li>
+<li><a class="reference internal" href="#record-the-evidence">3. Extraction of read-level evidence</a></li>
+<li><a class="reference internal" href="#make-control-reads">4. Generation of control reads</a></li>
+<li><a class="reference internal" href="#calibrate-the-model">5. Model calibration</a></li>
+<li><a class="reference internal" href="#score-each-read">6. Model fitting and crossover detection</a></li>
+<li><a class="reference internal" href="#test-then-map">7. Validation and reporting</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#where-a-run-can-stop">Conditions that prevent an analysis from proceeding</a></li>
+<li><a class="reference internal" href="#work-done-at-the-same-time">Parallel execution</a></li>
+<li><a class="reference internal" href="#other-starting-points">Starting from existing results</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="the-analysis-pipeline">
-<h1>The analysis pipeline<a class="headerlink" href="#the-analysis-pipeline" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 identifies meiotic crossovers from sequencing reads obtained from the leaf and pollen tissue of an individual plant. The analysis begins with the reconstruction and assessment of the plant’s two haplotypes, proceeds through the identification of haplotype-specific markers and the calibration of a statistical model, and concludes with the detection, validation and mapping of crossovers in individual pollen reads.</p>
-<p>The pipeline is organized into seven steps:</p>
-<ol class="arabic simple">
-<li><p>Haplotype assembly and assessment</p></li>
-<li><p>Marker identification and assessment</p></li>
-<li><p>Extraction of read-level evidence</p></li>
-<li><p>Generation of control reads</p></li>
-<li><p>Model calibration</p></li>
-<li><p>Model fitting and crossover detection</p></li>
-<li><p>Validation and reporting</p></li>
-</ol>
-<p>Each step comprises several computational <strong>stages</strong>. Distortopia3 saves the output of each stage so that subsequent analyses can reuse existing results when the relevant inputs, settings and program code remain unchanged. Stage names are used consistently throughout the documentation, in the output of <code class="docutils literal notranslate"><span class="pre">plan</span></code> and <code class="docutils literal notranslate"><span class="pre">status</span></code>, and in the directories containing saved results.</p>
-<p>Three commands provide entry points into the pipeline: <code class="docutils literal notranslate"><span class="pre">assemble</span></code>, <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code>. Each executes the stages required to reach a particular point in the analysis, reusing previously completed stages wherever possible. This allows you to assemble and assess the plant’s haplotypes before sequencing pollen or committing computational resources to the full analysis.</p>
-<p><img alt="The commands assemble, check-leaf and run, the steps each adds and the main stages of each step, with check and plan before them and summary, plot and export after." src="../_images/pipeline.svg" /></p>
-<p><em>Overview of the Distortopia3 pipeline, showing the steps and principal computational stages executed by each command. Preliminary checks and planning precede the analysis; summary, visualization and export commands provide access to the results.</em></p>
-<section id="analysis-commands">
-<h2>Analysis commands<a class="headerlink" href="#analysis-commands" title="Link to this heading">¶</a></h2>
-<table class="command-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Command</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Checks the availability of input files and required software.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">plan</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Identifies which stages need to run and which existing results can be reused.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">assemble</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Builds and assesses the plant’s haplotype assemblies (Step 1).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check-leaf</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Builds the haplotypes and assesses the availability and distribution of informative markers using leaf reads (Steps 1–2).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Executes the complete crossover analysis using leaf and pollen reads (Steps 1–7).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">summary</span> <span class="pre">config.toml</span></code></p></td>
-<td><p>Summarizes the analysis outcome, validation results and number of calls in each confidence category.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">plot</span> <span class="pre">config.toml</span> <span class="pre">--view</span> <span class="pre">one-ruler</span> <span class="pre">-o</span> <span class="pre">map.png</span></code></p></td>
-<td><p>Generates a crossover map.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">export</span> <span class="pre">config.toml</span> <span class="pre">--table</span> <span class="pre">calls</span> <span class="pre">-o</span> <span class="pre">calls.tsv</span></code></p></td>
-<td><p>Exports the crossover calls as a tab-separated table.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The <code class="docutils literal notranslate"><span class="pre">run</span></code> command also supports partial execution. The options <code class="docutils literal notranslate"><span class="pre">--until</span> <span class="pre">assembly</span></code> and <code class="docutils literal notranslate"><span class="pre">--until</span> <span class="pre">leaf</span></code> are equivalent to running <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code>, respectively. If no pollen libraries are specified in the configuration, <code class="docutils literal notranslate"><span class="pre">run</span></code> stops after the leaf assessment.</p>
-<p>See <a class="reference internal" href="running.html"><span class="std std-doc">Running an analysis</span></a> for instructions on configuring and executing an analysis.</p>
-</section>
-<section id="steps-and-computational-stages">
-<h2>Steps and computational stages<a class="headerlink" href="#steps-and-computational-stages" title="Link to this heading">¶</a></h2>
-<section id="haplotype-assembly-and-assessment">
-<span id="1-haplotype-assembly-and-assessment"></span><h3>1. Haplotype assembly and assessment<a class="headerlink" href="#haplotype-assembly-and-assessment" title="Link to this heading">¶</a></h3>
-<p>Accurate detection of meiotic crossovers requires a reference that distinguishes the two homologous chromosome copies of the plant from which pollen was collected. Errors in these assemblies, particularly misjoins between sequences of different parental origin, could otherwise be mistaken for recombination.</p>
-<p>Distortopia3 constructs the two haplotypes from leaf sequencing reads and parental reference genomes, or accepts haplotype assemblies supplied by the user. It then assesses the assemblies for potential misjoins.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">intake</span></code></p></td>
-<td><p>Registers the sequencing reads associated with each library. When executing <code class="docutils literal notranslate"><span class="pre">run</span></code>, this includes the pollen libraries.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-assembly</span></code></p></td>
-<td><p>Assembles the leaf reads or processes a supplied primary assembly, assigning contigs to their parental origins. This stage is skipped when two haplotype assemblies are supplied directly.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wrong-join</span></code></p></td>
-<td><p>Investigates potential assembly misjoins at positions where parental ancestry changes within a contig. Confirmed misjoins are split only when <code class="docutils literal notranslate"><span class="pre">repair_joins</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-<p>When Distortopia3 constructs the haplotypes, assembly assessment also requires the <code class="docutils literal notranslate"><span class="pre">reference</span></code> and <code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code> stages described below. Their outputs are subsequently reused during marker identification.</p>
-<p>See <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html"><span class="std std-doc">Haplotype assemblies and misjoins</span></a> for details.</p>
-</section>
-<section id="marker-identification-and-assessment">
-<span id="2-marker-identification-and-assessment"></span><h3>2. Marker identification and assessment<a class="headerlink" href="#marker-identification-and-assessment" title="Link to this heading">¶</a></h3>
-<p>Crossover detection depends on sequence differences that distinguish the plant’s two haplotypes. Distortopia3 identifies these differences and uses the leaf reads to assess whether sufficiently reliable markers are available across the genome.</p>
-<p>Two types of sequence evidence are used: single-nucleotide polymorphisms (SNPs) and haplotype-specific k-mers. The latter are short nucleotide sequences that occur in one haplotype but not the other.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reference</span></code></p></td>
-<td><p>Combines the two haplotype assemblies into a single reference and identifies regions with one-to-one correspondence between haplotypes.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code></p></td>
-<td><p>Aligns reads against the combined reference, allowing alignments to compete between haplotypes.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">split-diagnostic</span></code></p></td>
-<td><p>Quantifies reads with split alignments.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">word-index</span></code></p></td>
-<td><p>Constructs an index of haplotype-specific marker k-mers.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">word-scan</span></code></p></td>
-<td><p>Identifies occurrences of marker k-mers within sequencing reads.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code></p></td>
-<td><p>Assesses the abundance, reliability and genomic distribution of informative markers using leaf reads.</p></td>
-</tr>
-</tbody>
-</table>
-<p>This assessment can be completed before pollen sequencing. Plants with insufficient marker coverage may be unsuitable for reliable crossover detection.</p>
-<p>See <a class="reference internal" href="../method/markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> for details.</p>
-</section>
-<section id="extraction-of-read-level-evidence">
-<span id="3-extraction-of-read-level-evidence"></span><h3>3. Extraction of read-level evidence<a class="headerlink" href="#extraction-of-read-level-evidence" title="Link to this heading">¶</a></h3>
-<p>A pollen read spanning a meiotic crossover contains sequence inherited from both parental haplotypes. Distortopia3 identifies the SNPs and marker k-mers within each read and records the haplotype associated with each observation.</p>
-<p>Sequencing errors, alignment errors and chimeric molecules can also produce apparent changes in haplotype identity. To characterize these sources of error, Distortopia3 extracts equivalent evidence from segments of leaf reads, which cannot contain crossovers arising from the meioses sampled in the pollen libraries.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code></p></td>
-<td><p>Aligns pollen reads and leaf-read segments against the combined haplotype reference.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">split-diagnostic</span></code></p></td>
-<td><p>Quantifies split alignments in the pollen libraries.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-controls</span></code></p></td>
-<td><p>Generates segments of leaf reads with lengths representative of the pollen reads.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">word-scan</span></code></p></td>
-<td><p>Identifies marker k-mers within pollen reads and leaf-read segments.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">library-chimeras</span></code></p></td>
-<td><p>Identifies pollen libraries with unusually high frequencies of split molecules. This diagnostic does not enter the statistical model.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evidence</span></code></p></td>
-<td><p>Records SNP and marker k-mer observations for individual pollen reads and leaf-read segments, and performs the first <a class="reference internal" href="../method/validation-and-labels.html#leaf-based-assessments"><span class="std std-ref">leaf-based validation check</span></a>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code></p></td>
-<td><p>Characterizes the genomic distribution of markers detectable in leaf reads.</p></td>
-</tr>
-</tbody>
-</table>
-<p>See <a class="reference internal" href="../method/markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a> for details.</p>
-</section>
-<section id="generation-of-control-reads">
-<span id="4-generation-of-control-reads"></span><h3>4. Generation of control reads<a class="headerlink" href="#generation-of-control-reads" title="Link to this heading">¶</a></h3>
-<p>Distinguishing genuine crossovers from sequencing and library-preparation artifacts requires reads of known construction against which the statistical model can be calibrated and evaluated.</p>
-<p>Distortopia3 generates controls from the plant’s own sequencing reads. Synthetic recombinant reads contain introduced junctions between haplotypes at corresponding genomic positions, whereas synthetic chimeric reads contain junctions between unrelated genomic positions. Segments of leaf reads provide additional negative controls.</p>
-<p>Separate sets of controls are constructed for model calibration and validation. Although these sets may share source reads, their construction is performed independently.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">control-source-bam</span></code></p></td>
-<td><p>Sorts pollen-read alignments to facilitate the selection of source reads for control construction.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">control-generate</span></code></p></td>
-<td><p>Constructs synthetic recombinant and chimeric reads. Additional leaf-read segments are generated for validation.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">control-measure</span></code></p></td>
-<td><p>Extracts SNP and marker k-mer evidence from control reads using the same procedures applied to observed reads.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">control-index</span></code></p></td>
-<td><p>Records the control datasets and their locations for subsequent analysis stages.</p></td>
-</tr>
-</tbody>
-</table>
-<p>See <a class="reference internal" href="../method/control-reads.html"><span class="std std-doc">Control reads</span></a> for details.</p>
-</section>
-<section id="model-calibration">
-<span id="5-model-calibration"></span><h3>5. Model calibration<a class="headerlink" href="#model-calibration" title="Link to this heading">¶</a></h3>
-<p>SNPs and marker k-mers differ in their susceptibility to sequencing and alignment errors. Moreover, the reliability of individual markers can vary across the genome.</p>
-<p>Distortopia3 uses leaf reads, pollen reads and synthetic controls to estimate the error characteristics of both types of evidence. These estimates are used to calibrate the joint statistical model that subsequently evaluates individual pollen reads.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment-leaf-emissions</span></code></p></td>
-<td><p>Estimates site-specific SNP observation error rates from leaf reads.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alignment-channel-fit</span></code></p></td>
-<td><p>Fits a SNP-based model and refines SNP error estimates using pollen reads unlikely to contain crossovers.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">word-channel-fit</span></code></p></td>
-<td><p>Estimates marker k-mer error rates, performs the second and third <a class="reference internal" href="../method/validation-and-labels.html#leaf-based-assessments"><span class="std std-ref">leaf-based validation checks</span></a>, and fits a k-mer-based model.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pack-donor</span></code></p></td>
-<td><p>Combines SNP and marker k-mer evidence from the plant’s reads into the input tables required by the joint model.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack-control</span></code></p></td>
-<td><p>Prepares equivalent model input tables for a control dataset.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint-calibration</span></code></p></td>
-<td><p>Integrates marker error estimates, control-read measurements and library-specific chimera rates for joint model fitting.</p></td>
-</tr>
-</tbody>
-</table>
-<p>See <a class="reference internal" href="../method/model-and-fitting.html"><span class="std std-doc">The model and its fitting</span></a> for details.</p>
-</section>
-<section id="model-fitting-and-crossover-detection">
-<span id="6-model-fitting-and-crossover-detection"></span><h3>6. Model fitting and crossover detection<a class="headerlink" href="#model-fitting-and-crossover-detection" title="Link to this heading">¶</a></h3>
-<p>Distortopia3 fits a joint statistical model that integrates SNP and marker k-mer evidence. Rather than interpreting every observed change in haplotype identity as a crossover, the model evaluates the relative support for alternative explanations of the sequence observations within each read.</p>
-<p>The model also estimates how uncertainty in its fitted parameters affects the probabilities assigned to individual crossover calls.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native-joint-fit</span></code></p></td>
-<td><p>Fits the joint model to leaf and subsequently pollen reads. Evaluates pollen reads containing at least two markers associated with each haplotype and estimates the probabilities of alternative explanations.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">native-parameter-bands</span></code></p></td>
-<td><p>Quantifies the sensitivity of individual call probabilities to uncertainty in the fitted model parameters.</p></td>
-</tr>
-</tbody>
-</table>
-<p>See <a class="reference internal" href="../method/probabilities-and-uncertainty.html"><span class="std std-doc">Probabilities and uncertainty</span></a> for details.</p>
-</section>
-<section id="validation-and-reporting">
-<span id="7-validation-and-reporting"></span><h3>7. Validation and reporting<a class="headerlink" href="#validation-and-reporting" title="Link to this heading">¶</a></h3>
-<p>A high estimated probability of recombination does not, by itself, establish that a crossover call is reliable. Distortopia3 evaluates the fitted model against control reads of known construction to assess its ability to distinguish crossovers from chimeras and other sources of misleading sequence evidence.</p>
-<p>Validation occurs in two phases: a preliminary assessment and a final assessment using reserved controls. The preliminary assessment must pass before the analysis proceeds to the final assessment. The results of the final assessment determine which confidence labels can be assigned to crossover calls.</p>
-<table class="stage-table docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Stage</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">donor-rehearsal</span></code></p></td>
-<td><p>Performs the preliminary validation assessment. If this assessment fails, crossover calls are not published.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-model-comparison</span></code></p></td>
-<td><p>Compares the number of chimeras estimated by the fitted model with the library-specific chimera rates.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">join-accounting</span></code></p></td>
-<td><p>Tracks synthetic chimeras through the successive stages of crossover detection and classification.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sealed-control-index</span></code></p></td>
-<td><p>Measures the reserved control dataset after the preliminary validation assessment has passed.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">donor-judgement</span></code></p></td>
-<td><p>Performs the final validation assessment and determines which confidence labels are supported.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validated-catalogue</span></code></p></td>
-<td><p>Publishes the crossover catalogue, including estimated probabilities, confidence labels and breakpoint positions.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">held-out-scores</span></code></p></td>
-<td><p>Records model scores for the controls used in both validation assessments.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code></p></td>
-<td><p>Evaluates agreement between estimated probabilities and observed outcomes among control reads.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-rate-sensitivity</span></code></p></td>
-<td><p>Evaluates how alternative chimera rates would affect the classification of crossover calls.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">donor-maps</span></code></p></td>
-<td><p>Generates chromosome-level crossover maps.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map-recovery</span></code></p></td>
-<td><p>Characterizes the recovery of synthetic crossovers across the genome and incorporates this information into the maps.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">molecule-flow</span></code></p></td>
-<td><p>Summarizes the number of reads retained at successive stages of the analysis.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The <code class="docutils literal notranslate"><span class="pre">held-out-scores</span></code>, <code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code> and <code class="docutils literal notranslate"><span class="pre">chimera-rate-sensitivity</span></code> stages provide additional diagnostic information without modifying the published calls.</p>
-<p>See <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">Validation and labels</span></a> and <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">Rates and maps</span></a> for details.</p>
-<p>After publishing the results, Distortopia3 applies the configured storage policy to intermediate files. See <a class="reference internal" href="storage.html"><span class="std std-doc">Managing results and disk space</span></a>.</p>
-</section>
-</section>
-<section id="conditions-that-prevent-an-analysis-from-proceeding">
-<h2>Conditions that prevent an analysis from proceeding<a class="headerlink" href="#conditions-that-prevent-an-analysis-from-proceeding" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 performs several assessments throughout the pipeline to determine whether the data support reliable crossover detection. If the requirements of an assessment are not met, the analysis stops rather than proceeding with potentially unreliable results.</p>
-<p>These outcomes are distinct from technical failures. The command terminates normally, and the reason for stopping is available through <code class="docutils literal notranslate"><span class="pre">summary</span></code> and the corresponding assessment report.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="the-pipeline">
+<span id="the-analysis-pipeline"></span><h1>The analysis pipeline<a class="headerlink" href="#the-pipeline" title="Link to this heading">¶</a></h1>
+<p>Distortopia3 prepares a reference for one pollen donor, measures changes in ancestry along individual molecules, and tests whether those changes can be distinguished from technical artifacts. The commands below stop at different points in that analysis. <a class="reference internal" href="running.html"><span class="std std-doc">Run your own plant</span></a> gives the input files and configuration for each starting point.</p>
+<p><img alt="The assemble command prepares the reference, check-leaf adds marker assessment, and run follows the remaining evidence, calibration, scoring, validation and mapping stages." src="../_images/pipeline.svg" /></p>
+<section id="the-commands">
+<span id="analysis-commands"></span><h2>Analysis commands<a class="headerlink" href="#the-commands" title="Link to this heading">¶</a></h2>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Step</p></th>
-<th class="head"><p>Reason for stopping</p></th>
-<th class="head"><p>Report or result</p></th>
+<tr class="row-odd"><th class="head"><p>Available data</p></th>
+<th class="head"><p>Command</p></th>
+<th class="head"><p>Result</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>1</p></td>
-<td><p>Contigs cannot be assigned to both parental haplotypes.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">assembly-report</span></code></p></td>
+<tr class="row-even"><td><p>Donor leaf reads and reference inputs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">assemble</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>Prepared or supplied haplotypes and an assembly assessment, including the status of the misjoin check.</p></td>
 </tr>
-<tr class="row-odd"><td><p>1</p></td>
-<td><p>A requested assembly misjoin repair fails.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">wrong-join</span></code></p></td>
+<tr class="row-odd"><td><p>The same leaf inputs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check-leaf</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>The assembly assessment plus marker counts, leaf reliability measurements and available chromosome coverage.</p></td>
 </tr>
-<tr class="row-even"><td><p>2</p></td>
-<td><p>Insufficient usable haplotype-specific markers.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code> assessment</p></td>
-</tr>
-<tr class="row-odd"><td><p>3</p></td>
-<td><p>The first leaf-based check fails, markers are unsuitable, or chromosome positions are unavailable.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">donor-report</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>5</p></td>
-<td><p>Marker k-mer calibration fails, or the second or third leaf-based check fails.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">word-prerequisite-report</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>7</p></td>
-<td><p>The preliminary validation assessment fails.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">rehearsal-report</span></code></p></td>
+<tr class="row-even"><td><p>Matched leaf and pollen reads</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">config.toml</span></code></p></td>
+<td><p>A catalogue and maps when the analysis reaches publication, or a report identifying the scientific stopping point.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Failure of the final validation assessment does not prevent publication of the crossover catalogue. Instead, Distortopia3 withholds the confidence labels that are not supported by the validation results.</p>
+<p>You can go straight to the command for the data you have. Each command runs its prerequisites and reuses eligible saved results. The alternatives <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">config.toml</span> <span class="pre">--until</span> <span class="pre">assembly</span></code> and <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">run</span> <span class="pre">config.toml</span> <span class="pre">--until</span> <span class="pre">leaf</span></code> reach the same stopping points as <code class="docutils literal notranslate"><span class="pre">assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code>. A full run requires a pollen library.</p>
+<p>Before starting, <code class="docutils literal notranslate"><span class="pre">check</span></code> examines your inputs and tools and <code class="docutils literal notranslate"><span class="pre">plan</span></code> previews the required work. During a run, <code class="docutils literal notranslate"><span class="pre">status</span></code> identifies the active and completed stages. Afterwards, <code class="docutils literal notranslate"><span class="pre">summary</span></code> reports the outcome for the selected plant.</p>
 </section>
-<section id="parallel-execution">
-<h2>Parallel execution<a class="headerlink" href="#parallel-execution" title="Link to this heading">¶</a></h2>
-<p>Although the pipeline is described as a sequence of seven steps, some computational stages do not depend on the completion of preceding steps.</p>
-<p>On Linux systems with multiple CPUs, Distortopia3 executes independent stages concurrently to reduce total analysis time. Pollen-read registration and alignment can overlap with the leaf-based assessments, calibration controls can be generated while the SNP and k-mer models are fitted, and validation controls can be constructed during joint model fitting.</p>
-<p>Concurrent execution does not change the analytical results.</p>
-<p>See <a class="reference internal" href="running.html#concurrent-execution-of-pipeline-stages"><span class="std std-ref">Concurrent execution of pipeline stages</span></a> for details of stage dependencies and parallel scheduling.</p>
+<section id="the-steps-and-their-stages">
+<span id="steps-and-computational-stages"></span><h2>Steps and computational stages<a class="headerlink" href="#the-steps-and-their-stages" title="Link to this heading">¶</a></h2>
+<p>A <strong>stage</strong> produces a saved result that another stage can use. For example, the leaf alignment supplies both the assembly check and the marker assessment. The stage names below match the current result folders and the output of <code class="docutils literal notranslate"><span class="pre">plan</span></code> and <code class="docutils literal notranslate"><span class="pre">status</span></code> for schema 3. The <a class="reference internal" href="../developer/architecture.html"><span class="std std-doc">package architecture</span></a> identifies the modules that perform these calculations.</p>
+<section id="build-the-haplotypes">
+<span id="haplotype-assembly-and-assessment"></span><span id="1-haplotype-assembly-and-assessment"></span><h3>1. Haplotype assembly and assessment<a class="headerlink" href="#build-the-haplotypes" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">intake</span></code> registers each library’s molecules. Starting from leaf reads or a primary assembly, <code class="docutils literal notranslate"><span class="pre">leaf-assembly</span></code> assigns contigs to the two parental haplotypes. Supplying both haplotypes bypasses this stage. Where the original assembly evidence is available, <code class="docutils literal notranslate"><span class="pre">wrong-join</span></code> tests apparent changes of ancestry within contigs against leaf alignments. Confirmed misjoins are split only when repair is requested and the control tests support it. This check can require the reference and leaf mapping from step 2. <a class="reference internal" href="../method/haplotypes-and-assembly-checks.html"><span class="std std-doc">Assembly and misjoin assessment</span></a></p>
 </section>
-<section id="starting-from-existing-results">
-<h2>Starting from existing results<a class="headerlink" href="#starting-from-existing-results" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 also supports analyses that begin with previously generated read-evidence tables or crossover catalogues rather than raw sequencing reads. These workflows bypass the stages associated with haplotype assembly, marker identification and evidence extraction.</p>
+<section id="choose-markers">
+<span id="marker-identification-and-assessment"></span><span id="2-marker-identification-and-assessment"></span><h3>2. Marker identification and assessment<a class="headerlink" href="#choose-markers" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">reference</span></code> aligns the two haplotypes to find corresponding sequence and builds the combined reference used by <code class="docutils literal notranslate"><span class="pre">competitive-mapping</span></code>. A leaf read can now be aligned against both copies. The <code class="docutils literal notranslate"><span class="pre">split-diagnostic</span></code> stage records reads whose segments align in different places.</p>
+<p><code class="docutils literal notranslate"><span class="pre">marker-index</span></code> builds the catalogue of haplotype-specific k-mers and <code class="docutils literal notranslate"><span class="pre">marker-scan</span></code> finds them in the reads. <code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code> reports where those markers occur and where leaf reads cover them often enough to assess their reliability. This is the stopping point for <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code>. <a class="reference internal" href="../method/markers-and-read-evidence.html"><span class="std std-doc">Markers and read evidence</span></a></p>
+</section>
+<section id="record-the-evidence">
+<span id="extraction-of-read-level-evidence"></span><span id="3-extraction-of-read-level-evidence"></span><h3>3. Extraction of read-level evidence<a class="headerlink" href="#record-the-evidence" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">leaf-controls</span></code> cuts leaf molecules to lengths sampled from the pollen libraries. The pipeline maps and scans both the pollen molecules and leaf segments. For each molecule, <code class="docutils literal notranslate"><span class="pre">evidence</span></code> records observations from SNP alignments and marker k-mers. The first <a class="reference internal" href="../method/validation-and-labels.html#leaf-based-assessments"><span class="std std-ref">leaf-based assessment</span></a> tests how often a strict SNP rule finds an apparent switch in leaf DNA.</p>
+<p><code class="docutils literal notranslate"><span class="pre">marker-visibility</span></code> records where markers can be assessed from leaf reads. <code class="docutils literal notranslate"><span class="pre">library-chimeras</span></code> compares split-alignment patterns between libraries as a diagnostic. The model estimates each library’s chimera rate separately during calibration.</p>
+</section>
+<section id="make-control-reads">
+<span id="generation-of-control-reads"></span><span id="4-generation-of-control-reads"></span><h3>4. Generation of control reads<a class="headerlink" href="#make-control-reads" title="Link to this heading">¶</a></h3>
+<p>The software constructs reads whose introduced junctions are known. A synthetic recombinant joins opposite haplotypes at corresponding positions. Artificial joins and leaf pieces test different sources of false crossover evidence. The program constructs separate families for training and validation. Preliminary validation also reuses calibration leaf controls, and different constructed reads can share a source molecule. <a class="reference internal" href="../method/control-reads.html"><span class="std std-doc">Control construction and source sharing</span></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">control-source-bam</span></code> prepares alignments for selecting source fragments, <code class="docutils literal notranslate"><span class="pre">control-generate</span></code> makes each control family, and <code class="docutils literal notranslate"><span class="pre">control-measure</span></code> extracts the same evidence as for the observed reads. <code class="docutils literal notranslate"><span class="pre">control-index</span></code> records the resulting sets and measurements.</p>
+</section>
+<section id="calibrate-the-model">
+<span id="model-calibration"></span><span id="5-model-calibration"></span><h3>5. Model calibration<a class="headerlink" href="#calibrate-the-model" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">alignment-leaf-emissions</span></code> estimates SNP observation errors from leaf reads. <code class="docutils literal notranslate"><span class="pre">alignment-channel-fit</span></code> fits the SNP-only model and refines the error estimates with pollen reads unlikely to contain a crossover. <code class="docutils literal notranslate"><span class="pre">marker-channel-fit</span></code> estimates k-mer errors and tests the k-mer model on leaf controls.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pack-donor</span></code> and <code class="docutils literal notranslate"><span class="pre">pack-control</span></code> put both sources of evidence into tables, one marker stream per molecule. <code class="docutils literal notranslate"><span class="pre">joint-calibration</span></code> supplies the joint model with estimates of marker errors, placement evidence, channel failures and library-specific chimera rates. <a class="reference internal" href="../method/model-and-fitting.html"><span class="std std-doc">Model calibration and fitting</span></a></p>
+</section>
+<section id="score-each-read">
+<span id="model-fitting-and-crossover-detection"></span><span id="6-model-fitting-and-crossover-detection"></span><h3>6. Model fitting and crossover detection<a class="headerlink" href="#score-each-read" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">joint-fit</span></code> fits the leaf parameters and then the pollen parameters. For pollen reads with at least two markers from each haplotype, it estimates how probable a crossover is given the observed evidence and competing explanations. <code class="docutils literal notranslate"><span class="pre">joint-parameter-bands</span></code> rescores eligible reads across draws of the fitted parameters to measure how much their probabilities vary. <a class="reference internal" href="../method/probabilities-and-uncertainty.html"><span class="std std-doc">Probabilities and uncertainty</span></a></p>
+</section>
+<section id="test-then-map">
+<span id="validation-and-reporting"></span><span id="7-validation-and-reporting"></span><h3>7. Validation and reporting<a class="headerlink" href="#test-then-map" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">donor-rehearsal</span></code> tests the fitted model on preliminary controls. A pass allows <code class="docutils literal notranslate"><span class="pre">sealed-control-index</span></code> to measure the final controls. <code class="docutils literal notranslate"><span class="pre">donor-judgement</span></code> determines which confidence labels those controls support, and <code class="docutils literal notranslate"><span class="pre">validated-catalogue</span></code> publishes the scores, labels and breakpoint positions. A high probability can accompany a withheld label. <a class="reference internal" href="../method/validation-and-labels.html"><span class="std std-doc">Validation and confidence labels</span></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">donor-maps</span></code> displays the calls on chromosome coordinates. <code class="docutils literal notranslate"><span class="pre">map-recovery</span></code> reports the fraction of planted crossovers detected in each of three sequence classes. Each window carries those same class-level measurements. Window rates use their own probability sums and exposure. <a class="reference internal" href="../method/rates-and-maps.html"><span class="std std-doc">Recombination rates and maps</span></a></p>
+<p>These diagnostics record the recovery of controls and the fate of the original molecules.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Measurement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-model-comparison</span></code>, <code class="docutils literal notranslate"><span class="pre">join-accounting</span></code></p></td>
+<td><p>Compare fitted and library-based chimera counts, and trace synthetic joins through the filters.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">held-out-scores</span></code>, <code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code></p></td>
+<td><p>Retain control scores and compare their probabilities with the known control classes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chimera-rate-sensitivity</span></code></p></td>
+<td><p>Recalculate support at other assumed chimera rates. The published labels retain the original fit.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">molecule-flow</span></code></p></td>
+<td><p>Count the molecules represented at successive stages, from registration through reporting.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Once a full run publishes a result for the plant, it applies the configured <a class="reference internal" href="storage.html"><span class="std std-doc">storage policy</span></a>.</p>
+</section>
+</section>
+<section id="where-a-run-can-stop">
+<span id="conditions-that-prevent-an-analysis-from-proceeding"></span><h2>Conditions that prevent an analysis from proceeding<a class="headerlink" href="#where-a-run-can-stop" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Available report</p></th>
+<th class="head"><p>Why the analysis stopped</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">assembly-report</span></code></p></td>
+<td><p>Contigs could not be assigned to both parental haplotypes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wrong-join</span></code></p></td>
+<td><p>A requested repair could not be made under the assembly checks.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code></p></td>
+<td><p>The leaf data did not support a usable marker catalogue.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">donor-report</span></code></p></td>
+<td><p>The first leaf test failed, markers were unsuitable, or chromosome placement inputs were missing.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">marker-prerequisite-report</span></code></p></td>
+<td><p>K-mer calibration or a later leaf-based assessment failed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rehearsal-report</span></code></p></td>
+<td><p>Preliminary validation failed. The run ends before catalogue publication.</p></td>
+</tr>
+</tbody>
+</table>
+<p>These scientific outcomes appear in <code class="docutils literal notranslate"><span class="pre">summary</span></code> even when the command exits successfully. A failed technical operation returns a nonzero exit status. Failure of the <strong>final</strong> validation tests withholds the unsupported confidence labels from the published catalogue.</p>
+</section>
+<section id="work-done-at-the-same-time">
+<span id="parallel-execution"></span><h2>Parallel execution<a class="headerlink" href="#work-done-at-the-same-time" title="Link to this heading">¶</a></h2>
+<p>The seven steps describe which results a calculation needs. Actual timing can overlap. For example, pollen alignment can run alongside leaf assessment, and some control sets can be generated while the models are being fitted. The <a class="reference internal" href="../reference/run-costs.html#parts-that-run-at-the-same-time"><span class="std std-ref">timing reference</span></a> explains how to read overlapping stages.</p>
+</section>
+<section id="other-starting-points">
+<span id="starting-from-existing-results"></span><h2>Starting from existing results<a class="headerlink" href="#other-starting-points" title="Link to this heading">¶</a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Starting point</p></th>
-<th class="head"><p>Configuration</p></th>
-<th class="head"><p>Stages</p></th>
+<th class="head"><p>Configuration and stages</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Calibrated read tables</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">read-model-format</span></code> (if required), <code class="docutils literal notranslate"><span class="pre">fit-evidence</span></code> or <code class="docutils literal notranslate"><span class="pre">score-evidence</span></code>, <code class="docutils literal notranslate"><span class="pre">parameter-bands</span></code>, <code class="docutils literal notranslate"><span class="pre">model-report</span></code></p></td>
+<tr class="row-even"><td><p>Compatible existing read alignments</p></td>
+<td><p>Declare <code class="docutils literal notranslate"><span class="pre">[[alignment_imports]]</span></code> within an analysis from reads. The importer verifies the mapping settings, reference and read identities before reusing the alignments.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Existing crossover catalogue</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">read-table-format</span></code> (if required), <code class="docutils literal notranslate"><span class="pre">import-results</span></code>, <code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code> (when control receipts are supplied), <code class="docutils literal notranslate"><span class="pre">map-recovery</span></code></p></td>
+<tr class="row-odd"><td><p>Calibrated read tables</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[[model_imports]]</span></code> supplies the pollen table and calibration inputs. Give a leaf table to estimate a new fit (<code class="docutils literal notranslate"><span class="pre">fit-evidence</span></code>) or a saved point fit to score reads (<code class="docutils literal notranslate"><span class="pre">score-evidence</span></code>). <code class="docutils literal notranslate"><span class="pre">read-model-format</span></code> converts older inputs when needed. <code class="docutils literal notranslate"><span class="pre">parameter-bands</span></code> uses the available fit precision, and <code class="docutils literal notranslate"><span class="pre">model-report</span></code> records the results.</p></td>
+</tr>
+<tr class="row-even"><td><p>Completed catalogue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[[result_imports]]</span></code> supplies the catalogue and any reporting tables or portable bundle. <code class="docutils literal notranslate"><span class="pre">read-table-format</span></code> converts older tables when needed. <code class="docutils literal notranslate"><span class="pre">import-results</span></code> makes the saved calls available for queries, <code class="docutils literal notranslate"><span class="pre">probability-reliability</span></code> uses supplied control receipts, and <code class="docutils literal notranslate"><span class="pre">map-recovery</span></code> reports the recovery information available.</p></td>
 </tr>
 </tbody>
 </table>
-<p>The <code class="docutils literal notranslate"><span class="pre">refit-panel</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-baseline</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-replicate</span></code> and <code class="docutils literal notranslate"><span class="pre">refit-comparison</span></code> stages are specific to the <a class="reference internal" href="../developer/uncertainty.html"><span class="std std-doc">uncertainty benchmark</span></a> and are not executed as part of a standard <code class="docutils literal notranslate"><span class="pre">run</span></code>.</p>
+<p>The <a class="reference internal" href="../reference/configuration.html#imported-alignments-models-and-results"><span class="std std-ref">configuration reference</span></a> gives the fields for each entry point. The <a class="reference internal" href="../developer/uncertainty.html"><span class="std std-doc">source-molecule refit benchmark</span></a> runs separately and uses <code class="docutils literal notranslate"><span class="pre">refit-panel</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-baseline</span></code>, <code class="docutils literal notranslate"><span class="pre">refit-replicate</span></code> and <code class="docutils literal notranslate"><span class="pre">refit-comparison</span></code>.</p>
+<p>Earlier schemas report <code class="docutils literal notranslate"><span class="pre">word-index</span></code>, <code class="docutils literal notranslate"><span class="pre">word-scan</span></code>, <code class="docutils literal notranslate"><span class="pre">word-channel-fit</span></code> and <code class="docutils literal notranslate"><span class="pre">word-prerequisite-report</span></code> where schema 3 reports <code class="docutils literal notranslate"><span class="pre">marker-index</span></code>, <code class="docutils literal notranslate"><span class="pre">marker-scan</span></code>, <code class="docutils literal notranslate"><span class="pre">marker-channel-fit</span></code> and <code class="docutils literal notranslate"><span class="pre">marker-prerequisite-report</span></code>. Likewise, <code class="docutils literal notranslate"><span class="pre">native-joint-fit</span></code> and <code class="docutils literal notranslate"><span class="pre">native-parameter-bands</span></code> are the earlier names for <code class="docutils literal notranslate"><span class="pre">joint-fit</span></code> and <code class="docutils literal notranslate"><span class="pre">joint-parameter-bands</span></code>. <a class="reference internal" href="../reference/earlier-versions.html"><span class="std std-doc">Earlier configuration and result formats</span></a></p>
 </section>
 </section>
 
@@ -413,8 +229,8 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="index.html"><span>Previous</span>Run an analysis</a>
-      <a class="next" href="tutorial.html"><span>Next</span>Running the synthetic examples</a>
+      <a class="previous" href="tutorial.html"><span>Previous</span>Running the synthetic examples</a>
+      <a class="next" href="storage.html"><span>Next</span>Managing results and disk space</a>
     </nav>
     
   </main>
@@ -423,20 +239,20 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">The analysis pipeline</a><ul>
-<li><a class="reference internal" href="#analysis-commands">Analysis commands</a></li>
-<li><a class="reference internal" href="#steps-and-computational-stages">Steps and computational stages</a><ul>
-<li><a class="reference internal" href="#haplotype-assembly-and-assessment">1. Haplotype assembly and assessment</a></li>
-<li><a class="reference internal" href="#marker-identification-and-assessment">2. Marker identification and assessment</a></li>
-<li><a class="reference internal" href="#extraction-of-read-level-evidence">3. Extraction of read-level evidence</a></li>
-<li><a class="reference internal" href="#generation-of-control-reads">4. Generation of control reads</a></li>
-<li><a class="reference internal" href="#model-calibration">5. Model calibration</a></li>
-<li><a class="reference internal" href="#model-fitting-and-crossover-detection">6. Model fitting and crossover detection</a></li>
-<li><a class="reference internal" href="#validation-and-reporting">7. Validation and reporting</a></li>
+<li><a class="reference internal" href="#the-commands">Analysis commands</a></li>
+<li><a class="reference internal" href="#the-steps-and-their-stages">Steps and computational stages</a><ul>
+<li><a class="reference internal" href="#build-the-haplotypes">1. Haplotype assembly and assessment</a></li>
+<li><a class="reference internal" href="#choose-markers">2. Marker identification and assessment</a></li>
+<li><a class="reference internal" href="#record-the-evidence">3. Extraction of read-level evidence</a></li>
+<li><a class="reference internal" href="#make-control-reads">4. Generation of control reads</a></li>
+<li><a class="reference internal" href="#calibrate-the-model">5. Model calibration</a></li>
+<li><a class="reference internal" href="#score-each-read">6. Model fitting and crossover detection</a></li>
+<li><a class="reference internal" href="#test-then-map">7. Validation and reporting</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#conditions-that-prevent-an-analysis-from-proceeding">Conditions that prevent an analysis from proceeding</a></li>
-<li><a class="reference internal" href="#parallel-execution">Parallel execution</a></li>
-<li><a class="reference internal" href="#starting-from-existing-results">Starting from existing results</a></li>
+<li><a class="reference internal" href="#where-a-run-can-stop">Conditions that prevent an analysis from proceeding</a></li>
+<li><a class="reference internal" href="#work-done-at-the-same-time">Parallel execution</a></li>
+<li><a class="reference internal" href="#other-starting-points">Starting from existing results</a></li>
 </ul>
 </li>
 </ul>
@@ -444,6 +260,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

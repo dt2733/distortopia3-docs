@@ -9,34 +9,34 @@
     <title>Managing results and disk space &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="How it works" href="../walkthrough/index.html" />
-    <link rel="prev" title="Running an analysis" href="running.html" /> 
+    <link rel="prev" title="The analysis pipeline" href="stages.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
     <a class="home" href="../index.html">Overview</a>
     <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Run an analysis</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="stages.html">The pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
 <li class="toctree-l2"><a class="reference internal" href="running.html">Run your own plant</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Saved results and disk space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial.html">Try the examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stages.html">The analysis pipeline</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Managing results and disk space</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../walkthrough/index.html">How it works</a></li>
@@ -47,105 +47,81 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Managing results and disk space</a><ul>
+<li><a class="reference internal" href="#what-happens-after-a-run">Default storage policy</a><ul>
+<li><a class="reference internal" href="#superseded-results">Superseded results</a></li>
+<li><a class="reference internal" href="#incomplete-analyses">Incomplete analyses</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#preparing-for-an-analysis">Preparing for an analysis</a><ul>
+<li><a class="reference internal" href="#disk-space-requirements">Disk space requirements</a></li>
+<li><a class="reference internal" href="#compression-tools">Compression tools</a></li>
+<li><a class="reference internal" href="#keeping-everything">Retaining intermediate files</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#where-results-are-saved">Where results are stored</a></li>
+<li><a class="reference internal" href="#running-an-analysis-again">Rerunning an analysis</a></li>
+<li><a class="reference internal" href="#seeing-what-is-saved">Examining stored results</a></li>
+<li><a class="reference internal" href="#doing-it-by-hand">Managing storage manually</a></li>
+<li><a class="reference internal" href="#using-another-drive">Storing results on additional drives</a><ul>
+<li><a class="reference internal" href="#moving-existing-results">Moving existing results</a></li>
+<li><a class="reference internal" href="#unavailable-drives">Unavailable drives</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#keeping-your-own-copies">Maintaining independent copies</a></li>
+<li><a class="reference internal" href="#customizing-result-retention">Customizing result retention</a></li>
+<li><a class="reference internal" href="#checking-that-nothing-is-missing">Verifying stored results</a><ul>
+<li><a class="reference internal" href="#storage-management-failures">Storage management failures</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
-  <section class="tex2jax_ignore mathjax_ignore" id="managing-results-and-disk-space">
-<h1>Managing results and disk space<a class="headerlink" href="#managing-results-and-disk-space" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 saves the output of each analysis stage so that subsequent runs can reuse existing results rather than repeat expensive computations. When the inputs, configuration and relevant program code remain unchanged, the corresponding stage does not need to run again.</p>
-<p>Intermediate results, particularly read alignments and supporting evidence, can occupy hundreds of gigabytes per plant. By default, Distortopia3 reduces storage requirements after completing each plant’s analysis by compressing files, removing intermediate files that can be regenerated, and deleting outdated versions of results.</p>
-<p><strong>Distortopia3 never modifies, moves or deletes your original input files.</strong></p>
-<p>You can customize which results are retained, disable automatic storage management, or use additional drives to store large files. The <a class="reference internal" href="../reference/storage.html"><span class="std std-doc">storage reference</span></a> provides a complete description of the available settings and commands.</p>
-<section id="where-results-are-stored">
-<h2>Where results are stored<a class="headerlink" href="#where-results-are-stored" title="Link to this heading">¶</a></h2>
-<p>By default, Distortopia3 uses five directories located alongside the configuration file. Alternative locations can be specified in the <code class="docutils literal notranslate"><span class="pre">[storage]</span></code> section of the configuration.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="saved-results-and-disk-space">
+<span id="managing-results-and-disk-space"></span><h1>Managing results and disk space<a class="headerlink" href="#saved-results-and-disk-space" title="Link to this heading">¶</a></h1>
+<p><strong>By default, a full run compresses or deletes some of its own files after publishing each plant’s result.</strong> Original input files stay where you supplied them. Allow space for uncompressed alignments and read evidence until publication. These files can occupy hundreds of gigabytes for one plant.</p>
+<section id="what-happens-after-a-run">
+<span id="default-storage-policy"></span><h2>Default storage policy<a class="headerlink" href="#what-happens-after-a-run" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">check</span> <span class="pre">config.toml</span></code> and look at <code class="docutils literal notranslate"><span class="pre">storage_policy</span></code> before your first run. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command also prints the policy at startup.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Directory</p></th>
-<th class="head"><p>Contents</p></th>
+<tr class="row-odd"><th class="head"><p>After publication</p></th>
+<th class="head"><p>Files affected</p></th>
+<th class="head"><p>How to use them again</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">raw</span></code></p></td>
-<td><p>Original input files, if stored here. Distortopia3 accesses these files in read-only mode.</p></td>
+<tr class="row-even"><td><p>Keep</p></td>
+<td><p>Current references, read lists, fitted models and final outputs</p></td>
+<td><p>Read them in place.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">work</span></code></p></td>
-<td><p>Records of completed stages, references to current results, execution locks, logs and timing information. <strong>Do not delete this directory.</strong></p></td>
+<tr class="row-odd"><td><p>Archive</p></td>
+<td><p>Alignments, read evidence, generated controls and control measurements</p></td>
+<td><p>The software restores files when it needs their contents.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evidence</span></code></p></td>
-<td><p>Intermediate analysis results, including alignments, marker hits, control reads, fitted models and scores.</p></td>
+<tr class="row-even"><td><p>Remove</p></td>
+<td><p>Read copies made during registration, sorted pollen alignments and cut leaf segments</p></td>
+<td><p>A run can rebuild them from their recorded inputs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results</span></code></p></td>
-<td><p>Analysis catalogues, summaries and final results.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reports</span></code></p></td>
-<td><p>Maps and exported tables.</p></td>
-</tr>
-</tbody>
-</table>
-<p>Outputs are organized by analysis, plant and analysis stage. For example, the competitive mapping results for a pollen library are stored under:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>evidence/distortopia3/&lt;analysis&gt;/&lt;plant&gt;/competitive-mapping/pollen/&lt;library&gt;/
-</pre></div>
-</div>
-<p>Each saved result has an identifier consisting of its plant, stage and label. Storage commands use these identifiers to locate individual results, regardless of where their files are physically stored.</p>
-<p>For example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>plant1/competitive-mapping/pollen/pollen-lib1
-</pre></div>
-</div>
-<p>When an analysis finishes, Distortopia3 also places copies of the final outputs in:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>results/distortopia3/&lt;analysis&gt;/&lt;plant&gt;/results/
-</pre></div>
-</div>
-<p>These include the calls table, maps, report, summary and catalogue database. You can open, copy or edit these files without affecting the underlying saved results.</p>
-</section>
-<section id="default-storage-policy">
-<h2>Default storage policy<a class="headerlink" href="#default-storage-policy" title="Link to this heading">¶</a></h2>
-<p>Distortopia3 applies its storage policy after publishing the results for each plant, before proceeding to the next plant. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command displays the active policy at startup, and <code class="docutils literal notranslate"><span class="pre">check</span></code> reports it under <code class="docutils literal notranslate"><span class="pre">storage_policy</span></code>.</p>
-<p>The default policy balances disk usage against the computational cost of reproducing intermediate results. Final outputs and fitted models are retained, large intermediate results are compressed, and selected files that can be regenerated are removed.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>File category</p></th>
-<th class="head"><p>Default action</p></th>
-<th class="head"><p>Recovery</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Read copies created during registration</p></td>
-<td><p>Delete copies; retain read lists</p></td>
-<td><p>Regenerate when required</p></td>
-</tr>
-<tr class="row-odd"><td><p>Sorted pollen alignments and segmented leaf reads</p></td>
-<td><p>Delete</p></td>
-<td><p>Recompute when required</p></td>
-</tr>
-<tr class="row-even"><td><p>Superseded results</p></td>
-<td><p>Delete, with exceptions described below</p></td>
-<td><p>Reproduce using the original analysis conditions</p></td>
-</tr>
-<tr class="row-odd"><td><p>Read alignments</p></td>
-<td><p>Compress to CRAM</p></td>
-<td><p>Restore when required</p></td>
-</tr>
-<tr class="row-even"><td><p>Read evidence, generated control reads and associated measurements</p></td>
-<td><p>Compress</p></td>
-<td><p>Restore when required</p></td>
-</tr>
-<tr class="row-odd"><td><p>Final outputs, fitted models, references and read lists</p></td>
-<td><p>Retain</p></td>
-<td><p>Immediately available</p></td>
-</tr>
-<tr class="row-even"><td><p>Original input files</p></td>
-<td><p>Leave unchanged</p></td>
-<td><p>Immediately available</p></td>
+<tr class="row-odd"><td><p>Remove superseded results</p></td>
+<td><p>Earlier versions replaced by a newer result for the same plant, stage and label</p></td>
+<td><p>Reproducing the old result requires the original inputs, configuration and producing code. Final outputs, fitted models and read lists are protected.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Files smaller than 1 MB are not compressed.</p>
+<p>Only files of at least 1 MiB are candidates for compression. A superseded reference stays available while a CRAM archive needs it for restoration. See <a class="reference internal" href="../reference/storage.html#storage-lifecycle-kinds"><span class="std std-ref">storage settings by file category</span></a>.</p>
 <section id="superseded-results">
 <h3>Superseded results<a class="headerlink" href="#superseded-results" title="Link to this heading">¶</a></h3>
-<p>A result becomes <em>superseded</em> when Distortopia3 produces a newer result for the same plant, stage and label. This can occur when you change an input or configuration setting, install a program update that affects the stage, or rebuild a reference following the repair of an assembly misjoin.</p>
-<p>By default, Distortopia3 deletes superseded results except for final outputs, fitted models and read lists. Superseded references are retained for as long as they are required to restore compressed alignments.</p>
-<p>Unlike current intermediate results, deleted superseded results are not automatically regenerated. Reproducing them requires the original program version, inputs and configuration.</p>
-<p>If you intend to compare results across program versions or analysis configurations, retain superseded results by adding:</p>
+<p>Changing an input or repairing an assembly join can produce a new version of a stage’s result. To compare that result with the earlier version, add the following setting <strong>before</strong> running the changed analysis.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage.lifecycle.kinds]</span>
 <span class="n">superseded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;keep&quot;</span>
 </pre></div>
@@ -153,134 +129,93 @@
 </section>
 <section id="incomplete-analyses">
 <h3>Incomplete analyses<a class="headerlink" href="#incomplete-analyses" title="Link to this heading">¶</a></h3>
-<p>Automatic storage management generally occurs only after results have been published. Intermediate files therefore remain available when an analysis stops before publication.</p>
-<p>This includes:</p>
-<ul class="simple">
-<li><p>Runs initiated with <code class="docutils literal notranslate"><span class="pre">assemble</span></code>, <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> or <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span></code>.</p></li>
-<li><p>Runs that stop at the leaf assessment or because an assembly join cannot be repaired.</p></li>
-<li><p>Runs interrupted by a technical failure.</p></li>
-</ul>
-<p>Other analysis checks may terminate a run by publishing a report of the assessment. In these cases, Distortopia3 applies the storage policy as it would following a completed analysis.</p>
+<p><code class="docutils literal notranslate"><span class="pre">assemble</span></code>, <code class="docutils literal notranslate"><span class="pre">check-leaf</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--until</span></code> leave their intermediates in place, as do a blocked assembly repair, a stop at <code class="docutils literal notranslate"><span class="pre">leaf-quality</span></code> or a technical failure before publication. Some later scientific stops publish a report explaining why no calls could be made. Publishing that report triggers the storage policy for the plant.</p>
+<p><span id="before-your-first-run"></span></p>
 </section>
 </section>
 <section id="preparing-for-an-analysis">
 <h2>Preparing for an analysis<a class="headerlink" href="#preparing-for-an-analysis" title="Link to this heading">¶</a></h2>
 <section id="disk-space-requirements">
 <h3>Disk space requirements<a class="headerlink" href="#disk-space-requirements" title="Link to this heading">¶</a></h3>
-<p>Because compression and deletion occur after publication, sufficient disk space must be available to accommodate the uncompressed intermediate files generated during the analysis of a plant.</p>
-<p>The storage occupied by a completed analysis may therefore be considerably smaller than its peak disk usage.</p>
-<p>See <a class="reference internal" href="running.html#estimating-computational-requirements"><span class="std std-ref">Estimating computational requirements</span></a> for an example of storage requirements during an analysis.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">storage_paths</span></code> in the <code class="docutils literal notranslate"><span class="pre">check</span></code> output to compare free space on each volume with the peak space needed for your largest plant. Temporary files can take additional space while a stage runs. <a class="reference internal" href="running.html#estimating-computational-requirements"><span class="std std-ref">Example disk usage and run time</span></a></p>
 </section>
 <section id="compression-tools">
 <h3>Compression tools<a class="headerlink" href="#compression-tools" title="Link to this heading">¶</a></h3>
-<p>Distortopia3 uses <code class="docutils literal notranslate"><span class="pre">zstd</span></code> for general file compression and <code class="docutils literal notranslate"><span class="pre">samtools</span></code> to compress read alignments into CRAM format. CRAM compression also requires the <code class="docutils literal notranslate"><span class="pre">bam</span></code> extra on Linux or macOS.</p>
-<p>Both tools are listed in the <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">software</span> <span class="pre">requirements</span></code></a>. The <code class="docutils literal notranslate"><span class="pre">check</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> commands warn you if either tool is unavailable.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">zstd</span></code> is unavailable, files requiring general compression remain uncompressed. CRAM compression and scheduled file deletion proceed normally.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">samtools</span></code> is unavailable, Distortopia3 uses <code class="docutils literal notranslate"><span class="pre">zstd</span></code> to compress alignments instead. This typically achieves substantially smaller reductions in file size than CRAM compression.</p>
+<p>Install zstd for general compression. On Linux and WSL2, archiving eligible BAM alignments as CRAM also requires samtools, <code class="docutils literal notranslate"><span class="pre">pysam</span></code> and the matching reference. Files that cannot be rebuilt exactly from their compact form fall back to zstd. If an archive cannot be made, the original is retained. <code class="docutils literal notranslate"><span class="pre">check</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> warn about missing compression programs. <a class="reference download internal" download="" href="../_downloads/50b4d68fdd197fbfcbcf4243ee3fe957/stage-tools.md"><code class="xref download docutils literal notranslate"><span class="pre">External</span> <span class="pre">tools</span></code></a></p>
 </section>
-<section id="retaining-intermediate-files">
-<h3>Retaining intermediate files<a class="headerlink" href="#retaining-intermediate-files" title="Link to this heading">¶</a></h3>
-<p>If you intend to examine intermediate files directly or use them with external software, you may prefer to disable automatic storage management:</p>
+<section id="keeping-everything">
+<span id="retaining-intermediate-files"></span><h3>Retaining intermediate files<a class="headerlink" href="#keeping-everything" title="Link to this heading">¶</a></h3>
+<p>If you want to inspect intermediates in their original formats or review a plan before applying it, add this setting before the run.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage.lifecycle]</span>
 <span class="n">when</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;off&quot;</span>
 </pre></div>
 </div>
-<p>All intermediate files will remain available in their original formats after the analysis. You can subsequently review and apply the storage policy manually.</p>
-<p>This is also a useful option when running Distortopia3 for the first time, as it allows you to examine which files the default policy would compress or delete before applying it.</p>
+<p>You can still <a class="reference internal" href="#managing-storage-manually">apply a plan manually</a>. To make retaining everything the default for manual plans too, use <code class="docutils literal notranslate"><span class="pre">retention</span> <span class="pre">=</span> <span class="pre">&quot;retain-all&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage]</span></code>. A separate policy file supplied with <code class="docutils literal notranslate"><span class="pre">--policy</span></code> can override that choice.</p>
 </section>
 </section>
-<section id="rerunning-an-analysis">
-<h2>Rerunning an analysis<a class="headerlink" href="#rerunning-an-analysis" title="Link to this heading">¶</a></h2>
-<p>Compression and removal of intermediate files do not prevent you from rerunning a completed analysis.</p>
-<p>If the existing results remain valid, Distortopia3 reuses them without restoring compressed files or regenerating deleted intermediate files. These operations are necessary only when a stage must execute again and requires access to the underlying files.</p>
-<p>When a required file is unavailable in its original form, Distortopia3 handles it according to its storage state:</p>
-<ul class="simple">
-<li><p>Compressed files are restored before use.</p></li>
-<li><p>Removed intermediate results are recomputed.</p></li>
-</ul>
-<p>Recomputed files must be identical to the original recorded outputs. If their contents differ, Distortopia3 stops with the error <code class="docutils literal notranslate"><span class="pre">Rebuilt</span> <span class="pre">outputs</span> <span class="pre">differ</span></code>.</p>
-<p>The plant’s analysis outcome records which results were restored or recomputed.</p>
-<p>Commands that access intermediate results directly, including <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code>, <code class="docutils literal notranslate"><span class="pre">export</span></code> and diagnostic commands, also restore compressed files as required.</p>
-<p>To require manual approval of restoration, specify:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage.lifecycle]</span>
-<span class="n">restore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;ask&quot;</span>
-</pre></div>
-</div>
-<p>Instead of automatically restoring a required result, Distortopia3 stops and displays the command needed to restore it.</p>
-</section>
-<section id="examining-stored-results">
-<h2>Examining stored results<a class="headerlink" href="#examining-stored-results" title="Link to this heading">¶</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">storage</span></code> command provides several ways to examine the results associated with an analysis, their physical locations and their storage requirements.</p>
-<p>To list all saved results, including their size, category, location and storage state:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>tree
-</pre></div>
-</div>
-<p>To examine an individual result:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>show<span class="w"> </span>plant1/competitive-mapping/pollen/pollen-lib1
-</pre></div>
-</div>
-<p>To generate a storage inventory (<code class="docutils literal notranslate"><span class="pre">storage-map.md</span></code>) in the <code class="docutils literal notranslate"><span class="pre">work</span></code> directory:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>map
-</pre></div>
-</div>
-<p>To preview the actions that the current storage policy would perform without modifying any files:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>plan
-</pre></div>
-</div>
-<p>Each result is classified according to its current storage state:</p>
+<section id="where-results-are-saved">
+<span id="where-results-are-stored"></span><h2>Where results are stored<a class="headerlink" href="#where-results-are-saved" title="Link to this heading">¶</a></h2>
+<p>By default, the storage roots are beside <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>. Set alternative paths in <code class="docutils literal notranslate"><span class="pre">[storage]</span></code>.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>State</p></th>
-<th class="head"><p>Meaning</p></th>
+<tr class="row-odd"><th class="head"><p>Root</p></th>
+<th class="head"><p>Contents</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>In place</p></td>
-<td><p>Available in its original form</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">raw</span></code></p></td>
+<td><p>An optional location for original inputs. The software can read them from other directories.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Archived</p></td>
-<td><p>Available in compressed form</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">work</span></code></p></td>
+<td><p>The inventory, active result records, execution locks, logs and timing data. Keep this directory.</p></td>
 </tr>
-<tr class="row-even"><td><p>Removed</p></td>
-<td><p>Intentionally deleted under the storage policy</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evidence</span></code></p></td>
+<td><p>Alignments, marker observations, controls, fits and scores.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Replica only</p></td>
-<td><p>Available through a registered secondary copy</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results</span></code></p></td>
+<td><p>Saved catalogues and summaries. The plant’s <code class="docutils literal notranslate"><span class="pre">results/</span></code> subdirectory holds ordinary copies of the final products that were made, including calls, maps and the report.</p></td>
 </tr>
-<tr class="row-even"><td><p>Missing</p></td>
-<td><p>No accessible copy is available</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reports</span></code></p></td>
+<td><p>Maps and exported tables.</p></td>
 </tr>
 </tbody>
 </table>
-<p>See the <a class="reference internal" href="../reference/storage.html#states"><span class="std std-ref">storage state reference</span></a> for further details.</p>
+<p>For example, a library’s alignments may be in <code class="docutils literal notranslate"><span class="pre">evidence/distortopia3/&lt;analysis&gt;/&lt;plant&gt;/competitive-mapping/pollen/&lt;library&gt;/</span></code>. The convenient copies of the plant’s final products are in <code class="docutils literal notranslate"><span class="pre">results/distortopia3/&lt;analysis&gt;/&lt;plant&gt;/results/</span></code>. Editing one of those copies leaves the recorded stage result intact.</p>
 </section>
-<section id="managing-storage-manually">
-<h2>Managing storage manually<a class="headerlink" href="#managing-storage-manually" title="Link to this heading">¶</a></h2>
-<p>You can apply the storage policy independently of an analysis run, including when automatic storage management is disabled.</p>
-<p>First, generate a storage plan:</p>
+<section id="running-an-analysis-again">
+<span id="rerunning-an-analysis"></span><h2>Rerunning an analysis<a class="headerlink" href="#running-an-analysis-again" title="Link to this heading">¶</a></h2>
+<p>Run the same command with the same configuration and storage paths. If a downstream result is still valid, the software can reuse it without unpacking its inputs. A stage that needs the actual files restores archived inputs or recomputes removed intermediates. Recomputed files must reproduce the recorded outputs. If their contents differ, the run stops with <code class="docutils literal notranslate"><span class="pre">Rebuilt</span> <span class="pre">outputs</span> <span class="pre">differ</span></code>.</p>
+<p>The plant’s outcome records restorations and recomputations. Commands such as <code class="docutils literal notranslate"><span class="pre">inspect-read</span></code> can also restore archived evidence on demand. Set <code class="docutils literal notranslate"><span class="pre">restore</span> <span class="pre">=</span> <span class="pre">&quot;ask&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code> if you want the software to print the required restore command and wait for you to run it. <a class="reference internal" href="../reference/storage.html#running-again-after-storage"><span class="std std-ref">How reruns use stored files</span></a></p>
+</section>
+<section id="seeing-what-is-saved">
+<span id="examining-stored-results"></span><h2>Examining stored results<a class="headerlink" href="#seeing-what-is-saved" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">tree</span></code> to find a result by plant, stage and label. Then use <code class="docutils literal notranslate"><span class="pre">show</span></code> to inspect its size, location, state and available copies.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>tree
+distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>show<span class="w"> </span>plant1/competitive-mapping/pollen/pollen-lib1
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">storage</span> <span class="pre">config.toml</span> <span class="pre">map</span></code> writes a <code class="docutils literal notranslate"><span class="pre">storage-map.md</span></code> inventory in the work directory. The <a class="reference internal" href="../reference/storage.html#states"><span class="std std-ref">storage states</span></a> distinguish a deliberately removed result from one whose expected copies are missing.</p>
+</section>
+<section id="doing-it-by-hand">
+<span id="managing-storage-manually"></span><h2>Managing storage manually<a class="headerlink" href="#doing-it-by-hand" title="Link to this heading">¶</a></h2>
+<p>Wait for active runs to finish. Preview the policy on the saved results and write the proposed operations to a file.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>plan<span class="w"> </span>--out<span class="w"> </span>plan.json
 </pre></div>
 </div>
-<p>Review the proposed operations before applying the plan:</p>
+<p>After reviewing the plan, apply it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>apply<span class="w"> </span>plan.json
 </pre></div>
 </div>
-<p>After applying the plan, verify the integrity of the stored results:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>verify<span class="w"> </span>--full
+<p>After applying the plan, check that every stored file is in place with its recorded size:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>verify
 </pre></div>
 </div>
-<p>Storage plans are specific to the state of an analysis when they were generated. Distortopia3 refuses to apply a plan if an analysis stage is executing or if the analysis has changed since the plan was created.</p>
-<p>Do not apply storage plans while an analysis is running.</p>
-<p>If a storage operation is interrupted, you can apply the same plan again to complete the remaining operations.</p>
-<p>To restore an individual compressed result manually, specify its result identifier:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>restore<span class="w"> </span>NAME
-</pre></div>
-</div>
+<p>Storage does not compute checksums unless you ask for them. Each compressed file is shown to rebuild its original before the original is deleted, and a stage that later uses a restored file computes the file’s checksum before it trusts it. To have <code class="docutils literal notranslate"><span class="pre">apply</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code> or <code class="docutils literal notranslate"><span class="pre">move</span></code> also compare checksums of everything they read and write, add <code class="docutils literal notranslate"><span class="pre">--checksums</span></code>, or set <code class="docutils literal notranslate"><span class="pre">checksums</span> <span class="pre">=</span> <span class="pre">true</span></code> under <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code>. This adds a pass over every file and costs time.</p>
+<p>If the analysis has changed in a way that changes the proposed actions, generate and review a new plan. To finish an interrupted storage operation, apply its saved plan again. Completed actions are skipped. To restore one result directly, run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">storage</span> <span class="pre">config.toml</span> <span class="pre">restore</span> <span class="pre">NAME</span></code> with the name from <code class="docutils literal notranslate"><span class="pre">tree</span></code>.</p>
 </section>
-<section id="storing-results-on-additional-drives">
-<h2>Storing results on additional drives<a class="headerlink" href="#storing-results-on-additional-drives" title="Link to this heading">¶</a></h2>
-<p>Large analyses may benefit from distributing results across multiple drives. For example, you might keep active analysis files on a fast SSD and store compressed results on a larger secondary drive.</p>
-<p>Additional storage locations are defined as named volumes in the configuration. To designate a secondary drive as the destination for compressed results:</p>
+<section id="using-another-drive">
+<span id="storing-results-on-additional-drives"></span><h2>Storing results on additional drives<a class="headerlink" href="#using-another-drive" title="Link to this heading">¶</a></h2>
+<p>To archive large files on a secondary drive, name the volume and choose it as the archive destination.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage.volumes]</span>
 <span class="n">bulk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;/path/to/large/drive&quot;</span>
 
@@ -288,82 +223,34 @@
 <span class="n">archive_volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;bulk&quot;</span>
 </pre></div>
 </div>
-<p>A volume must point to an existing mount point or a non-empty directory on the destination drive.</p>
-<p>Distortopia3 does not write to missing directories or empty directories that are not mount points. This prevents files from being inadvertently written to the primary filesystem when an external drive is disconnected.</p>
-<p>If you want to use a new directory on a secondary drive, create the directory and place a file in it before registering it as a storage volume.</p>
+<p>Use the drive’s mount point or a directory on that drive that already contains a file. Storage refuses a missing path or an empty directory that is not a mount point. This avoids writing to the primary disk when an external drive is disconnected.</p>
 <section id="moving-existing-results">
 <h3>Moving existing results<a class="headerlink" href="#moving-existing-results" title="Link to this heading">¶</a></h3>
-<p>To move an individual result to a registered volume:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>move<span class="w"> </span>NAME<span class="w"> </span>--to<span class="w"> </span>bulk
-</pre></div>
-</div>
-<p>Distortopia3 records the new location and automatically retrieves the result from that volume when required. No changes to the analysis inputs are necessary.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">storage</span> <span class="pre">config.toml</span> <span class="pre">move</span> <span class="pre">NAME</span> <span class="pre">--to</span> <span class="pre">bulk</span></code> to move one existing result. The software records its new location.</p>
 </section>
 <section id="unavailable-drives">
 <h3>Unavailable drives<a class="headerlink" href="#unavailable-drives" title="Link to this heading">¶</a></h3>
-<p>If a required result is stored on an unavailable volume, Distortopia3 stops and identifies the volume rather than repeating the computation.</p>
-<p>If a drive is permanently unavailable, remove its entry and any associated references from <code class="docutils literal notranslate"><span class="pre">[storage.volumes]</span></code> and <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code>. Distortopia3 will then recompute affected results as required.</p>
+<p>Reconnect an unavailable volume when a run asks for a result on that drive. If the drive is permanently gone, remove its registration and related lifecycle settings to allow affected results to be computed again. <a class="reference internal" href="../reference/storage.html#storage-volumes"><span class="std std-ref">Named volumes</span></a></p>
 </section>
 </section>
-<section id="maintaining-independent-copies">
-<h2>Maintaining independent copies<a class="headerlink" href="#maintaining-independent-copies" title="Link to this heading">¶</a></h2>
-<p>You can register an additional copy of a saved result as a <em>replica</em>. Replicas provide an alternative source of files when the primary copy is unavailable.</p>
-<p>Distortopia3 accesses registered replicas in read-only mode and never modifies or deletes their contents.</p>
-<p>See <a class="reference internal" href="../reference/storage.html#replicas"><span class="std std-ref">Configuring replicas</span></a> for instructions.</p>
+<section id="keeping-your-own-copies">
+<span id="maintaining-independent-copies"></span><h2>Maintaining independent copies<a class="headerlink" href="#keeping-your-own-copies" title="Link to this heading">¶</a></h2>
+<p>A replica is a secondary copy that you maintain and register. The software can read that copy if the primary is unavailable. Storage treats registered replicas as read-only. <a class="reference internal" href="../reference/storage.html#replicas"><span class="std std-ref">Registering and verifying replicas</span></a></p>
 </section>
 <section id="customizing-result-retention">
 <h2>Customizing result retention<a class="headerlink" href="#customizing-result-retention" title="Link to this heading">¶</a></h2>
-<p>You can disable automatic storage management entirely or selectively retain particular categories of results.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Configuration setting</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">when</span> <span class="pre">=</span> <span class="pre">&quot;off&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle]</span></code></p></td>
-<td><p>Disables automatic compression and deletion after an analysis. Manual storage management remains available.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">retention</span> <span class="pre">=</span> <span class="pre">&quot;retain-all&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage]</span></code></p></td>
-<td><p>Disables compression and deletion under the default policy, including when generating manual storage plans without <code class="docutils literal notranslate"><span class="pre">--policy</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">superseded</span> <span class="pre">=</span> <span class="pre">&quot;keep&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle.kinds]</span></code></p></td>
-<td><p>Retains previous versions of results when newer versions are generated.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Any other result category set to <code class="docutils literal notranslate"><span class="pre">&quot;keep&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle.kinds]</span></code></p></td>
-<td><p>Retains current results of that category without compression or deletion. Superseded versions remain subject to the superseded-result policy.</p></td>
-</tr>
-</tbody>
-</table>
-<p>To retain all results indefinitely, use:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage]</span>
-<span class="n">retention</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;retain-all&quot;</span>
-</pre></div>
-</div>
-<p>To retain all intermediate files after a run while preserving the option to apply the default storage policy manually, use:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[storage.lifecycle]</span>
-<span class="n">when</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;off&quot;</span>
-</pre></div>
-</div>
+<p>To keep selected categories of current results, assign <code class="docutils literal notranslate"><span class="pre">&quot;keep&quot;</span></code> to those categories in <code class="docutils literal notranslate"><span class="pre">[storage.lifecycle.kinds]</span></code>. Superseded versions still follow the <a class="reference internal" href="#superseded-results">superseded-result policy</a>. The <a class="reference internal" href="../reference/storage.html#storage-lifecycle-kinds"><span class="std std-ref">storage reference</span></a> lists each category and its default action.</p>
 </section>
-<section id="verifying-stored-results">
-<h2>Verifying stored results<a class="headerlink" href="#verifying-stored-results" title="Link to this heading">¶</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">verify</span></code> command checks that stored results are accessible and that their file sizes match the recorded values:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>verify
-</pre></div>
-</div>
-<p>For a more comprehensive integrity check, use:</p>
+<section id="checking-that-nothing-is-missing">
+<span id="verifying-stored-results"></span><h2>Verifying stored results<a class="headerlink" href="#checking-that-nothing-is-missing" title="Link to this heading">¶</a></h2>
+<p>After moving files or reconnecting a drive, run <code class="docutils literal notranslate"><span class="pre">distortopia3</span> <span class="pre">storage</span> <span class="pre">config.toml</span> <span class="pre">verify</span></code> to check that the files are accessible and have the recorded sizes. A problem such as a missing copy causes exit status 1. Intentional removals are recorded separately.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">--full</span></code> option also verifies file checksums. Files compressed while checksums were off have no recorded checksums for their archive files, so <code class="docutils literal notranslate"><span class="pre">--full</span></code> checks those by size and reports how many there were as <code class="docutils literal notranslate"><span class="pre">unhashed_archive_files</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>distortopia3<span class="w"> </span>storage<span class="w"> </span>config.toml<span class="w"> </span>verify<span class="w"> </span>--full
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">--full</span></code> option also verifies file checksums.</p>
-<p>Verification identifies missing results and unavailable storage volumes. The command returns exit status <code class="docutils literal notranslate"><span class="pre">1</span></code> if it detects a problem.</p>
-<p>Files intentionally removed under the storage policy are not reported as missing unless they have subsequently been regenerated and lost.</p>
-<p>Verification is particularly useful after moving results between drives, reconnecting external storage, or encountering an unexpected missing-file error.</p>
 <section id="storage-management-failures">
 <h3>Storage management failures<a class="headerlink" href="#storage-management-failures" title="Link to this heading">¶</a></h3>
-<p>A failure during automatic storage management does not invalidate a successfully completed analysis.</p>
-<p>Distortopia3 records the failure under <code class="docutils literal notranslate"><span class="pre">storage</span></code> in the analysis outcome and retains the storage plan so that you can resume the operation manually. Files associated with operations that have not yet been performed remain unchanged.</p>
+<p>If after-run storage fails, the plant’s scientific result is still available. The <code class="docutils literal notranslate"><span class="pre">storage</span></code> entry in the run outcome gives the failure and, when one was saved, the plan to resume. Correct the storage problem before applying the plan again.</p>
 </section>
 </section>
 </section>
@@ -372,7 +259,7 @@
     </article>
     
     <nav class="steps" aria-label="Previous and next page">
-      <a class="previous" href="running.html"><span>Previous</span>Running an analysis</a>
+      <a class="previous" href="stages.html"><span>Previous</span>The analysis pipeline</a>
       <a class="next" href="../walkthrough/index.html"><span>Next</span>How it works</a>
     </nav>
     
@@ -382,8 +269,7 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Managing results and disk space</a><ul>
-<li><a class="reference internal" href="#where-results-are-stored">Where results are stored</a></li>
-<li><a class="reference internal" href="#default-storage-policy">Default storage policy</a><ul>
+<li><a class="reference internal" href="#what-happens-after-a-run">Default storage policy</a><ul>
 <li><a class="reference internal" href="#superseded-results">Superseded results</a></li>
 <li><a class="reference internal" href="#incomplete-analyses">Incomplete analyses</a></li>
 </ul>
@@ -391,20 +277,21 @@
 <li><a class="reference internal" href="#preparing-for-an-analysis">Preparing for an analysis</a><ul>
 <li><a class="reference internal" href="#disk-space-requirements">Disk space requirements</a></li>
 <li><a class="reference internal" href="#compression-tools">Compression tools</a></li>
-<li><a class="reference internal" href="#retaining-intermediate-files">Retaining intermediate files</a></li>
+<li><a class="reference internal" href="#keeping-everything">Retaining intermediate files</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#rerunning-an-analysis">Rerunning an analysis</a></li>
-<li><a class="reference internal" href="#examining-stored-results">Examining stored results</a></li>
-<li><a class="reference internal" href="#managing-storage-manually">Managing storage manually</a></li>
-<li><a class="reference internal" href="#storing-results-on-additional-drives">Storing results on additional drives</a><ul>
+<li><a class="reference internal" href="#where-results-are-saved">Where results are stored</a></li>
+<li><a class="reference internal" href="#running-an-analysis-again">Rerunning an analysis</a></li>
+<li><a class="reference internal" href="#seeing-what-is-saved">Examining stored results</a></li>
+<li><a class="reference internal" href="#doing-it-by-hand">Managing storage manually</a></li>
+<li><a class="reference internal" href="#using-another-drive">Storing results on additional drives</a><ul>
 <li><a class="reference internal" href="#moving-existing-results">Moving existing results</a></li>
 <li><a class="reference internal" href="#unavailable-drives">Unavailable drives</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#maintaining-independent-copies">Maintaining independent copies</a></li>
+<li><a class="reference internal" href="#keeping-your-own-copies">Maintaining independent copies</a></li>
 <li><a class="reference internal" href="#customizing-result-retention">Customizing result retention</a></li>
-<li><a class="reference internal" href="#verifying-stored-results">Verifying stored results</a><ul>
+<li><a class="reference internal" href="#checking-that-nothing-is-missing">Verifying stored results</a><ul>
 <li><a class="reference internal" href="#storage-management-failures">Storage management failures</a></li>
 </ul>
 </li>
@@ -415,6 +302,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

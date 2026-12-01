@@ -9,7 +9,7 @@
     <title>Sources of false crossover evidence &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Inferring haplotype ancestry" href="reading-ancestry.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -50,91 +50,88 @@
 
   </nav>
   <main id="page">
+    
+    <details class="page-sections">
+      <summary>On this page</summary>
+      <nav aria-label="Sections on this page"><ul>
+<li><a class="reference internal" href="#">Sources of false crossover evidence</a><ul>
+<li><a class="reference internal" href="#artefacts-among-crossover-candidates">The rarity of genuine crossovers</a></li>
+<li><a class="reference internal" href="#technical-sources-of-ancestry-switches">Technical sources of false crossover evidence</a></li>
+<li><a class="reference internal" href="#competing-explanations">Competing explanations in the statistical model</a><ul>
+<li><a class="reference internal" href="#distinguishing-crossovers-from-leaf-like-switches">Distinguishing crossovers from leaf-like switches</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leaf-dna-as-a-negative-control">Leaf sequencing data as a negative control</a><ul>
+<li><a class="reference internal" href="#library-specific-artifacts">Library-specific artifacts</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+    </details>
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="sources-of-false-crossover-evidence">
 <h1>Sources of false crossover evidence<a class="headerlink" href="#sources-of-false-crossover-evidence" title="Link to this heading">¶</a></h1>
-<section id="the-rarity-of-genuine-crossovers">
-<h2>The rarity of genuine crossovers<a class="headerlink" href="#the-rarity-of-genuine-crossovers" title="Link to this heading">¶</a></h2>
-<p>The example read introduced in the previous section exhibits both the change in haplotype ancestry and the positional correspondence expected of a meiotic crossover. However, several technical processes can produce similar patterns of sequence evidence. Reads exhibiting changes in haplotype ancestry must therefore initially be treated as crossover candidates rather than confirmed recombination events.</p>
-<p>The reliability of crossover detection depends partly on the frequency of genuine crossovers relative to the frequency of technical artifacts. Because only a small proportion of pollen reads span crossover breakpoints, even relatively infrequent artifacts can account for a large proportion of crossover candidates.</p>
-<p>Consider a hypothetical dataset containing one million pollen reads. Suppose that 100 reads span detectable meiotic crossovers, while a technical artifact produces a similar change in haplotype ancestry in one read per thousand. Approximately 1,000 reads would exhibit false crossover evidence, outnumbering genuine crossover-spanning reads by a factor of ten.</p>
-<p><img alt="Bar chart in which 100 true crossover reads are outnumbered by about 1,000 false candidates from an artefact affecting one read in a thousand." src="../_images/rarity.png" /></p>
-<p><em>An artifact affecting only 0.1% of sequencing reads can produce ten times as many crossover candidates as meiotic recombination.</em></p>
-<p>Under these conditions, identifying reads that exhibit changes in haplotype ancestry is insufficient for reliable crossover detection. The analysis must also establish how frequently alternative processes produce such changes and whether their characteristic patterns of sequence evidence differ from those expected of genuine crossovers.</p>
+<section id="artefacts-among-crossover-candidates">
+<span id="the-rarity-of-genuine-crossovers"></span><h2>The rarity of genuine crossovers<a class="headerlink" href="#artefacts-among-crossover-candidates" title="Link to this heading">¶</a></h2>
+<p>Suppose that in a million pollen reads, 100 span a detectable crossover. A technical artifact that produces a similar ancestry switch in just one read per thousand would add about 1,000 false candidates. Even an uncommon artifact can then account for most of the candidates. To interpret AAAABBB, we need to know which processes could give that pattern and how often they occur.</p>
+<p><img alt="In a million hypothetical reads, an artifact affecting one in a thousand produces 1,000 false candidates alongside 100 genuine crossover reads." src="../_images/rarity.png" /></p>
+<p><em>The artifact is rare among all reads yet ten times as common as a detectable crossover in this example.</em></p>
 </section>
-<section id="technical-sources-of-false-crossover-evidence">
-<h2>Technical sources of false crossover evidence<a class="headerlink" href="#technical-sources-of-false-crossover-evidence" title="Link to this heading">¶</a></h2>
-<p>Apparent changes in haplotype ancestry can arise at several points during genome assembly, library preparation, sequencing and sequence analysis.</p>
-<p>During library preparation, two DNA fragments can become joined to form a single chimeric molecule. If the fragments originate from different haplotypes, the resulting read may exhibit a change in ancestry resembling a meiotic crossover.</p>
-<p>Sequencing errors can cause individual markers to incorrectly indicate the haplotype of origin. When errors occur in close proximity, several consecutive markers may support the incorrect haplotype, producing an apparent change in ancestry across a segment of the read.</p>
-<p>Errors in the haplotype assemblies can produce similar patterns. For example, an assembled contig may incorrectly join sequences originating from different parental haplotypes. Reads aligned against such a reference may appear to change ancestry even when the underlying DNA molecule is not recombinant.</p>
-<p>Ambiguous or incorrect alignments and markers that do not reliably distinguish the two haplotypes provide additional sources of false crossover evidence.</p>
-<p>Although these processes have different origins, their effects on the observed sequence evidence can overlap. It is therefore not always possible to identify the specific process responsible for an apparent change in haplotype ancestry.</p>
+<section id="technical-sources-of-ancestry-switches">
+<span id="technical-sources-of-false-crossover-evidence"></span><h2>Technical sources of false crossover evidence<a class="headerlink" href="#technical-sources-of-ancestry-switches" title="Link to this heading">¶</a></h2>
+<p>During library preparation, two DNA fragments can join to form a <strong>chimera</strong>. If one fragment comes from A and one from B, the sequencing read contains a real change in ancestry at the artificial junction. Errors can also produce an apparent switch on an intact molecule. Several misread bases can give a run of misleading markers. If the reference assembly joins segments from different haplotypes, a read aligned to it may appear to switch even when the original molecule came from one homolog throughout. Repetitive sequence can also draw an alignment to the wrong position.</p>
 </section>
-<section id="competing-explanations-in-the-statistical-model">
-<h2>Competing explanations in the statistical model<a class="headerlink" href="#competing-explanations-in-the-statistical-model" title="Link to this heading">¶</a></h2>
-<p>Rather than attempting to identify every possible source of technical error separately, Distortopia3 represents a set of competing explanations for the sequence evidence observed within a read.</p>
-<p>Each explanation describes a characteristic pattern of marker observations and, where relevant, the expected genomic placement of the corresponding read segments.</p>
-<p>The following table illustrates how these explanations account for the example read, which contains four markers associated with haplotype A followed by three associated with haplotype B (AAAABBB).</p>
+<section id="competing-explanations">
+<span id="competing-explanations-in-the-statistical-model"></span><h2>Competing explanations in the statistical model<a class="headerlink" href="#competing-explanations" title="Link to this heading">¶</a></h2>
+<p>Different physical processes can leave the same evidence on a read. For example, a run of misleading markers could result from sequencing errors or from aligning part of the read to the wrong copy of a repeated sequence. The model groups such patterns into explanations whose probabilities it can estimate. A high probability for an <strong>error stretch</strong> means the evidence fits consecutive erroneous marker observations. It does not identify which physical error produced them.</p>
+<p>For the example read, each explanation must account for four A markers followed by three B markers. Where those B markers are found on the assembly supplies a second piece of evidence.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Explanation</p></th>
-<th class="head"><p>Description</p></th>
-<th class="head"><p>Interpretation of the example read</p></th>
+<th class="head"><p>How it accounts for AAAABBB</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>No event</strong></p></td>
-<td><p>The read originates from a single haplotype. Discordant marker observations arise from errors.</p></td>
-<td><p>The three B markers must be explained as erroneous observations.</p></td>
+<tr class="row-even"><td><p>No event</p></td>
+<td><p>A read from haplotype A requires three erroneous B observations. A read from B requires four erroneous A observations.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Crossover</strong></p></td>
-<td><p>A meiotic crossover produces a change in haplotype ancestry between two informative markers.</p></td>
-<td><p>The marker pattern and positional correspondence between the A and B segments are consistent with a crossover.</p></td>
+<tr class="row-odd"><td><p>Crossover</p></td>
+<td><p>An exchange between the fourth and fifth markers accounts for all seven and predicts corresponding positions for the two segments.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Library chimera</strong></p></td>
-<td><p>Two DNA fragments become joined during library preparation.</p></td>
-<td><p>The marker pattern is consistent with a chimera, although the joined fragments would generally originate from non-corresponding genomic positions.</p></td>
+<tr class="row-even"><td><p>Library chimera</p></td>
+<td><p>Joining A and B fragments accounts for the markers, although the B segment could have come from elsewhere.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Leaf-like switch</strong></p></td>
-<td><p>A change in haplotype ancestry that is indistinguishable from a crossover at the level of read evidence, but whose frequency is estimated from leaf sequencing data.</p></td>
-<td><p>Accounts for the observed marker pattern and positional correspondence equally well as the crossover explanation.</p></td>
+<tr class="row-odd"><td><p>Leaf-like switch</p></td>
+<td><p>A switch of the kind seen in leaf reads predicts the same markers and placement as the crossover.</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Error stretch</strong></p></td>
-<td><p>A series of consecutive marker observations incorrectly indicates the alternative haplotype.</p></td>
-<td><p>Can account for the consecutive B markers but is less consistent with the observed placement of the far side.</p></td>
+<tr class="row-even"><td><p>Error stretch</p></td>
+<td><p>Correlated errors can produce three consecutive B observations on an A molecule. Their apparent placement is evaluated using data from leaf reads.</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Short tract</strong></p></td>
-<td><p>A segment of alternative haplotype ancestry occurs within an otherwise consistent haplotype background. The underlying cause is unspecified.</p></td>
-<td><p>The observed marker pattern does not contain a return to haplotype A.</p></td>
+<tr class="row-odd"><td><p>Short tract</p></td>
+<td><p>A short stretch of the other haplotype produces a change and a return. This read has no observed return to A.</p></td>
 </tr>
 </tbody>
 </table>
-<p>The model also includes an <strong>unresolved</strong> outcome for reads whose marker observations provide no usable ancestry information.</p>
-<p>Distortopia3 considers a single event per read. Reads containing multiple crossovers are therefore not represented by a separate explanation within the model.</p>
-<p><img alt="Marker patterns and alignment positions for a crossover, a library chimera, a leaf-like switch and an error stretch, with where each rate comes from." src="../_images/explanations.png" /></p>
-<p><em>Different processes can produce similar patterns of marker observations. Positional correspondence provides additional evidence for distinguishing crossovers from library chimeras, although chimeras joining fragments from corresponding genomic regions remain difficult to distinguish from genuine crossovers.</em></p>
+<p>An <strong>unresolved</strong> component allows for marker observations that convey no ancestry information. The model considers one event at a time. A read containing two meiotic crossovers has no separate two-crossover explanation.</p>
+<p><img alt="Expected marker patterns, placement of the two segments and sources of rate estimates for four competing explanations." src="../_images/explanations.png" /></p>
+<p><em>A chimera often places the far side away from the predicted position. If an artificial join happens to connect corresponding positions, placement provides little help in separating it from a crossover.</em></p>
 <section id="distinguishing-crossovers-from-leaf-like-switches">
 <h3>Distinguishing crossovers from leaf-like switches<a class="headerlink" href="#distinguishing-crossovers-from-leaf-like-switches" title="Link to this heading">¶</a></h3>
-<p>Some explanations cannot be distinguished using the sequence evidence from an individual read.</p>
-<p>In particular, the crossover and leaf-like switch explanations predict identical patterns of marker observations and genomic placement. A leaf-like switch is not attributed to a particular biological or technical mechanism. Instead, it represents crossover-like changes in ancestry that occur independently of the meiotic events being investigated.</p>
-<p>Because the two explanations account equally well for the observed evidence, the relative probability assigned to each depends on their estimated frequencies.</p>
-<p>Leaf sequencing data provide the information needed to estimate the frequency of crossover-like ancestry switches occurring independently of the sampled meioses.</p>
+<p>A <strong>leaf-like switch</strong> is an apparent change in ancestry of the kind seen in leaf DNA. The model estimates its frequency from leaf reads without assigning a physical cause to each switch. In the same interval, the leaf-like switch and crossover explanations predict identical markers and placement. Their estimated frequencies therefore determine how the available probability is divided between them.</p>
 </section>
 </section>
-<section id="leaf-sequencing-data-as-a-negative-control">
-<h2>Leaf sequencing data as a negative control<a class="headerlink" href="#leaf-sequencing-data-as-a-negative-control" title="Link to this heading">¶</a></h2>
-<p>Leaf tissue and pollen originate from the same plant, but leaf cells have not undergone the meiotic divisions that produced the sampled pollen. Consequently, apparent crossover breakpoints observed in leaf sequencing reads cannot be attributed to those meiotic events.</p>
-<p>Matched leaf reads therefore provide a negative control for crossover detection. Distortopia3 uses these reads to characterize several properties of false crossover evidence, including the frequency of incorrect marker observations, the occurrence of consecutive marker errors and the frequency of crossover-like changes in haplotype ancestry.</p>
-<p><img alt="Leaf reads that match one haplotype throughout, one with a single wrong marker, and one that switches." src="../_images/leaf-control.png" /></p>
-<p><em>Leaf sequencing reads provide observations of consistent haplotype ancestry, isolated marker errors and apparent ancestry switches arising independently of the meioses sampled in the pollen libraries.</em></p>
-<p>Not all ancestry changes observed in leaf reads necessarily arise from technical errors. Somatic genetic changes may also contribute, and the underlying causes of some observations may remain unresolved. The leaf-like switch explanation accommodates these observations without requiring their causes to be identified individually.</p>
+<section id="leaf-dna-as-a-negative-control">
+<span id="leaf-sequencing-data-as-a-negative-control"></span><h2>Leaf sequencing data as a negative control<a class="headerlink" href="#leaf-dna-as-a-negative-control" title="Link to this heading">¶</a></h2>
+<p>Leaf cells did not pass through the meioses that produced the sampled pollen. A switch on a leaf molecule must have another origin, which could include somatic change as well as a technical artifact. Matched leaf reads show how often individual markers disagree, how often errors run together and how often a convincing ancestry switch occurs without the sampled meiotic exchange.</p>
+<p><img alt="Leaf reads with consistent ancestry, a single discordant marker and a sustained switch." src="../_images/leaf-control.png" /></p>
+<p><em>A single discordant marker and a sustained run of discordant markers imply different error patterns. Both can be measured in leaf reads.</em></p>
 <section id="library-specific-artifacts">
 <h3>Library-specific artifacts<a class="headerlink" href="#library-specific-artifacts" title="Link to this heading">¶</a></h3>
-<p>Although matched leaf reads provide information about several sources of false crossover evidence, they cannot establish the frequency of artifacts introduced specifically during the preparation of pollen sequencing libraries.</p>
-<p>In particular, the frequency of chimeric molecules may differ among independently prepared libraries. Distortopia3 therefore estimates the frequency of library chimeras separately from the pollen sequencing data associated with each library.</p>
-<p>Together, leaf and pollen sequencing data provide estimates of the frequencies of alternative explanations for apparent changes in haplotype ancestry. These estimates are combined with the sequence evidence from individual reads to determine the probability that each candidate contains a genuine meiotic crossover.</p>
+<p>Leaf reads cannot measure accidental joins introduced while preparing a pollen library. Distortopia3 estimates a chimera rate for each pollen library using its own reads and measurements on synthetic joins. That rate enters the <a class="reference internal" href="weighing.html"><span class="std std-doc">probability calculation for the example read</span></a>.</p>
 </section>
 </section>
 </section>
@@ -153,13 +150,13 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Sources of false crossover evidence</a><ul>
-<li><a class="reference internal" href="#the-rarity-of-genuine-crossovers">The rarity of genuine crossovers</a></li>
-<li><a class="reference internal" href="#technical-sources-of-false-crossover-evidence">Technical sources of false crossover evidence</a></li>
-<li><a class="reference internal" href="#competing-explanations-in-the-statistical-model">Competing explanations in the statistical model</a><ul>
+<li><a class="reference internal" href="#artefacts-among-crossover-candidates">The rarity of genuine crossovers</a></li>
+<li><a class="reference internal" href="#technical-sources-of-ancestry-switches">Technical sources of false crossover evidence</a></li>
+<li><a class="reference internal" href="#competing-explanations">Competing explanations in the statistical model</a><ul>
 <li><a class="reference internal" href="#distinguishing-crossovers-from-leaf-like-switches">Distinguishing crossovers from leaf-like switches</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#leaf-sequencing-data-as-a-negative-control">Leaf sequencing data as a negative control</a><ul>
+<li><a class="reference internal" href="#leaf-dna-as-a-negative-control">Leaf sequencing data as a negative control</a><ul>
 <li><a class="reference internal" href="#library-specific-artifacts">Library-specific artifacts</a></li>
 </ul>
 </li>
@@ -170,6 +167,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>

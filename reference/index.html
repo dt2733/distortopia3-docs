@@ -9,7 +9,7 @@
     <title>Reference &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=57de3c17" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=395b263c" />
     <script src="../_static/documentation_options.js?v=5bbdea78"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
@@ -19,14 +19,14 @@
     <link rel="prev" title="Recombination rate estimation and mapping" href="../method/rates-and-maps.html" /> 
   </head><body>
 <a class="skip" href="#page">Skip to the page</a>
-<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents">
+<input type="checkbox" id="menu" class="menu-state" aria-label="Show contents" aria-controls="site-contents">
 <header class="top">
   <a class="brand" href="../index.html">Distortopia3</a>
   <span class="release">0.1.0.dev9</span>
   <label for="menu" class="menu-button">Contents</label>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Contents">
+  <nav id="site-contents" class="side" aria-label="Contents">
     <form class="find" action="../search.html" method="get" role="search">
       <input type="search" name="q" placeholder="Search the pages" aria-label="Search the pages">
     </form>
@@ -51,6 +51,7 @@
 
   </nav>
   <main id="page">
+    
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="reference">
@@ -61,7 +62,7 @@
 <li><p><a class="reference internal" href="storage.html"><span class="std std-doc">Storage settings and commands</span></a> What storage keeps, moves and deletes, and its commands.</p></li>
 <li><p><a class="reference internal" href="output-fields.html"><span class="std std-doc">Output fields</span></a> The columns of every exported table.</p></li>
 <li><p><a class="reference internal" href="glossary.html"><span class="std std-doc">Pooled pollen crossover terminology</span></a> The terms used in reports.</p></li>
-<li><p><a class="reference internal" href="methods.html"><span class="std std-doc">Interpreting a pollen crossover analysis</span></a> The rules of the method in brief.</p></li>
+<li><p><a class="reference internal" href="methods.html"><span class="std std-doc">Interpreting a pollen crossover analysis</span></a> What a read score, withheld label or sparsely marked region can tell you about this plant.</p></li>
 <li><p><a class="reference internal" href="marker-coverage.html"><span class="std std-doc">Leaf evidence for diagnostic markers</span></a> How leaf reads test marker k-mers.</p></li>
 <li><p><a class="reference internal" href="run-costs.html"><span class="std std-doc">Reading a stage timing table</span></a> Time, CPU, memory and disk used by each stage.</p></li>
 <li><p><a class="reference internal" href="earlier-versions.html"><span class="std std-doc">Earlier versions</span></a> Needed only for configurations and results from earlier versions.</p></li>
@@ -83,6 +84,16 @@
     
   </aside>
 </div>
+<script>
+  for (const image of document.querySelectorAll(".body p > img:only-child")) {
+    if (image.parentElement.textContent.trim() || image.closest("a")) continue;
+    const link = document.createElement("a");
+    link.className = "figure-link";
+    link.href = image.src;
+    image.replaceWith(link);
+    link.append(image, "View full size");
+  }
+</script>
 
   </body>
 </html>
