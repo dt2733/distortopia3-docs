@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Detecting meiotic crossovers with Distortopia3 &#8212; Distortopia3 0.1.0.dev9</title>
+    <title>Mapping meiotic crossovers from pooled pollen with Distortopia3 &#8212; Distortopia3 0.1.0.dev9</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=395b263c" />
@@ -44,9 +44,16 @@
     <article class="body" role="main">
       
   <section class="tex2jax_ignore mathjax_ignore" id="detecting-meiotic-crossovers-with-distortopia3">
-<h1>Detecting meiotic crossovers with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
-<p>Distortopia3 estimates where crossovers occur along the chromosomes of a pollen donor. A long read from pooled pollen can span an exchange between the donor’s two chromosome copies. Differences between those copies reveal a change of ancestry along the read. An accidental join between DNA fragments can produce the same pattern. Distortopia3 uses matched leaf reads, the positions of the two segments and controls made from the donor’s reads to evaluate the evidence.</p>
-<p>The outputs include a catalogue of candidate reads and a recombination map. Pooling lets you survey many pollen grains from one plant. It generally leaves you unable to tell which crossovers on different reads came from the same meiosis.</p>
+<span id="mapping-meiotic-crossovers-from-pooled-pollen-with-distortopia3"></span><h1>Mapping meiotic crossovers from pooled pollen with Distortopia3<a class="headerlink" href="#detecting-meiotic-crossovers-with-distortopia3" title="Link to this heading">¶</a></h1>
+<p>Distortopia3 uses long-read sequencing of pooled pollen to map meiotic crossover breakpoints along a plant’s chromosomes. A single sequencing run can sample DNA from thousands of pollen grains produced by the same plant, allowing researchers to study many products of meiosis without raising a large mapping population.</p>
+<p>During meiosis, a crossover exchanges DNA between homologous chromosomes. A pollen grain can inherit a chromosome whose sequence follows one of the plant’s two haplotypes up to the breakpoint and the other haplotype beyond it. A read spanning that exchange can reveal the switch. The closest informative markers on either side indicate where the breakpoint could lie.</p>
+<p>An accidental join between DNA fragments can produce a similar switch. Distortopia3 weighs these and other explanations to estimate the probability that a candidate read spans a crossover. Across reads, it combines these probabilities with the amount of informative sequence examined to estimate how the recombination rate varies along each chromosome.</p>
+<p>Each molecule samples only a short stretch of one chromosome, so many crossovers go unsampled. Pooling also means that crossovers on separate molecules generally cannot be traced to the same pollen grain. Sequencing grains individually preserves the information needed to reconstruct which crossovers a particular grain inherited.</p>
+<section id="what-data-do-i-need">
+<h2>What data do I need?<a class="headerlink" href="#what-data-do-i-need" title="Link to this heading">¶</a></h2>
+<p>We recommend PacBio HiFi sequencing of pooled pollen and diploid leaf tissue from the same plant. The pollen reads provide evidence of meiotic crossovers. Leaf cells carry the same two haplotypes and did not undergo the meioses that produced the pollen. Their reads help identify reliable markers and measure how often errors or other processes produce an apparent crossover.</p>
+<p>The markers must distinguish the two chromosome copies <strong>in the plant you sequenced</strong>. You can supply assemblies of its two haplotypes directly. A single reference genome can also serve as a starting point if you use the plant’s own sequence data to reconstruct both haplotypes before analysis. For a hybrid, Distortopia3 offers another route using reference genomes from the two parental species to assign the plant’s assembled sequences to their likely parent of origin. The <a class="reference internal" href="method/haplotypes-and-assembly-checks.html#sources-of-haplotype-assemblies"><span class="std std-ref">assembly chapter</span></a> explains these options.</p>
+</section>
 <section id="where-to-start">
 <span id="getting-started"></span><h2>Getting started<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
 <ul class="cards routes simple">
@@ -79,7 +86,8 @@
     
     <p>On this page</p>
     <ul>
-<li><a class="reference internal" href="#">Detecting meiotic crossovers with Distortopia3</a><ul>
+<li><a class="reference internal" href="#">Mapping meiotic crossovers from pooled pollen with Distortopia3</a><ul>
+<li><a class="reference internal" href="#what-data-do-i-need">What data do I need?</a></li>
 <li><a class="reference internal" href="#where-to-start">Getting started</a></li>
 <li><a class="reference internal" href="#what-an-analysis-does">Overview of the analysis pipeline</a></li>
 </ul>

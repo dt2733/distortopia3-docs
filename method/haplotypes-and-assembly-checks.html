@@ -55,7 +55,10 @@
       <summary>On this page</summary>
       <nav aria-label="Sections on this page"><ul>
 <li><a class="reference internal" href="#">Haplotype assemblies and misjoins</a><ul>
-<li><a class="reference internal" href="#sources-of-haplotype-assemblies">Sources of haplotype assemblies</a></li>
+<li><a class="reference internal" href="#sources-of-haplotype-assemblies">Sources of haplotype assemblies</a><ul>
+<li><a class="reference internal" href="#preparing-phased-haplotypes-before-analysis">Preparing phased haplotypes before analysis</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#assigning-contigs-to-haplotypes">Assigning contigs to parental haplotypes</a><ul>
 <li><a class="reference internal" href="#establishing-genomic-coordinates">Establishing genomic coordinates</a></li>
 </ul>
@@ -103,6 +106,13 @@
 </tbody>
 </table>
 <p>When constructing an assembly from leaf reads, Distortopia3 runs <code class="docutils literal notranslate"><span class="pre">hifiasm</span></code> with its default settings and retains all contigs from the primary contig graph (<code class="docutils literal notranslate"><span class="pre">bp.p_ctg</span></code>). It does not use the phased assembly outputs.</p>
+<section id="preparing-phased-haplotypes-before-analysis">
+<h3>Preparing phased haplotypes before analysis<a class="headerlink" href="#preparing-phased-haplotypes-before-analysis" title="Link to this heading">¶</a></h3>
+<p>Two parental reference genomes are needed only for the built-in route that assigns assembled contigs to parents. If you supply haplotype assemblies prepared elsewhere, the essential information is which alleles lie together on each chromosome copy of the plant under study. For example, an A at one site and a G at another can serve as markers for the same haplotype only if the plant carries both on the same copy.</p>
+<p>If DNA from both actual parents is available, <strong>trio binning</strong> can separate their offspring’s reads before assembly. Short sequences that distinguish one parent from the other identify long reads that the offspring inherited from each. Assembling those groups separately gives a sequence for each parental haplotype in the offspring. This approach can use sequencing reads from the parents without first assembling either parent’s genome. Distortopia3’s built-in route assembles the plant’s reads first and uses two parental references to assign the resulting contigs. <a class="reference external" href="https://www.nature.com/articles/nbt.4277">Koren et al., 2018</a></p>
+<p>With a single suitable reference and diploid reads from the plant, <strong>read-based phasing</strong> can establish which alleles occur together. Align the reads to the reference and identify sites where the plant is heterozygous. Reads spanning two or more such sites link alleles along a chromosome copy. Where the reads cannot link adjacent sets of variants, the phase on one side is unknown relative to the other. A reference that is too divergent from the plant can also leave reads poorly aligned and informative variants missed, making the haplotypes harder to reconstruct. <a class="reference external" href="https://pubmed.ncbi.nlm.nih.gov/36335496/">Read-based phasing with WhatsHap</a></p>
+<p>Both approaches are upstream preparation. To use the results in Distortopia3, supply the two haplotype sequences and the tables that place their contigs on chromosome coordinates. A phased variant file alone does not provide those inputs. The <a class="reference internal" href="../guide/running.html#input-data"><span class="std std-ref">running guide</span></a> lists the required files and the additional evidence used to check for assembly misjoins.</p>
+</section>
 </section>
 <section id="assigning-contigs-to-haplotypes">
 <span id="assigning-contigs-to-parental-haplotypes"></span><h2>Assigning contigs to parental haplotypes<a class="headerlink" href="#assigning-contigs-to-haplotypes" title="Link to this heading">¶</a></h2>
@@ -200,7 +210,10 @@
     <p>On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Haplotype assemblies and misjoins</a><ul>
-<li><a class="reference internal" href="#sources-of-haplotype-assemblies">Sources of haplotype assemblies</a></li>
+<li><a class="reference internal" href="#sources-of-haplotype-assemblies">Sources of haplotype assemblies</a><ul>
+<li><a class="reference internal" href="#preparing-phased-haplotypes-before-analysis">Preparing phased haplotypes before analysis</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#assigning-contigs-to-haplotypes">Assigning contigs to parental haplotypes</a><ul>
 <li><a class="reference internal" href="#establishing-genomic-coordinates">Establishing genomic coordinates</a></li>
 </ul>
